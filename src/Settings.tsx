@@ -82,7 +82,7 @@ function SettingsApp() {
 
   useEffect(() => {
     const unlisten = listen<string>("settings-navigate", (e) => {
-      if (e.payload === "calendar-sync" || e.payload === "ai") setActiveTab(e.payload);
+      if (e.payload === "calendar-sync" || e.payload === "ai" || e.payload === "about") setActiveTab(e.payload);
     });
     return () => {
       unlisten.then((fn) => fn());
