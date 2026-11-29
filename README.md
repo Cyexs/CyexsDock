@@ -4,50 +4,56 @@
 
 # Cyexs Dock
 
-**Windows için çentik ve dock.**
+**A notch and a dock for Windows.**
+
+[Download](https://github.com/Cyexs/CyexsDock/releases/latest) · [Türkçe](README.tr.md)
+
+<img src="docs/screenshots/island.png" alt="Notch showing the time and now playing" />
+<br />
+<img src="docs/screenshots/dock.png" alt="Dock with pinned apps" />
 
 </div>
 
-Cyexs Dock, [kua8/Nectar](https://github.com/kua8/Nectar) projesinin (v1.10.0) değiştirilmiş bir sürümüdür. Asıl tasarım ve kodun büyük kısmı Nectar'a aittir; bu depo yalnızca aşağıdaki değişiklikleri ekler. Lisans GPL-3.0'dır (bkz. [LICENSE](LICENSE)).
+Cyexs Dock is a modified version of [kua8/Nectar](https://github.com/kua8/Nectar) (v1.10.0). Most of the design and code belongs to Nectar; this repository adds the changes listed below. Licensed under GPL-3.0 (see [LICENSE](LICENSE)).
 
-## Nectar'dan farkları
+## What's different from Nectar
 
-- **Ad ve simge:** uygulamanın adı Cyexs, simgesi kedi logosu.
-- **Güncellemeler bu depodan gelir:** program yeni sürümü [Cyexs/CyexsDock sürümlerinden](https://github.com/Cyexs/CyexsDock/releases) alır. Sürümler CyexsDock anahtarıyla imzalanır.
-- **Bildirimler çentikte:** Windows bildirimleri çentikte uygulama simgesiyle birlikte açılır. Fareyle üzerine gelince büyür, tıklayınca bildirimi gönderen uygulamayı açar.
-- **Dock'ta sistem köşesi:** Wi-Fi, ses ve pil simgeleri ile gizli simgeler düğmesi dock'un sağında. Tıklayınca Wi-Fi/Bluetooth aç-kapa, parlaklık ve ses ayarları olan bir panel açılır.
-- **Dock'ta saat ve tarih:** tıklayınca takvim açılır.
-- **Durum paneli:** Wi-Fi ağları (şifreyle bağlanma), Bluetooth cihazları, ses çıkışı ve uygulama ses seviyeleri.
-- **Bildirim geçmişi:** son 10 bildirim durum panelinde. Her uygulamanın bildirimleri tek tıkla çentikte susturulabilir. Aynı kişiden art arda gelen bildirimler tek kartta "+n" olarak toplanır.
-- **Başlat düğmesine sağ tık:** Windows'un Win+X menüsündeki öğeler (Ayarlar, Görev Yöneticisi, Terminal, Kapat vb.) Cyexs görünümünde.
-- **Düzeltmeler:** Wi-Fi/Bluetooth aç-kapa, uzun sağ tık menülerinin tıklanması ve tanıtım turunun her açılışta çıkması düzeltildi.
+- **Notifications in the notch:** Windows notifications open in the notch with the app icon. Hover to expand, click to open the app that sent it.
+- **System tray in the dock:** Wi-Fi, volume, battery and the hidden-icons button sit on the right of the dock. Click to open a panel with Wi-Fi/Bluetooth toggles, brightness and volume.
+- **Clock and date in the dock:** click to open a calendar.
+- **Status panel:** Wi-Fi networks (connect with a password), Bluetooth devices, audio output and per-app volume.
+- **Notification history:** the last 10 notifications in the status panel. Mute any app's notifications in the notch with one click. Consecutive messages from the same sender stack into one card as "+n".
+- **Right-click the Start button:** the Win+X menu items (Settings, Task Manager, Terminal, Shut down, etc.) in the Cyexs style.
+- **Updates come from this repository:** the app downloads new versions from [CyexsDock releases](https://github.com/Cyexs/CyexsDock/releases), signed with the CyexsDock key.
+- **Name and icon:** the app is called Cyexs and uses the cat logo.
+- **Fixes:** Wi-Fi/Bluetooth toggles, clicking long right-click menus, and the onboarding tour showing on every launch.
 
-## Kurulum (kaynaktan derleme)
+## Install
 
-Hazır kurulum dosyası [sürümler sayfasında](https://github.com/Cyexs/CyexsDock/releases/latest). Kaynaktan derlemek isterseniz:
+Download the installer from the [releases page](https://github.com/Cyexs/CyexsDock/releases/latest).
 
-Gerekenler:
+### Build from source
+
+Requirements:
 
 - [Rust](https://rustup.rs) (stable, MSVC)
-- Visual Studio Build Tools, "C++ ile masaüstü geliştirme" bileşeni
+- Visual Studio Build Tools with the "Desktop development with C++" workload
 - [Bun](https://bun.sh)
-- WebView2 (Windows 11'de zaten var)
-
-Derleme:
+- WebView2 (already on Windows 11)
 
 ```bash
 bun install --frozen-lockfile
 bun run tauri build --no-bundle
 ```
 
-Çıkan dosya: `src-tauri/target/release/cyexs.exe`. Klasör yolu çok uzunsa derleme `LNK1104` hatası verebilir; o zaman `CARGO_TARGET_DIR` ortam değişkenini kısa bir klasöre (örn. `C:\cyexs-build`) ayarlayın.
+Output: `src-tauri/target/release/cyexs.exe`. If the folder path is too long the build can fail with `LNK1104`; set `CARGO_TARGET_DIR` to a short folder (e.g. `C:\cyexs-build`).
 
-## Bilinmesi gerekenler
+## Good to know
 
-- **Antivirüs uyarısı:** program imzasız ve görev çubuğunu değiştirmek için klavye kancası, pencere yönetimi gibi Windows özelliklerini kullanıyor. Bazı antivirüsler (ör. Kaspersky) bu yüzden uyarı verebilir.
-- **Başlat menüsü:** Windows görev çubuğu gizli olduğu için Başlat menüsü açılınca dock'un üstüne biner. Bu Windows'tan kaynaklanıyor.
-- **Ayarların tamamı:** Nectar'ın tüm ayarları için [SETTINGS.md](SETTINGS.md).
+- **Antivirus warnings:** the app is unsigned and uses Windows features such as a keyboard hook and window management to replace the taskbar. Some antivirus products (e.g. Kaspersky) may flag it.
+- **Start menu:** the Windows taskbar is hidden, so the Start menu opens over the dock. This is Windows behavior.
+- **All settings:** see [SETTINGS.md](SETTINGS.md) for every Nectar setting.
 
-## Teşekkür
+## Thanks
 
-Nectar'ı geliştiren [kua8](https://github.com/kua8)'e ve Nectar'ın dayandığı Bloom projesine.
+To [kua8](https://github.com/kua8) for building Nectar, and to the Bloom project Nectar is based on.
