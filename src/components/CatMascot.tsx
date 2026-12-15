@@ -5,6 +5,8 @@ import { CatEngine, PALETTES } from "../mascot/catEngine";
 const REACTION_MS = 1200;
 const SCRATCH_MS = 1800;
 const FRAME_MS = 1000 / 30 - 2; // 30 fps cap (rAF timestamps jitter by a ms or two)
+// A resting cat only blinks and breathes: 10 fps is enough and keeps the always-visible notch cheap.
+const CALM_FRAME_MS = 1000 / 10 - 2;
 const WIDTH = 1.15; // canvas width / height: room for the badge beside the head
 const CAT = 0.78; // cat height (ear tip to chin) / canvas height: room for particles
 
@@ -41,6 +43,7 @@ export function CatMascot(props: {
   const [scratch, setScratch] = useState(false);
   const clicks = useRef<number[]>([]);
   const reactionTimer = useRef<number | undefined>(undefined);
+  const frameMs = useRef(FRAME_MS);
 
   useEffect(() => () => clearTimeout(reactionTimer.current), []);
 
@@ -55,8 +58,9 @@ export function CatMascot(props: {
     let last = 0;
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      if (t - last < FRAME_MS) return;
-      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      if (t - last < frameMs.current) return;
+      // Cap above the calm frame (0.1 s) so a resting cat still blinks at full speed.
+      const dt = last ? Math.min(0.12, (t - last) / 1000) : 0;
       last = t;
       const dpr = window.devicePixelRatio || 1;
       // Re-size on a DPI change (desktop cat moved to another monitor).
@@ -111,6 +115,8 @@ export function CatMascot(props: {
   };
 
   const shown = interactive ? reaction : null;
+  const calm = !hovered && !shown && !scratch && (pose === "idle" || pose === "sleeping");
+  frameMs.current = calm ? CALM_FRAME_MS : FRAME_MS;
   const state = catEngineState(pose);
   const wasDizzy = useRef(false);
   useEffect(() => engine.current!.setState(state), [state]);

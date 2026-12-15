@@ -47,6 +47,13 @@ pub fn init_taskbar_marker(app: &tauri::AppHandle) {
     }
 }
 
+/// Marker path without an AppHandle, for the watchdog process: the same `%APPDATA%\com.yerel.kovan` dir.
+pub fn init_taskbar_marker_from_env() {
+    if let Some(appdata) = std::env::var_os("APPDATA") {
+        let _ = TASKBAR_MARKER.set(PathBuf::from(appdata).join("com.yerel.kovan").join("taskbar_hidden.flag"));
+    }
+}
+
 pub fn taskbar_marker_exists() -> bool {
     TASKBAR_MARKER.get().is_some_and(|p| p.exists())
 }

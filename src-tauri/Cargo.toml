@@ -104,4 +104,8 @@ chrono-tz = "0.10"
 
 [profile.release]
 strip = true
+# Whole-program optimisation: smaller, faster exe; release builds take longer.
+lto = true
+codegen-units = 1
+# panic stays "unwind" on purpose: a panic in a worker thread must not take the whole dock down.
 

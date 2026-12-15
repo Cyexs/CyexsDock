@@ -274,6 +274,19 @@ fn media_control_session(
     mgr.GetCurrentSession()
 }
 
+/// The overlap/fullscreen watcher; window events wake it so it needs no fast polling.
+static VISIBILITY_THREAD: OnceLock<std::thread::Thread> = OnceLock::new();
+/// Shortest and longest pause of the watcher: events coalesce into one pass per tick,
+/// and a missed event is caught within the longest pause.
+const VISIBILITY_MIN_MS: u64 = 100;
+const VISIBILITY_MAX_MS: u64 = 1000;
+
+fn wake_visibility() {
+    if let Some(t) = VISIBILITY_THREAD.get() {
+        t.unpark();
+    }
+}
+
 pub fn setup_window_change_hook(app_handle: AppHandle) {
     unsafe {
         let _ = WINDOW_CHANGE_APP_HANDLE.set(app_handle);
@@ -327,6 +340,7 @@ unsafe extern "system" fn window_change_event_proc(
             && (event == EVENT_OBJECT_SHOW || event == EVENT_OBJECT_HIDE || event == EVENT_OBJECT_DESTROY)
         {
             CAPTURE_RECHECK.store(true, Ordering::Relaxed);
+            wake_visibility();
         }
     }
 
@@ -403,6 +417,7 @@ unsafe extern "system" fn focus_event_proc(
     if hwnd.0.is_null() { return; }
     // Foreground moved — e.g. Snipping Tool opened/closed or got minimised.
     CAPTURE_RECHECK.store(true, Ordering::Relaxed);
+    wake_visibility();
     use windows::Win32::UI::WindowsAndMessaging::{IsWindow, GetWindowLongW, GWL_EXSTYLE, WS_EX_TOOLWINDOW};
 
     if !IsWindow(Some(hwnd)).as_bool() { return; }
@@ -538,11 +553,15 @@ unsafe extern "system" fn taskbar_event_proc(
     _h_win_event_hook: windows::Win32::UI::Accessibility::HWINEVENTHOOK,
     _event: u32,
     hwnd: HWND,
-    _id_object: i32,
-    _id_child: i32,
+    id_object: i32,
+    id_child: i32,
     _dw_event_thread: u32,
     _dwms_event_time: u32,
 ) {
+    // A window shown, moved, maximised or made fullscreen (not the cursor or a caret).
+    if id_object == 0 && id_child == 0 {
+        wake_visibility();
+    }
     if NATIVE_TASKBAR_HIDDEN.load(Ordering::Relaxed) {
         let mut class_name = [0u8; 256];
         let len = windows::Win32::UI::WindowsAndMessaging::GetClassNameA(hwnd, &mut class_name);
@@ -908,7 +927,8 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
         let mut last_monitor_update = Instant::now() - Duration::from_secs(5);
         let mut cached_scale = 1.0f64;
         let mut last_fs_log: Option<(isize, bool, bool)> = None;
-        
+        let _ = VISIBILITY_THREAD.set(std::thread::current());
+
         loop {
             if SHUTTING_DOWN.load(Ordering::Relaxed) {
                 std::thread::sleep(std::time::Duration::from_millis(150));
@@ -1272,7 +1292,9 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
                     apply_capture_ui_state(&handle_visibility, active);
                 }
             }
-            std::thread::sleep(std::time::Duration::from_millis(150));
+            // Was a fixed 150 ms poll; window events now wake it (see wake_visibility).
+            std::thread::sleep(Duration::from_millis(VISIBILITY_MIN_MS));
+            std::thread::park_timeout(Duration::from_millis(VISIBILITY_MAX_MS - VISIBILITY_MIN_MS));
         }
     });
 
@@ -1662,6 +1684,8 @@ static MOUSE_X: AtomicI32 = AtomicI32::new(0);
 static MOUSE_Y: AtomicI32 = AtomicI32::new(0);
 static MOUSE_DIRTY: AtomicBool = AtomicBool::new(false);
 static MOUSE_WORKER: OnceLock<std::thread::Thread> = OnceLock::new();
+/// When the current hit-test pass started (ms), 0 while idle; the hang watch reads it.
+pub static MOUSE_WORK_STARTED_MS: AtomicI64 = AtomicI64::new(0);
 
 /// Hover intent for the top edge: touching the band starts a dwell clock, and the edge only arms
 /// (peek, claim input) after resting there for nectar-notch-edge-delay ms (0 = instant).
@@ -1736,7 +1760,9 @@ fn start_mouse_worker(app_handle: AppHandle) {
                 x: MOUSE_X.load(Ordering::Relaxed),
                 y: MOUSE_Y.load(Ordering::Relaxed),
             };
+            MOUSE_WORK_STARTED_MS.store(now_ms(), Ordering::Relaxed);
             unsafe { process_mouse_move(&app_handle, cursor) };
+            MOUSE_WORK_STARTED_MS.store(0, Ordering::Relaxed);
             std::thread::sleep(Duration::from_millis(32));
         });
     if let Ok(worker) = worker {

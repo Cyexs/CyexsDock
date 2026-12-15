@@ -34,6 +34,7 @@ mod wallpaper;
 mod live_preview;
 mod notifications;
 mod ai_chat;
+mod watchdog;
 
 use tauri::Manager;
 use windows::Win32::System::Console::SetConsoleCtrlHandler;
@@ -57,6 +58,11 @@ unsafe extern "system" fn ctrl_handler(ctrl_type: u32) -> BOOL {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if let Some(pid) = watchdog::watchdog_pid(&args) {
+        diagnostics::init();
+        watchdog::run(pid);
+        return;
+    }
     if let Some(code) = agent_api::run_cli(&args) {
         std::process::exit(code);
     }
@@ -101,6 +107,7 @@ fn main() {
         }
         if let Some(h) = h_mutex { let _ = SINGLE_INSTANCE_MUTEX_HANDLE.set(h.0 as isize); }
     }
+    watchdog::spawn();
 
     startup::begin();
     setup_brightness_worker();
@@ -354,6 +361,7 @@ fn main() {
 
             watch_webview_processes(app.handle());
             setup_mouse_hook(app.handle().clone());
+            watchdog::start_hang_watch(app.handle().clone());
             setup_display_change_monitor(app.handle().clone());
             setup_window_change_hook(app.handle().clone());
             attention::start(app.handle().clone());
