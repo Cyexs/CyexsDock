@@ -1,6 +1,6 @@
 # Notlar ve Yapılacaklar: tasarım
 
-Tarih: 2026-12-16. Durum: onay bekliyor.
+Tarih: 2026-12-16. Durum: onaylandı.
 
 ## Amaç ve neden
 
