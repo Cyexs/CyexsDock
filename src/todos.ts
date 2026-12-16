@@ -30,7 +30,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-
 const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /** Local midnight of a "YYYY-MM-DD" day, plus optional "HH:MM". */
-function dueMs(due: TodoDue): number {
+export function dueMs(due: TodoDue): number {
   const [y, m, d] = due.day.split("-").map(Number);
   const [h, mi] = due.time ? due.time.split(":").map(Number) : [0, 0];
   return new Date(y, m - 1, d, h, mi).getTime();

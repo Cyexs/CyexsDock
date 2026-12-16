@@ -1,0 +1,349 @@
+/* Notes + to-do notch panel. Colors come from the notch theme variables. */
+.nn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 2px 12px 10px;
+  box-sizing: border-box;
+  color: var(--nectar-text, white);
+  font-size: 11px;
+}
+
+.nn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.nn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 168px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nectar-scrollbar-thumb, rgb(255 255 255 / 0.2)) transparent;
+}
+
+.nn-empty {
+  margin: auto;
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+}
+
+.nn button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.nn-todo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.nn-todo:hover,
+.nn-todo.editing {
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06));
+}
+
+.nn-check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  opacity: 0.7;
+}
+
+.nn-todo.done .nn-check {
+  border-radius: 50%;
+  background: var(--nectar-highlight, #0a84ff);
+  color: var(--nectar-on-highlight, white);
+  opacity: 1;
+}
+
+.nn-todo-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.nn-todo.done .nn-todo-text {
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.nn-todo-edit,
+.nn-input,
+.nn-time,
+.nn-area {
+  font: inherit;
+  color: inherit;
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06));
+  border: 1px solid var(--nectar-border, rgb(255 255 255 / 0.12));
+  border-radius: 6px;
+  outline: none;
+}
+
+.nn-todo-edit {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  padding: 0 5px;
+}
+
+.nn-input {
+  height: 24px;
+  padding: 0 8px;
+}
+
+.nn-todo-edit:focus,
+.nn-input:focus,
+.nn-time:focus,
+.nn-area:focus {
+  border-color: var(--nectar-highlight, #0a84ff);
+}
+
+.nn-due {
+  flex: none;
+  font-size: 10px;
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+}
+
+.nn-due.late {
+  color: #ff453a;
+  font-weight: 600;
+}
+
+.nn-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 5px;
+  opacity: 0.5;
+}
+
+.nn-todo .nn-icon {
+  visibility: hidden;
+}
+
+.nn-todo:hover .nn-icon {
+  visibility: visible;
+}
+
+.nn-icon:hover {
+  opacity: 1;
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.08));
+}
+
+.nn-done-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+}
+
+.nn-done-head button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px;
+}
+
+.nn-link {
+  padding: 0 4px;
+  font-size: 10px;
+  text-decoration: underline;
+  opacity: 0.8;
+}
+
+.nn-link.danger {
+  color: #ff453a;
+}
+
+.nn-dates {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nn-dates button {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06));
+}
+
+.nn-dates button.on {
+  background: var(--nectar-highlight, #0a84ff);
+  color: var(--nectar-on-highlight, white);
+}
+
+.nn-time {
+  height: 20px;
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 10px;
+  color-scheme: dark;
+}
+
+.nn-time:disabled {
+  opacity: 0.35;
+}
+
+.nn-editing-done {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--nectar-highlight, #0a84ff) !important;
+  color: var(--nectar-on-highlight, white) !important;
+}
+
+.nn-warn {
+  font-size: 10px;
+  color: #ff9f0a;
+}
+
+.nn-month {
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06));
+}
+
+.nn-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.nn-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  text-align: center;
+}
+
+.nn-month-grid i {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+}
+
+.nn-month-grid button {
+  height: 17px;
+  padding: 0;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.nn-month-grid button:hover {
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.1));
+}
+
+.nn-month-grid button.out {
+  opacity: 0.35;
+}
+
+.nn-month-grid button.today {
+  font-weight: 700;
+  color: var(--nectar-highlight, #0a84ff);
+}
+
+.nn-month-grid button.on {
+  background: var(--nectar-highlight, #0a84ff);
+  color: var(--nectar-on-highlight, white);
+}
+
+.nn-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.nn-note:hover {
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06));
+}
+
+.nn-note span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nn-note i {
+  flex: none;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+}
+
+.nn-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06)) !important;
+}
+
+.nn-note-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nn-confirm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.nn-area {
+  height: 196px;
+  padding: 6px 8px;
+  resize: none;
+  line-height: 1.4;
+}
+
+[dir="rtl"] .nn-note {
+  text-align: right;
+}
