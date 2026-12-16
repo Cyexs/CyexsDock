@@ -12,7 +12,7 @@ export interface CalEvent {
   start: number;
   end: number;
   /** Set on local events and holidays (not synced from an account). */
-  source?: "local" | "holiday";
+  source?: "local" | "holiday" | "todo";
   localId?: string;
 }
 
