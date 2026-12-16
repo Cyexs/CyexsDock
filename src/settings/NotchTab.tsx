@@ -14,6 +14,7 @@ import {
   Bot,
   CalendarDays,
   Inbox,
+  StickyNote,
   History,
   ListOrdered,
   ArrowDownUp,
@@ -49,6 +50,7 @@ const PANEL_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: n
   music: Music,
   calendar: CalendarDays,
   shelf: Inbox,
+  notes: StickyNote,
 };
 import { SettingRow } from "./SettingRow";
 import { SettingSection } from "./SettingSection";
@@ -120,6 +122,8 @@ interface NotchTabProps {
   togglePanelControlCenter: () => void;
   panelShelf: boolean;
   togglePanelShelf: () => void;
+  panelNotes: boolean;
+  togglePanelNotes: () => void;
   panelStatus: boolean;
   togglePanelStatus: () => void;
   panelOrder: PanelId[] | null;
@@ -205,6 +209,8 @@ export function NotchTab({
   togglePanelControlCenter,
   panelShelf,
   togglePanelShelf,
+  panelNotes,
+  togglePanelNotes,
   panelStatus,
   togglePanelStatus,
   panelOrder,
@@ -488,8 +494,8 @@ export function NotchTab({
               return <Icon size={14} strokeWidth={2} />;
             }}
             onReorder={(order) => reorderPanels(order as PanelId[])}
-            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
-            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
+            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, notes: panelNotes, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
+            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, notes: togglePanelNotes, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
             onReset={panelOrder ? resetPanelOrder : undefined}
             resetLabel={t("notch.panelOrder.reset")}
           />

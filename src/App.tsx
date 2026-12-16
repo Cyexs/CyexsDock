@@ -29,6 +29,7 @@ import { NotchTour, TOUR_STEPS } from "./components/NotchTour";
 import { useStopwatch } from "./hooks/useStopwatch";
 import { t as translate, useT } from "./i18n";
 import { NotchShelf, useShelf } from "./components/NotchShelf";
+import { NotchNotes } from "./components/NotchNotes";
 import { NotchChat } from "./components/NotchChat";
 import { parseCcLayout, parsePanelOrder, resolveCcLayout, withChatButton, type CcKind } from "./panelOrder";
 import { NotchProgressBorder } from "./components/NotchProgressBorder";
@@ -572,7 +573,7 @@ function App() {
   const dockModeInitial = useRef(true);
   const notchModeInitial = useRef(true);
 
-  const [nectarMode, setCyexsMode] = useState<'music' | 'calendar' | 'command-center' | 'status' | 'shelf' | 'agent' | 'chat'>('status');
+  const [nectarMode, setCyexsMode] = useState<'music' | 'calendar' | 'command-center' | 'status' | 'shelf' | 'notes' | 'agent' | 'chat'>('status');
   const [tourActive, setTourActive] = useState(false);
 
   const isAnyInteraction = isHovered || isNotchHovered || isEdgeHovered;
@@ -750,6 +751,7 @@ function App() {
   const [settingsRememberMode, setSettingsRememberMode] = useState(() => localStorage.getItem("nectar-notch-remember-mode") === "true");
   const [panelControlCenter, setPanelControlCenter] = useState(() => localStorage.getItem("nectar-panel-control-center-enabled") !== "false");
   const [panelShelf, setPanelShelf] = useState(() => localStorage.getItem("nectar-panel-shelf-enabled") !== "false");
+  const [panelNotes, setPanelNotes] = useState(() => localStorage.getItem("cyexs-panel-notes-enabled") !== "false");
   const [panelStatus, setPanelStatus] = useState(() => localStorage.getItem("nectar-panel-status-enabled") !== "false");
   const [panelOrder, setPanelOrder] = useState(() => parsePanelOrder(localStorage.getItem("nectar-panel-order")));
   const [ccLayout, setCcLayout] = useState(() => parseCcLayout(localStorage.getItem("nectar-cc-layout")));
@@ -758,7 +760,7 @@ function App() {
     const index = ccResolved[kind].indexOf(id);
     return index < 0 ? { display: 'none' as const } : { order: index };
   };
-  const rememberedModeRef = useRef<"command-center" | "calendar" | null>(null);
+  const rememberedModeRef = useRef<"command-center" | "calendar" | "notes" | null>(null);
   const [settingsVisualizerEnabled, setSettingsVisualizerEnabled] = useState(() => localStorage.getItem("nectar-visualizer-enabled") !== "false");
   const [catSetting, setCatSetting] = useState<OutfitSetting>(() => (localStorage.getItem("nectar-cat-outfit") as OutfitSetting) || "auto");
   const [catColor, setCatColor] = useState(() => resolveCatColor(localStorage.getItem("nectar-cat-color")));
@@ -1049,6 +1051,7 @@ function App() {
       "nectar-notch-remember-mode": setSettingsRememberMode,
       "nectar-panel-control-center-enabled": (v) => setPanelControlCenter(v !== false && v !== "false"),
       "nectar-panel-shelf-enabled": (v) => setPanelShelf(v !== false && v !== "false"),
+      "cyexs-panel-notes-enabled": (v) => setPanelNotes(v !== false && v !== "false"),
       "nectar-panel-status-enabled": (v) => setPanelStatus(v !== false && v !== "false"),
       "nectar-panel-order": (v) => setPanelOrder(parsePanelOrder(v === null ? null : String(v))),
       "nectar-cc-layout": (v) => setCcLayout(parseCcLayout(v === null ? null : String(v))),
@@ -1261,17 +1264,18 @@ function App() {
   // Paused:  command-center → status → music → calendar (secondary, after status)
   const availableNotchModes = () => {
     const musicBeforeStatus = isPlaying && mediaInfo.has_media && settingsMusicModeEnabled;
-    const modes: ('command-center' | 'status' | 'music' | 'calendar' | 'shelf')[] = panelOrder
+    const modes: ('command-center' | 'status' | 'music' | 'calendar' | 'shelf' | 'notes')[] = panelOrder
       ? [...panelOrder]
       : musicBeforeStatus
-        ? ['command-center', 'music', 'status', 'calendar', 'shelf']
-        : ['command-center', 'status', 'music', 'calendar', 'shelf'];
+        ? ['command-center', 'music', 'status', 'calendar', 'shelf', 'notes']
+        : ['command-center', 'status', 'music', 'calendar', 'shelf', 'notes'];
     const noStatusWidgets = !panelStatus || statusWidgets.left.length + statusWidgets.right.length === 0;
     return modes.filter(m => {
       if (m === 'status' && noStatusWidgets && nectarMode !== 'status') return false;
       if (m === 'music' && (!settingsMusicModeEnabled || !mediaInfo.has_media)) return false;
       if (m === 'calendar' && !productivityEnabled) return false;
       if (m === 'shelf' && (!isNotchWindow || settingsLegacyMode || !panelShelf)) return false;
+      if (m === 'notes' && (!isNotchWindow || !panelNotes)) return false;
       if (m === 'command-center' && !panelControlCenter) return false;
       return true;
     });
@@ -1280,7 +1284,7 @@ function App() {
   const handleWheel = (e: React.WheelEvent) => {
     if (nectarMode === 'chat') return; // the chat scrolls its own messages
     const target = e.target as HTMLElement;
-    const scroller = target.closest('.cal-scroll, .cv-list') as HTMLElement | null;
+    const scroller = target.closest('.cal-scroll, .cv-list, .notes-scroll') as HTMLElement | null;
     if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) return;
 
     if (!isHovered) return;
@@ -2127,6 +2131,21 @@ function App() {
     localStorage.setItem("nectar-cc-layout", value);
     invoke("save_setting", { key: "nectar-cc-layout", value }).catch(() => {});
   }, [windowLabel]);
+  // A to-do clicked in the calendar window opens this panel on the To-do tab; it folds away after 6 s unless the pointer comes in.
+  const openTodosRef = useRef(() => {});
+  openTodosRef.current = () => {
+    if (!panelNotes) return;
+    localStorage.setItem("cyexs-notes-tab", "todos");
+    setIsHovered(true);
+    setCyexsMode('notes');
+    shelfDrag.current.until = Date.now() + 6000;
+    deferShelfCollapse();
+  };
+  useEffect(() => {
+    if (windowLabel !== 'main') return;
+    const unlisten = listen("open-todos", () => openTodosRef.current());
+    return () => { unlisten.then(f => f()); };
+  }, [windowLabel]);
   const chatHotkeyRef = useRef(() => {});
   chatHotkeyRef.current = () => (nectarMode === 'chat' ? closeChat() : openChat());
   useEffect(() => {
@@ -2137,10 +2156,10 @@ function App() {
   }, [windowLabel]);
 
   useEffect(() => {
-    if ((nectarMode === 'command-center' && !panelControlCenter) || (nectarMode === 'shelf' && !panelShelf)) {
+    if ((nectarMode === 'command-center' && !panelControlCenter) || (nectarMode === 'shelf' && !panelShelf) || (nectarMode === 'notes' && !panelNotes)) {
       setCyexsMode('status');
     }
-  }, [nectarMode, panelControlCenter, panelShelf]);
+  }, [nectarMode, panelControlCenter, panelShelf, panelNotes]);
 
   useEffect(() => {
     if (nectarMode === 'agent' && (!agentActivity || agentActivity.state === 'working' || agentActivity.state === 'tool' || agentActivity.state === 'done')) setCyexsMode('status');
@@ -2182,6 +2201,7 @@ function App() {
       : 0;
     if (nectarMode === 'agent') return 340;
     if (nectarMode === 'shelf') return Math.max(300, Math.min(120 + shelf.items.length * 70, 460), widgetsRowWidth);
+    if (nectarMode === 'notes') return Math.max(400, widgetsRowWidth);
     if (isCalendarMode) return Math.max(settingsCalendarEnabled && showClockColumn ? 480 : settingsCalendarEnabled ? 310 : 270, 140 + dualClockExtra, widgetsRowWidth);
     if (nectarMode === 'command-center' && isHovered) {
       const totalWidgets = Math.max(statusWidgets.left.length, statusWidgets.right.length) * 2;
@@ -2229,6 +2249,7 @@ function App() {
       return Math.min(300, base + Math.max(0, lines - 2) * 16);
     }
     if (nectarMode === 'shelf') return shelf.items.length === 0 ? 96 : 176;
+    if (nectarMode === 'notes') return 340;
     if (nectarMode === 'calendar') return settingsCalendarEnabled ? 350 : 262;
     if (nectarMode === 'command-center') {
       if (!isHovered) return 36;
@@ -2252,7 +2273,7 @@ function App() {
 
   const isCalendarMode = nectarMode === 'calendar';
   // Calendar, command center and shelf are big, dense panels; glass styles thicken the fill for them
-  const isPanelOpen = isHovered && (isCalendarMode || nectarMode === 'command-center' || nectarMode === 'shelf' || nectarMode === 'chat');
+  const isPanelOpen = isHovered && (isCalendarMode || nectarMode === 'command-center' || nectarMode === 'shelf' || nectarMode === 'notes' || nectarMode === 'chat');
 
   // Album tints the whole notch, collapsed pill included. The expanded state
   // reads --nectar-bg-expanded and the muted/border vars live on :root, so all
@@ -2345,11 +2366,11 @@ function App() {
             return;
           }
           setIsHovered(false);
-          if (nectarMode === 'command-center' || nectarMode === 'calendar') rememberedModeRef.current = nectarMode;
+          if (nectarMode === 'command-center' || nectarMode === 'calendar' || nectarMode === 'notes') rememberedModeRef.current = nectarMode;
           const targetMode = mediaInfo.has_media && isPlaying && settingsMusicCompactNotch ? 'music' : 'status';
           if (nectarMode === 'music') {
             setCyexsMode(targetMode);
-          } else if (nectarMode === 'command-center' || nectarMode === 'calendar' || nectarMode === 'status' || nectarMode === 'shelf' || nectarMode === 'agent') {
+          } else if (nectarMode === 'command-center' || nectarMode === 'calendar' || nectarMode === 'status' || nectarMode === 'shelf' || nectarMode === 'notes' || nectarMode === 'agent') {
             setCyexsMode(targetMode);
           }
         }}
@@ -3089,6 +3110,21 @@ function App() {
                         deferShelfCollapse();
                       }}
                     />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {nectarMode === 'notes' && (
+                  <motion.div
+                    key="notes"
+                    onClick={e => e.stopPropagation()}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  >
+                    <NotchNotes open={isHovered} hour12={!timeFormat24h} />
                   </motion.div>
                 )}
               </AnimatePresence>
