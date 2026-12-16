@@ -20,6 +20,8 @@ import { useCaldav } from "./hooks/useCaldav";
 import { NotchCalendar } from "./components/NotchCalendar";
 import { useLocalEvents } from "./hooks/useLocalCalendar";
 import { dueReminders, type DueReminder } from "./localCalendar";
+import { useTodos } from "./hooks/useTodos";
+import { dueTodoReminders } from "./todos";
 import { NotchClock, StopwatchReadout } from "./components/NotchClock";
 import { MediaSourceButton, type MediaSession } from "./components/MediaSourceButton";
 import { ConnectionsView } from "./components/ConnectionsView";
@@ -816,9 +818,14 @@ function App() {
   const localCal = useLocalEvents();
   const localEventsRef = useRef(localCal.events);
   localEventsRef.current = localCal.events;
+  const todoState = useTodos();
+  const todosRef = useRef(todoState.todos);
+  todosRef.current = todoState.todos;
   const notifyReminder = (r: DueReminder) => {
-    const body = r.minutes === 0 ? t("calendar.now") : new Date(r.start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !timeFormat24h });
-    setNotif({ app: t("calendar.title"), title: r.title, body, durationMs: 10_000 });
+    const isTodo = r.key.startsWith("todo:");
+    const clock = new Date(r.start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !timeFormat24h });
+    const body = isTodo ? clock : r.minutes === 0 ? t("calendar.now") : clock;
+    setNotif({ app: isTodo ? t("todos.calendarName") : t("calendar.title"), title: r.title, body, durationMs: 10_000 });
     triggerEventPeek(10_000);
   };
   const notifyReminderRef = useRef(notifyReminder);
@@ -830,7 +837,7 @@ function App() {
       const now = Date.now();
       let fired: Record<string, number> = {};
       try { fired = JSON.parse(localStorage.getItem(FIRED_KEY) ?? "{}") || {}; } catch { fired = {}; }
-      const next = dueReminders(localEventsRef.current, now).find((r) => !fired[r.key]);
+      const next = [...dueReminders(localEventsRef.current, now), ...dueTodoReminders(todosRef.current, now)].find((r) => !fired[r.key]);
       if (!next) return;
       fired[next.key] = now; // one card per tick; any others still due show on the next tick
       for (const k of Object.keys(fired)) if (now - fired[k] > 3 * 86_400_000) delete fired[k];

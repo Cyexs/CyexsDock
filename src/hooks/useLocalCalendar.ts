@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useT } from "../i18n";
 import { useSettingsSync } from "./useSettingsSync";
+import { useTodos } from "./useTodos";
+import { TODO_SOURCE, todosToCalEvents } from "../todos";
 import type { CalEvent } from "./useCaldav";
 import {
   EVENTS_KEY, HOLIDAYS_KEY, HOLIDAY_SOURCE, LOCAL_SOURCE, expandLocal, holidaysInRange, loadLocalState,
@@ -43,9 +45,12 @@ export function useLocalCalendar(from: number, to: number) {
   const { events, holidays, save } = useLocalEvents();
   const localName = t("calendar.local");
   const holidayName = t("calendar.holidays");
+  const todoName = t("todos.calendarName");
+  const { todos } = useTodos();
   const occurrences = useMemo<CalEvent[]>(() => {
-    const list = [...expandLocal(events, from, to), ...(holidays ? holidaysInRange(from, to) : [])];
-    return list.map((e) => ({ ...e, calendar: e.calendar === LOCAL_SOURCE ? localName : e.calendar === HOLIDAY_SOURCE ? holidayName : e.calendar }));
-  }, [events, holidays, from, to, localName, holidayName]);
+    const list = [...expandLocal(events, from, to), ...(holidays ? holidaysInRange(from, to) : []), ...todosToCalEvents(todos, from, to)];
+    const names: Record<string, string> = { [LOCAL_SOURCE]: localName, [HOLIDAY_SOURCE]: holidayName, [TODO_SOURCE]: todoName };
+    return list.map((e) => ({ ...e, calendar: names[e.calendar] ?? e.calendar }));
+  }, [events, holidays, todos, from, to, localName, holidayName, todoName]);
   return { events, holidays, occurrences, save };
 }

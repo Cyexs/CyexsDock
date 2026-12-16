@@ -13,6 +13,7 @@ import { LocalEventDialog } from "./components/LocalEventDialog";
 import { COLORS, HOLIDAY_COLOR, HOLIDAY_SOURCE, LOCAL_SOURCE, newEventId, type LocalEvent } from "./localCalendar";
 import { dateLocale, timeAgo, useT, weekdayNames } from "./i18n";
 import { daysSinceWeekStart, useWeekStart } from "./weekStart";
+import { TODO_COLOR, TODO_SOURCE } from "./todos";
 import "./Calendar.css";
 
 type View = "day" | "week" | "month" | "agenda";
@@ -69,7 +70,7 @@ function readHidden(): Set<string> {
 }
 
 // Which sidebar toggle hides an event: local and holidays have fixed keys, account events use their calendar name.
-const sourceKey = (e: CalEvent) => (e.source === "local" ? LOCAL_SOURCE : e.source === "holiday" ? HOLIDAY_SOURCE : e.calendar);
+const sourceKey = (e: CalEvent) => (e.source === "local" ? LOCAL_SOURCE : e.source === "holiday" ? HOLIDAY_SOURCE : e.source === "todo" ? TODO_SOURCE : e.calendar);
 
 const EditCtx = createContext<{ create: (day: Date) => void; pick: (e: CalEvent) => void }>({ create: () => {}, pick: () => {} });
 
@@ -132,6 +133,7 @@ function CalendarWindow() {
   const sources = [
     { key: LOCAL_SOURCE, name: t("calendar.local"), color: COLORS[0] as string | null },
     ...(local.holidays ? [{ key: HOLIDAY_SOURCE, name: t("calendar.holidays"), color: HOLIDAY_COLOR as string | null }] : []),
+    { key: TODO_SOURCE, name: t("todos.calendarName"), color: TODO_COLOR as string | null },
     ...state.calendars.map((c) => ({ key: c.name, name: c.name, color: c.color })),
   ];
 
@@ -146,6 +148,11 @@ function CalendarWindow() {
 
   // Only local events are editable; account and holiday events stay read-only.
   const pick = (e: CalEvent) => {
+    // To-dos are edited in the notch, not here.
+    if (e.source === "todo") {
+      emit("open-todos").catch(() => {});
+      return;
+    }
     const found = e.source === "local" ? local.events.find((x) => x.id === e.localId) : undefined;
     if (found) setDialog({ isNew: false, draft: found });
   };
@@ -330,7 +337,7 @@ function Chip({ event, time, stacked }: { event: CalEvent; time?: (ms: number) =
   const { pick } = useContext(EditCtx);
   return (
     <div
-      className={`cw-chip${stacked ? " stacked" : ""}${event.source === "local" ? " editable" : ""}`}
+      className={`cw-chip${stacked ? " stacked" : ""}${event.source === "local" || event.source === "todo" ? " editable" : ""}`}
       style={colorStyle(event)}
       onClick={(e) => {
         e.stopPropagation();
@@ -524,7 +531,7 @@ function DayView({ day, events, time }: { day: Date; events: CalEvent[]; time: (
       {list.map((e, i) => {
         const live = !e.allDay && e.start <= nowMs && e.end > nowMs;
         return (
-          <div key={`${e.uid}-${e.start}-${i}`} className={`cw-day-event${e.source === "local" ? " editable" : ""}`} style={colorStyle(e)} onClick={() => pick(e)}>
+          <div key={`${e.uid}-${e.start}-${i}`} className={`cw-day-event${e.source === "local" || e.source === "todo" ? " editable" : ""}`} style={colorStyle(e)} onClick={() => pick(e)}>
             <span className="cw-day-time">
               {e.allDay ? (
                 <b>{t("calendar.allDay")}</b>
