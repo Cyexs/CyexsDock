@@ -6,7 +6,7 @@ import { dateLocale, useT, weekdayNames } from "../i18n";
 import { daysSinceWeekStart, useWeekStart } from "../weekStart";
 import { useTodos } from "../hooks/useTodos";
 import { useNotes } from "../hooks/useNotes";
-import { addTodo, dayKey, dueMs, isOverdue, sortTodos, weekEndDay, MAX_TODO_TEXT, type Todo, type TodoDue } from "../todos";
+import { addTodo, dayKey, dueMs, isOverdue, matchingPresets, sortTodos, weekEndDay, MAX_TODO_TEXT, type DatePreset, type Todo, type TodoDue } from "../todos";
 import { MAX_NOTES, MAX_NOTE_TEXT, mergeIncomingNotes, newNoteId, noteTitle, upsertNote, visibleNotes, type Note } from "../notes";
 import "./NotchNotes.css";
 
@@ -51,8 +51,6 @@ export function NotchNotes({ open, hour12 }: { open: boolean; hour12: boolean })
 
 // ---- To-do ----
 
-type Preset = "today" | "tomorrow" | "week" | "pick";
-
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 function TodosTab({ hour12 }: { hour12: boolean }) {
@@ -70,7 +68,7 @@ function TodosTab({ hour12 }: { hour12: boolean }) {
 
   const now = new Date();
   const today = dayKey(now);
-  const presetDay: Record<Exclude<Preset, "pick">, string> = {
+  const presetDay: Record<DatePreset, string> = {
     today,
     tomorrow: dayKey(addDays(now, 1)),
     week: weekEndDay(now, weekStart),
@@ -78,13 +76,15 @@ function TodosTab({ hour12 }: { hour12: boolean }) {
   const editing = editingId ? todos.find((x) => x.id === editingId) : undefined;
   // The date row edits the open row when one is being edited, otherwise the task being typed.
   const due = editing ? editing.due : draftDue;
-  const active: Preset | null = !due ? null : due.day === presetDay.today ? "today" : due.day === presetDay.tomorrow ? "tomorrow" : due.day === presetDay.week ? "week" : "pick";
+  // Late in the week "Bu hafta" is today or tomorrow too: every matching button lights up and any of them clears it.
+  const matched = matchingPresets(due?.day, presetDay);
+  const picked = !!due && matched.length === 0;
 
   const setDue = (next: TodoDue | undefined) => {
     if (editing) save(todos.map((x) => (x.id === editing.id ? withDue(x, next) : x)));
     else setDraftDue(next);
   };
-  const choose = (p: Exclude<Preset, "pick">) => setDue(active === p ? undefined : { day: presetDay[p], time: due?.time });
+  const choose = (p: DatePreset) => setDue(due?.day === presetDay[p] ? undefined : { day: presetDay[p], time: due?.time });
 
   const add = () => {
     const next = addTodo(todos, text, draftDue, Date.now());
@@ -98,14 +98,20 @@ function TodosTab({ hour12 }: { hour12: boolean }) {
 
   const startEdit = (x: Todo) => {
     commitEdit();
+    cancelled.current = false;
     setEditingId(x.id);
     setEditText(x.text);
   };
   const commitEdit = () => {
-    if (!editing) return;
+    if (!editing || cancelled.current) return;
     const clean = editText.trim().slice(0, MAX_TODO_TEXT);
     if (clean && clean !== editing.text) save(todos.map((x) => (x.id === editing.id ? { ...x, text: clean } : x)));
   };
+  // Esc discards; the edit also lands when the panel folds away mid-edit (blur is not reliable on unmount).
+  const cancelled = useRef(false);
+  const commitRef = useRef(commitEdit);
+  commitRef.current = commitEdit;
+  useEffect(() => () => commitRef.current(), []);
   const endEdit = () => {
     commitEdit();
     setEditingId(null);
@@ -149,7 +155,10 @@ function TodosTab({ hour12 }: { hour12: boolean }) {
           onBlur={commitEdit}
           onKeyDown={(e) => {
             if (e.key === "Enter") endEdit();
-            if (e.key === "Escape") setEditingId(null);
+            if (e.key === "Escape") {
+              cancelled.current = true;
+              setEditingId(null);
+            }
           }}
         />
       ) : (
@@ -199,13 +208,13 @@ function TodosTab({ hour12 }: { hour12: boolean }) {
 
       <div className="nn-dates" onMouseDown={(e) => (e.target as HTMLElement).closest("button") && e.preventDefault() /* keep the text field focused */}>
         {(["today", "tomorrow", "week"] as const).map((p) => (
-          <button key={p} className={active === p ? "on" : ""} onClick={() => choose(p)}>
+          <button key={p} className={matched.includes(p) ? "on" : ""} onClick={() => choose(p)}>
             {t(p === "today" ? "todos.today" : p === "tomorrow" ? "todos.tomorrow" : "todos.thisWeek")}
           </button>
         ))}
-        <button className={active === "pick" || picker ? "on" : ""} onClick={() => (active === "pick" && !picker ? setDue(undefined) : setPicker((v) => !v))} title={t("todos.pickDate")} aria-label={t("todos.pickDate")}>
+        <button className={picked || picker ? "on" : ""} onClick={() => (picked && !picker ? setDue(undefined) : setPicker((v) => !v))} title={t("todos.pickDate")} aria-label={t("todos.pickDate")}>
           <CalendarDays size={11} />
-          {active === "pick" && due ? <span>{label({ day: due.day })}</span> : null}
+          {picked && due ? <span>{label({ day: due.day })}</span> : null}
         </button>
         <input
           type="time"
@@ -310,7 +319,18 @@ function NotesTab({ open }: { open: boolean }) {
   useEffect(() => {
     if (!open) flushRef.current();
   }, [open]);
-  useEffect(() => () => flushRef.current(), []);
+  useEffect(() => {
+    // The notch window hides (hotkey, fullscreen) or the app quits: save now, not after the delay.
+    const now = () => document.hidden && flushRef.current();
+    const leave = () => flushRef.current();
+    document.addEventListener("visibilitychange", now);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      document.removeEventListener("visibilitychange", now);
+      window.removeEventListener("pagehide", leave);
+      flushRef.current();
+    };
+  }, []);
 
   const edit = (text: string) => {
     setDraft(text);

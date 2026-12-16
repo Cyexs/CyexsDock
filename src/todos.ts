@@ -134,3 +134,11 @@ export function dueTodoReminders(list: Todo[], now: number, windowMs = 120_000):
   }
   return out;
 }
+
+export type DatePreset = "today" | "tomorrow" | "week";
+
+/** Preset buttons whose day equals `day`; more than one when the week ends today or tomorrow. */
+export function matchingPresets(day: string | undefined, presets: Record<DatePreset, string>): DatePreset[] {
+  if (!day) return [];
+  return (["today", "tomorrow", "week"] as const).filter((p) => presets[p] === day);
+}

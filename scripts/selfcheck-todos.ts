@@ -61,3 +61,11 @@ const list = [td({ id: "r", due: { day: "2026-12-16", time: "09:30" } }), td({ i
 eq(dueTodoReminders(list, at + 60_000).map((r) => r.key), [`todo:r:${at}`], "due once");
 eq(dueTodoReminders(list, at + 5 * 60_000).length, 0, "outside window");
 console.log("todos ok");
+
+// presets that match a day: several can match (week end = today on the last day of the week)
+import { matchingPresets } from "../src/todos.ts";
+const pd = { today: "2026-12-20", tomorrow: "2026-12-21", week: "2026-12-20" };
+eq(matchingPresets("2026-12-20", pd), ["today", "week"], "today is week end");
+eq(matchingPresets("2026-12-25", pd), [], "picked day");
+eq(matchingPresets(undefined, pd), [], "no day");
+console.log("presets ok");
