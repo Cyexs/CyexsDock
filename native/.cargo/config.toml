@@ -1,3 +1,8 @@
 # The C runtime goes into the exe: PCs without "Visual C++ Redistributable" run it too.
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+[env]
+# Tests that draw each have a Direct2D device of their own; several at once
+# now and then crash in d2d1.dll. The app has one, on one thread.
+RUST_TEST_THREADS = "1"
