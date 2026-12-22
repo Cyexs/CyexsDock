@@ -8,7 +8,6 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::{Duration, Instant};
 
-use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 
 use super::audio::{AppVolume, Audio, Output, set_default_output};
 use super::display::{Display, Screen};
@@ -165,15 +164,7 @@ pub struct Service {
 impl Service {
     pub fn start(tx: EventSender) -> Service {
         let (cmd, rx) = channel();
-        let spawned = std::thread::Builder::new().name("controls".into()).spawn(move || {
-            unsafe {
-                let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            }
-            run(&tx, &rx);
-        });
-        if let Err(e) = spawned {
-            log::debug(&format!("controls thread failed to start: {e}"));
-        }
+        crate::net::spawn("controls", move || run(&tx, &rx));
         Service { cmd, sent: Cell::new(0) }
     }
 

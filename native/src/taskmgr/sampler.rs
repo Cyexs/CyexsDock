@@ -45,7 +45,7 @@ pub struct Sampler {
 impl Sampler {
     pub fn start(tx: EventSender, rows: usize, sort: SortBy) -> Sampler {
         let (cmd, rx) = channel();
-        let spawned = std::thread::Builder::new().name("taskmgr-sampler".into()).spawn(move || {
+        crate::net::start("taskmgr-sampler", move || {
             let mut st = State::new(rows, sort);
             st.prime();
             let mut wait = FIRST_SAMPLE_MS;
@@ -68,9 +68,6 @@ impl Sampler {
                 wait = SAMPLE_MS;
             }
         });
-        if let Err(e) = spawned {
-            crate::log::debug(&format!("task manager sampler failed to start: {e}"));
-        }
         Sampler { cmd }
     }
 

@@ -165,7 +165,7 @@ impl Frames {
         let stop = Arc::new(AtomicBool::new(false));
         let ready = Arc::new(AtomicBool::new(true));
         let (s, r) = (stop.clone(), ready.clone());
-        let _ = std::thread::Builder::new().name("frames".into()).spawn(move || {
+        crate::net::start("frames", move || {
             use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
             use windows::Win32::Graphics::Dwm::DwmFlush;
             use windows::Win32::UI::WindowsAndMessaging::PostMessageW;

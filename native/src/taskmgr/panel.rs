@@ -1,9 +1,8 @@
 //! The task manager panel: machine totals with sparklines, the top apps,
 //! and End task (polite close first, force only when offered).
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
 
-use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::System::SystemInformation::GetTickCount64;
 
 use super::calc::{AppRow, ProcId};
@@ -13,7 +12,7 @@ use crate::config::{Rgba, SortBy};
 use crate::events::AppEvent;
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
-use crate::render::image::exe_icon;
+use crate::ui::app_icons;
 use crate::ui::field::Field;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
@@ -149,7 +148,6 @@ pub struct TaskPanel {
     sample: Option<SystemSample>,
     hist: Histories,
     sort: Option<SortBy>,
-    icons: HashMap<String, Option<ID2D1Bitmap1>>,
     end: EndState,
     end_procs: Vec<ProcId>,
     /// How far the list is scrolled (DIP): the wheel scrolls it when it is
@@ -166,7 +164,6 @@ impl TaskPanel {
             sample: None,
             hist: Histories::default(),
             sort: None,
-            icons: HashMap::new(),
             end: EndState::Idle,
             end_procs: Vec::new(),
             scroll: 0.0,
@@ -174,13 +171,8 @@ impl TaskPanel {
         }
     }
 
-    fn take_sample(&mut self, s: &SystemSample, ctx: &Ctx) {
+    fn take_sample(&mut self, s: &SystemSample) {
         self.hist.record(s);
-        for path in s.apps.iter().filter_map(|r| r.exe_path.as_ref()) {
-            if !self.icons.contains_key(path) {
-                self.icons.insert(path.clone(), exe_icon(ctx.dev, path).ok());
-            }
-        }
         self.sample = Some(s.clone());
         self.advance_end();
     }
@@ -328,8 +320,8 @@ impl TaskPanel {
             p.round_rect(r, 7.0, faint(C_DANGER, 0x26));
         }
         let icon = RectF { x: r.x + 4.0, y: r.y + (r.h - ICON) / 2.0, w: ICON, h: ICON };
-        match row.exe_path.as_ref().and_then(|p| self.icons.get(p)).and_then(Option::as_ref) {
-            Some(bmp) => p.image(bmp, icon, 3.0),
+        match row.exe_path.as_deref().and_then(app_icons::get) {
+            Some(bmp) => p.image(&bmp, icon, 3.0),
             None => p.icon(GLYPH_APP, icon, 12.0, theme.subtext),
         }
         let right = r.x + r.w;
@@ -397,6 +389,7 @@ impl Panel for TaskPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
+        app_icons::start(ctx.tx.clone());
         let cfg = &ctx.cfg.taskmgr;
         let sort = *self.sort.get_or_insert(cfg.sort);
         if self.sampler.is_none() {
@@ -501,10 +494,10 @@ impl Panel for TaskPanel {
         true
     }
 
-    fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
+    fn on_event(&mut self, e: &AppEvent, _ctx: &mut Ctx) -> bool {
         match e {
             AppEvent::TaskSample(s) if self.sampler.is_some() => {
-                self.take_sample(s, ctx);
+                self.take_sample(s);
                 true
             }
             _ => false,
@@ -634,7 +627,7 @@ mod tests {
                 ("E-posta", '\u{E715}', Rgba(0x0E, 0xA5, 0xA5, 0xFF)),
                 ("Notlar", '\u{E70B}', Rgba(0xEA, 0xB3, 0x08, 0xFF)),
             ] {
-                t.icons.insert(name.into(), Some(shot::app_icon(p, 40, glyph, c)));
+                app_icons::put(name, shot::app_icon(p, 40, glyph, c));
             }
             t.draw(p, area, hits);
         });

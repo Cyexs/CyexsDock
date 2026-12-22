@@ -122,14 +122,19 @@ const WM_INPUT: u32 = 0x00FF;
 const WM_POWERBROADCAST: u32 = 0x0218;
 /// Cursor poll while the island is visible: hover dwell and monitor follow.
 const POLL_MS: u32 = 100;
+/// The same while the pointer is this near (DIP) to an island it can open.
+const POLL_NEAR_MS: u32 = 15;
+const NEAR_DIP: f32 = 200.0;
+/// How long events are dealt with in one go.
+const EVENTS_MS: u128 = 8;
 /// From Win32_UI_Controls; defined here to avoid pulling in that whole feature.
 const WM_MOUSELEAVE: u32 = 0x02A3;
 /// One wheel notch: a finger's swipe turns the tabs by this much.
 const WHEEL_NOTCH: i32 = 120;
 /// Content fades: out fast when closing, in once the shape has mostly grown.
 const FADE_OUT_MS: i64 = 90;
-const FADE_IN_MS: i64 = 160;
-const FADE_IN_DELAY_MS: i64 = 90;
+const FADE_IN_MS: i64 = 120;
+const FADE_IN_DELAY_MS: i64 = 30;
 
 pub struct App {
     pub cfg: ConfigHolder,
@@ -174,6 +179,8 @@ pub struct App {
     /// that moves it (only while it moves).
     glide: crate::ui::glide::Glide,
     frames: Option<crate::ui::glide::Frames>,
+    /// The cursor poll runs at `POLL_NEAR_MS`.
+    poll_near: bool,
     last_frame: Option<std::time::Instant>,
     /// Where the glide was when the tab was last drawn.
     glide_drawn: f32,
@@ -532,6 +539,7 @@ impl App {
             hover: Default::default(),
             glide: Default::default(),
             frames: None,
+            poll_near: false,
             last_frame: None,
             glide_drawn: 0.0,
             scroll: None,
@@ -1128,7 +1136,7 @@ impl App {
         let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
         let size = self.size;
         let active = self.active;
-        let marker = self.tab_slide.frame(Self::now_ms());
+        let marker = self.tab_slide.frame(crate::ui::glide::now_ms());
         let order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
         let popup_kind = self.popups.current(Self::now_ms()).cloned();
         let live = self.panels.iter().find_map(|p| p.live());
@@ -1239,7 +1247,8 @@ impl App {
         }
     }
 
-    /// The display's beat starts, if it isn't running: the glide moves on each frame.
+    /// The display's beat starts, if it isn't running: the glide and the tab
+    /// marker move on each frame.
     fn start_glide(&mut self) {
         if self.frames.is_none() {
             self.glide_drawn = self.glide.pos();
@@ -1259,14 +1268,18 @@ impl App {
         let now = std::time::Instant::now();
         let dt = self.last_frame.map_or(0.016, |t| now.duration_since(t).as_secs_f32());
         self.last_frame = Some(now);
-        if self.size != SizeClass::Expanded || !self.glide.moving() {
+        if self.size != SizeClass::Expanded || !(self.glide.moving() || self.tab_slide.running()) {
             self.glide = Default::default();
             return self.stop_glide();
+        }
+        if !self.glide.moving() {
+            self.redraw();
+            return self.next_frame();
         }
         let at = self.glide.step(dt);
         // Text sits at whole pixels: a move of less than half of one shows
         // nothing, so the tab isn't drawn again for it.
-        if self.glide.moving() && (at - self.glide_drawn).abs() * self.monitor.scale < 0.5 {
+        if self.glide.moving() && !self.tab_slide.running() && (at - self.glide_drawn).abs() * self.monitor.scale < 0.5 {
             if let Some(f) = &self.frames {
                 f.done();
             }
@@ -1275,8 +1288,13 @@ impl App {
         self.glide_drawn = at;
         self.panels[self.active].set_scroll(at);
         self.redraw();
+        self.next_frame();
+    }
+
+    /// The frame is drawn: another one while something still moves.
+    fn next_frame(&mut self) {
         match &self.frames {
-            Some(f) if self.glide.moving() => f.done(),
+            Some(f) if self.glide.moving() || self.tab_slide.running() => f.done(),
             _ => self.stop_glide(),
         }
     }
@@ -1331,11 +1349,9 @@ impl App {
             || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && live && live_middle(self.size, self.cfg.current.music.clock) == LiveMiddle::Clock)
     }
 
-    /// Use the panel rate again as soon as the tab marker settles.
     fn update_tick(&self) {
         let want = if self.size == SizeClass::Expanded {
-            let panel = self.panels[self.active].tick_ms();
-            if self.tab_slide.running() { Some(panel.unwrap_or(16).min(16)) } else { panel }
+            self.panels[self.active].tick_ms()
         } else {
             None
         };
@@ -1518,7 +1534,8 @@ impl App {
         self.glide = Default::default();
         self.stop_glide();
         if !matches!(self.tab_drag, Some((_, _, true))) {
-            self.tab_slide.start(self.active, idx, Self::now_ms());
+            self.tab_slide.start(self.active, idx, crate::ui::glide::now_ms());
+            self.start_glide();
         }
         self.active = idx;
         self.with_active(|p, ctx| p.on_open(ctx));
@@ -1909,6 +1926,7 @@ impl App {
             return;
         }
         self.polling = on;
+        self.poll_near = false;
         unsafe {
             if on {
                 SetTimer(Some(self.hwnd()), TIMER_POLL, POLL_MS, None);
@@ -2002,7 +2020,9 @@ impl App {
         if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
             return;
         }
-        let inside = self.hot_zone().contains(pt.x, pt.y);
+        let zone = self.hot_zone();
+        let inside = zone.contains(pt.x, pt.y);
+        self.poll_nearby(zone, pt);
         let now = unsafe { GetTickCount64() };
         let delay = self.cfg.current.island.hover_delay_ms;
         if self.size == SizeClass::Expanded {
@@ -2024,6 +2044,21 @@ impl App {
         }
         if !inside {
             self.follow_cursor();
+        }
+    }
+
+    /// Looks more often while the pointer is about to open the island, so it
+    /// opens on time; seldom otherwise.
+    fn poll_nearby(&mut self, zone: RectI, pt: POINT) {
+        let near = self.size != SizeClass::Expanded
+            && opens_on_hover(self.cfg.current.island.open_on)
+            && self.dwell.can_fire()
+            && is_near(zone, pt, (NEAR_DIP * self.monitor.scale).round() as i32);
+        if near != self.poll_near {
+            self.poll_near = near;
+            unsafe {
+                SetTimer(Some(self.hwnd()), TIMER_POLL, if near { POLL_NEAR_MS } else { POLL_MS }, None);
+            }
         }
     }
 
@@ -2165,8 +2200,16 @@ impl App {
     pub fn handle_message(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
         match msg {
             WM_APP_EVENT => {
+                // A pile of news lets the animation's frames through in between.
+                let since = std::time::Instant::now();
                 while let Ok(e) = self.rx.try_recv() {
                     self.on_event(e);
+                    if since.elapsed().as_millis() >= EVENTS_MS {
+                        unsafe {
+                            let _ = PostMessageW(Some(self.hwnd()), WM_APP_EVENT, WPARAM(0), LPARAM(0));
+                        }
+                        break;
+                    }
                 }
                 Some(LRESULT(0))
             }
@@ -2761,6 +2804,11 @@ fn choose_monitor(cfg: &Config) -> Option<MonitorInfo> {
 }
 
 /// Opens config.toml in the default editor, creating an empty one if missing.
+/// Whether `pt` is in `zone` or at most `by` px from it.
+fn is_near(zone: RectI, pt: POINT, by: i32) -> bool {
+    RectI { left: zone.left - by, top: zone.top - by, right: zone.right + by, bottom: zone.bottom + by }.contains(pt.x, pt.y)
+}
+
 fn open_settings_file() {
     let path = config::config_path();
     if !path.exists() {
@@ -3137,6 +3185,14 @@ mod tests {
         assert!(!needs_redraw(SizeClass::Slim, true, a, a));
         assert!(needs_redraw(SizeClass::Collapsed, true, a, a));
         assert!(!needs_redraw(SizeClass::Expanded, false, a, b));
+    }
+
+    #[test]
+    fn near_the_island_is_a_ring_around_it() {
+        let zone = RectI { left: 800, top: 0, right: 1000, bottom: 34 };
+        let near = |x, y| is_near(zone, POINT { x, y }, 200);
+        assert!(near(900, 10) && near(650, 150));
+        assert!(!near(900, 400) && !near(500, 10));
     }
 
     #[test]

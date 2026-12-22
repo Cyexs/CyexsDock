@@ -2,6 +2,8 @@
 //! user asked for (lyrics, weather, wallpapers, the AI chat). No cookies and nothing in
 //! Windows' web cache; what is kept, the callers keep in the data folder.
 
+use std::sync::OnceLock;
+use std::sync::mpsc::{Sender, channel};
 use std::time::{Duration, Instant};
 
 use windows::Foundation::{AsyncStatus, Uri};
@@ -153,17 +155,38 @@ fn read_capped(mut next: impl FnMut() -> Result<Vec<u8>>, most: u32) -> Result<O
     }
 }
 
+type Job = Box<dyn FnOnce() + Send>;
+
+/// Runs `job` on a thread of its own. Starting one can take Windows (and
+/// whatever watches programs there) half a second, so a thread that does
+/// nothing else starts them: the caller, often the UI, goes on at once.
+pub fn start(name: &str, job: impl FnOnce() + Send + 'static) {
+    static STARTER: OnceLock<Sender<(String, Job)>> = OnceLock::new();
+    let starter = STARTER.get_or_init(|| {
+        let (tx, rx) = channel::<(String, Job)>();
+        let spawned = std::thread::Builder::new().name("starter".into()).spawn(move || {
+            for (name, job) in rx {
+                if let Err(e) = std::thread::Builder::new().name(name.clone()).spawn(job) {
+                    log::debug(&format!("{name} thread failed: {e}"));
+                }
+            }
+        });
+        if let Err(e) = spawned {
+            log::debug(&format!("starter thread failed: {e}"));
+        }
+        tx
+    });
+    let _ = starter.send((name.to_string(), Box::new(job)));
+}
+
 /// Runs `job` on a thread of its own, ready for `Net`.
 pub fn spawn(name: &str, job: impl FnOnce() + Send + 'static) {
-    let spawned = std::thread::Builder::new().name(name.into()).spawn(move || {
+    start(name, move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }
         job();
     });
-    if let Err(e) = spawned {
-        log::debug(&format!("{name} thread failed: {e}"));
-    }
 }
 
 pub fn url_encode(s: &str) -> String {

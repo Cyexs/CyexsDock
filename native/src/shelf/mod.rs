@@ -91,7 +91,7 @@ fn is_there(path: &str) -> bool {
 /// Looks in the background (after `wait`) whether files are still there, and
 /// for pictures of those in `bare`.
 fn look(all: Vec<String>, bare: Vec<String>, wait: Duration, tx: EventSender) {
-    let spawned = std::thread::Builder::new().name("shelf".into()).spawn(move || {
+    crate::net::start("shelf", move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
@@ -105,9 +105,6 @@ fn look(all: Vec<String>, bare: Vec<String>, wait: Duration, tx: EventSender) {
             }
         }
     });
-    if let Err(e) = spawned {
-        log::debug(&format!("shelf thread failed: {e}"));
-    }
 }
 
 #[cfg(test)]

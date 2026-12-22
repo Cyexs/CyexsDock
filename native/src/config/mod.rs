@@ -208,7 +208,7 @@ impl Default for IslandCfg {
             collapse_delay_ms: 350,
             open_on: OpenOn::Hover,
             key: Hotkey::default(),
-            hover_delay_ms: 250,
+            hover_delay_ms: 150,
             hide_in_fullscreen: true,
             fullscreen_clock: false,
             dodge: Dodge::Slim,
@@ -1379,7 +1379,7 @@ speed = \"quick\"
     #[test]
     fn island_defaults_include_hover_dwell_and_slim_dodge() {
         let i = parse("").unwrap().island;
-        assert_eq!(i.hover_delay_ms, 250);
+        assert_eq!(i.hover_delay_ms, 150);
         assert_eq!(i.dodge, Dodge::Slim);
         assert_eq!((i.slim_w, i.slim_h), (120.0, 6.0));
         assert_eq!(parse("[island]

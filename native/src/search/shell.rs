@@ -27,10 +27,7 @@ pub struct Shell(Sender<Ask>);
 impl Shell {
     pub fn start(tx: EventSender) -> Shell {
         let (ask, asked) = channel();
-        let spawned = std::thread::Builder::new().name("search-shell".into()).spawn(move || run(&asked, &tx));
-        if let Err(e) = spawned {
-            log::debug(&format!("app search thread failed: {e}"));
-        }
+        crate::net::start("search-shell", move || run(&asked, &tx));
         Shell(ask)
     }
 

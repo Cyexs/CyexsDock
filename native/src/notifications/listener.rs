@@ -1,15 +1,12 @@
 //! Reads the notifications Windows holds. Runs on its own thread; the UI gets the
 //! full list as `AppEvent::Notifications` whenever it changes.
 
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::Duration;
 
 use windows::Foundation::TypedEventHandler;
 use windows::UI::Notifications::Management::{UserNotificationListener, UserNotificationListenerAccessStatus};
 use windows::UI::Notifications::{KnownNotificationBindings, NotificationKinds, UserNotification};
-use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 
 use super::store::NotifItem;
 use crate::events::{AppEvent, EventSender};
@@ -60,17 +57,11 @@ impl Listener {
     pub fn start(tx: EventSender) -> Listener {
         let (cmd, rx) = channel();
         let refresh = cmd.clone();
-        let spawned = std::thread::Builder::new().name("notifications".into()).spawn(move || {
-            unsafe {
-                let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            }
+        crate::net::spawn("notifications", move || {
             if let Err(e) = run(&tx, &rx, refresh) {
                 log::debug(&format!("notifications listener stopped: {e}"));
             }
         });
-        if let Err(e) = spawned {
-            log::debug(&format!("notifications thread failed to start: {e}"));
-        }
         Listener { cmd }
     }
 
@@ -118,12 +109,11 @@ fn run(tx: &EventSender, rx: &Receiver<Cmd>, refresh: Sender<Cmd>) -> windows::c
 fn serve(l: &UserNotificationListener, tx: &EventSender, rx: &Receiver<Cmd>, events: bool) {
     log::debug(&format!("notifications: change events {}", if events { "on" } else { "off, polling" }));
     let mut active = true;
-    let mut last = 0u64;
-    let mut send = |l: &UserNotificationListener| match read_all(l) {
+    let mut last: Option<Vec<NotifItem>> = None;
+    let mut send = |l: &UserNotificationListener| match read_all(l, last.as_deref().unwrap_or_default()) {
         Ok(items) => {
-            let h = digest(&items);
-            if h != last {
-                last = h;
+            if last.as_ref() != Some(&items) {
+                last = Some(items.clone());
                 tx.send(AppEvent::Notifications(items));
             }
         }
@@ -167,10 +157,17 @@ fn next(rx: &Receiver<Cmd>, wait: Option<Duration>) -> Option<Cmd> {
     }
 }
 
-fn read_all(l: &UserNotificationListener) -> windows::core::Result<Vec<NotifItem>> {
+/// Those in `known` aren't read again: that asks Windows a dozen things each,
+/// every few seconds.
+fn read_all(l: &UserNotificationListener, known: &[NotifItem]) -> windows::core::Result<Vec<NotifItem>> {
     let list = l.GetNotificationsAsync(NotificationKinds::Toast)?.join()?;
     let mut out = Vec::new();
     for n in list {
+        let (id, at) = (n.Id()?, winrt_time_to_unix_ms(n.CreationTime()?.universal_time));
+        if let Some(i) = known.iter().find(|i| i.id == id && i.at_ms == at) {
+            out.push(i.clone());
+            continue;
+        }
         match to_item(&n) {
             Ok(i) => out.push(i),
             Err(e) => log::debug(&format!("notification skipped: {e}")),
@@ -193,14 +190,6 @@ fn to_item(n: &UserNotification) -> windows::core::Result<NotifItem> {
     let (title, body) = split_text(&lines);
     let at_ms = winrt_time_to_unix_ms(n.CreationTime()?.universal_time);
     Ok(NotifItem { id: n.Id()?, aumid, app, title, body, at_ms })
-}
-
-fn digest(items: &[NotifItem]) -> u64 {
-    let mut h = DefaultHasher::new();
-    for i in items {
-        (i.id, &i.title, &i.body).hash(&mut h);
-    }
-    h.finish().max(1)
 }
 
 #[cfg(test)]

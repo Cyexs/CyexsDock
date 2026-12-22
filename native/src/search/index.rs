@@ -183,10 +183,7 @@ pub struct Files(Sender<(u64, String)>);
 impl Files {
     pub fn start(tx: EventSender) -> Files {
         let (ask, asked) = channel();
-        let spawned = std::thread::Builder::new().name("search-files".into()).spawn(move || run(&asked, &tx));
-        if let Err(e) = spawned {
-            log::debug(&format!("file search thread failed: {e}"));
-        }
+        crate::net::start("search-files", move || run(&asked, &tx));
         Files(ask)
     }
 

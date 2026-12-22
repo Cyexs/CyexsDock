@@ -1,9 +1,7 @@
 //! The Screen time tab: the week at the left, its apps at the right.
 
-use std::collections::HashMap;
 use std::ops::RangeInclusive;
 
-use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 
 use super::watch::Counter;
 use super::{DAYS, Log, MINUTE, Used, time_text, week};
@@ -13,7 +11,7 @@ use crate::config::{Rgba, data_dir};
 use crate::events::AppEvent;
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
-use crate::render::image::exe_icon;
+use crate::ui::app_icons;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 use crate::i18n::{tr, trf};
@@ -61,7 +59,6 @@ pub struct TimePanel {
     counter: Option<Counter>,
     log: Log,
     shown: Shown,
-    icons: HashMap<String, Option<ID2D1Bitmap1>>,
     scroll: f32,
     clear_armed: Option<u64>,
 }
@@ -77,7 +74,7 @@ impl TimePanel {
     }
 
     fn bare() -> Self {
-        TimePanel { counter: None, log: Log::default(), shown: Shown::Today, icons: HashMap::new(), scroll: 0.0, clear_armed: None }
+        TimePanel { counter: None, log: Log::default(), shown: Shown::Today, scroll: 0.0, clear_armed: None }
     }
 
     /// The days looked at.
@@ -86,17 +83,6 @@ impl TimePanel {
             Shown::Today => today..=today,
             Shown::Day(d) => d..=d,
             Shown::Week => week(today),
-        }
-    }
-
-    fn read(&mut self, ctx: &Ctx) {
-        let Some(c) = &self.counter else { return };
-        self.log = c.log();
-        for Used { name, .. } in self.log.apps(week(Day::today().number())).iter().take(MOST) {
-            if !self.icons.contains_key(name) {
-                let icon = self.log.exe(name).and_then(|exe| exe_icon(ctx.dev, exe).ok());
-                self.icons.insert(name.clone(), icon);
-            }
         }
     }
 
@@ -184,8 +170,8 @@ impl TimePanel {
                 continue;
             }
             let icon = RectF { x: row.x, y: row.y + (ROW_H - ICON) / 2.0 - 1.0, w: ICON, h: ICON };
-            match self.icons.get(name).and_then(Option::as_ref) {
-                Some(b) => p.scaled_image(b, icon),
+            match self.log.exe(name).and_then(app_icons::get) {
+                Some(b) => p.scaled_image(&b, icon),
                 None => p.icon(GLYPH_APP, icon, 16.0, theme.subtext),
             }
             let st = TextStyle { size: 12.5, color: theme.text, ..TextStyle::default() };
@@ -212,7 +198,7 @@ impl Panel for TimePanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
-        self.read(ctx);
+        app_icons::start(ctx.tx.clone());
         self.shown = Shown::Today;
         self.scroll = 0.0;
     }
@@ -236,7 +222,7 @@ impl Panel for TimePanel {
         self.draw_apps(p, RectF { x, w: area.x + area.w - x, ..area }, today);
     }
 
-    fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
+    fn on_action(&mut self, a: &Action, _ctx: &mut Ctx) -> bool {
         let Action::Time(a) = a else { return false };
         self.scroll = 0.0;
         match a {
@@ -250,7 +236,6 @@ impl Panel for TimePanel {
                 self.counter.iter().for_each(Counter::clear);
             }
         }
-        self.read(ctx);
         true
     }
 
@@ -306,7 +291,7 @@ mod tests {
         ];
         for (back, part) in [(6, 60), (5, 85), (4, 40), (3, 110), (2, 75), (1, 125), (0, 100)] {
             for (name, _, _, minutes) in apps {
-                t.log.add(today - back, &App { name: name.into(), exe: String::new() }, minutes * 600 * part);
+                t.log.add(today - back, &App { name: name.into(), exe: name.into() }, minutes * 600 * part);
             }
         }
         for (name, minutes) in [("Sohbet", 185), ("Müzik", 142), ("Tarayıcı", 75), ("Kod düzenleyici", 34)] {
@@ -314,7 +299,7 @@ mod tests {
         }
         for (name, glyph, c, _) in apps {
             let icon = shot::app_icon(p, 40, glyph, c);
-            t.icons.insert(name.into(), Some(icon));
+            app_icons::put(name, icon);
         }
         t
     }

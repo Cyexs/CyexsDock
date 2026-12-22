@@ -42,7 +42,7 @@ pub fn start(tx: EventSender) {
         return;
     }
     let (ask, asked) = channel::<String>();
-    let spawned = std::thread::Builder::new().name("app-icons".into()).spawn(move || {
+    crate::net::start("app-icons", move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
@@ -53,10 +53,7 @@ pub fn start(tx: EventSender) {
             }
         }
     });
-    match spawned {
-        Ok(_) => ASK.with_borrow_mut(|a| *a = Some(ask)),
-        Err(e) => log::debug(&format!("app icon thread failed: {e}")),
-    }
+    ASK.with_borrow_mut(|a| *a = Some(ask));
 }
 
 /// The picture of `aumid` if it is ready; the first time, it is asked for.
@@ -80,6 +77,11 @@ pub fn add(dev: &RenderDevice, aumid: String, size: (u32, u32), pixels: &[u8]) {
             None
         }
     };
+}
+
+#[cfg(test)]
+pub fn put(aumid: &str, bmp: ID2D1Bitmap1) {
+    ICONS.with_borrow_mut(|icons| icons.insert(aumid.into(), Some(bmp)));
 }
 
 #[cfg(test)]

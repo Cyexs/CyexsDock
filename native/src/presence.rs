@@ -117,6 +117,11 @@ impl HoverDwell {
         false
     }
 
+    /// Whether staying on the island can still open it.
+    pub fn can_fire(&self) -> bool {
+        !self.fired && !self.blocked
+    }
+
     pub fn block_until_leave(&mut self) {
         self.blocked = true;
     }
@@ -277,9 +282,12 @@ mod tests {
         d.block_until_leave();
         assert!(!d.update(true, 0, 0));
         assert!(!d.update(true, 1000, 250), "still blocked while the pointer never left");
+        assert!(!d.can_fire());
         assert!(!d.update(false, 1100, 250));
         assert!(!d.update(true, 1200, 250));
+        assert!(d.can_fire());
         assert!(d.update(true, 1450, 250));
+        assert!(!d.can_fire());
     }
 
     #[test]
