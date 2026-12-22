@@ -1,3 +1,4 @@
+import { isClick } from "./pressPoint";
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, memo } from 'react';
 import { motion, AnimatePresence, Reorder, useIsPresent } from 'framer-motion';
 import { invoke } from '@tauri-apps/api/core';
@@ -605,6 +606,7 @@ const Dock = memo(function Dock() {
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [activeOrder, setActiveOrder] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const pressPoint = useRef<{ clientX: number; clientY: number } | null>(null);
   const [hoveredApp, setHoveredApp] = useState<string | null>(null);
   const [pressedApp, setPressedApp] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -1616,7 +1618,7 @@ const Dock = memo(function Dock() {
   );
 
   return (
-    <div className={`dock-container ${isDragging ? 'dragging' : ''}`} onClick={closeMenu}>
+    <div className={`dock-container ${isDragging ? 'dragging' : ''}`} onClick={closeMenu} onPointerDownCapture={(e) => { pressPoint.current = { clientX: e.clientX, clientY: e.clientY }; }}>
       <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'flex-end' }}>
         <motion.div
           ref={dockRef}
@@ -1799,7 +1801,7 @@ const Dock = memo(function Dock() {
                     onAuxClick={(e) => handleMiddleClick(e, app)}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!isDragging) handleAppClick(app);
+                      if (isClick(pressPoint.current, e)) handleAppClick(app);
                     }}
                   >
                     <motion.div
@@ -1886,7 +1888,7 @@ const Dock = memo(function Dock() {
                     onAuxClick={(e) => handleMiddleClick(e, app)}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!isDragging) handleAppClick(app);
+                      if (isClick(pressPoint.current, e)) handleAppClick(app);
                     }}
                   >
                     <motion.div
@@ -1966,7 +1968,7 @@ const Dock = memo(function Dock() {
                     onAuxClick={(e) => handleMiddleClick(e, app)}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!isDragging) handleAppClick(app);
+                      if (isClick(pressPoint.current, e)) handleAppClick(app);
                     }}
                   >
                     <motion.div

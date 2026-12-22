@@ -738,7 +738,7 @@ fn launch_path(path: &str, args: Option<&str>) {
                 SW_SHOWNORMAL,
             );
             if res.0 as usize <= 32 {
-                eprintln!("Failed to open {}: error code {}", target, res.0 as usize);
+                crate::diagnostics::log(&format!("Failed to open {}: error code {}", target, res.0 as usize));
             }
             return;
         }
@@ -756,7 +756,7 @@ fn launch_path(path: &str, args: Option<&str>) {
             );
             
             if res.0 as usize <= 32 {
-                eprintln!("Failed to open UWP app {}: error code {}", uwp_cmd, res.0 as usize);
+                crate::diagnostics::log(&format!("Failed to open UWP app {}: error code {}", uwp_cmd, res.0 as usize));
             }
             return;
         }
@@ -813,7 +813,7 @@ fn launch_path(path: &str, args: Option<&str>) {
         );
         
         if res.0 as usize <= 32 {
-            eprintln!("Failed to open app {}: error code {}", final_path, res.0 as usize);
+            crate::diagnostics::log(&format!("Failed to open app {}: error code {}", final_path, res.0 as usize));
         }
     }
 }
@@ -3065,6 +3065,11 @@ pub fn save_setting(app: AppHandle, key: String, value: serde_json::Value) -> Re
 
     if key == "nectar-scale" {
         re_register_appbars(&app, &settings);
+    }
+
+    if key == "cyexs-panel-clipboard-enabled" {
+        let off = settings[&key] == serde_json::json!(false) || settings[&key] == serde_json::json!("false");
+        crate::clipboard_history::set_enabled(!off);
     }
 
     if key == "nectar-agent-api" {

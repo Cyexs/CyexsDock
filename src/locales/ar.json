@@ -843,5 +843,16 @@
   "todos.empty": "لا توجد مهام",
   "todos.full": "يمكنك الاحتفاظ بما يصل إلى 300 مهمة",
   "todos.calendarName": "المهام",
-  "todos.delete": "حذف"
+  "todos.delete": "حذف",
+  "panel.clipboard": "الحافظة",
+  "clip.search": "ابحث في الحافظة",
+  "clip.empty": "ما تنسخه يظهر هنا",
+  "clip.noMatch": "لا توجد نتائج",
+  "clip.copied": "تم النسخ",
+  "clip.pin": "تثبيت",
+  "clip.unpin": "إلغاء التثبيت",
+  "clip.delete": "حذف",
+  "clip.clear": "مسح",
+  "clip.clearConfirm": "حذف كل ما هو غير مثبت؟",
+  "clip.failed": "الحافظة مشغولة، حاول مرة أخرى"
 }

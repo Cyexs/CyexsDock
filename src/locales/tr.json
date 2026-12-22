@@ -845,5 +845,16 @@
   "todos.empty": "Yapılacak iş yok",
   "todos.full": "En fazla 300 iş tutulabilir",
   "todos.calendarName": "Yapılacaklar",
-  "todos.delete": "Sil"
+  "todos.delete": "Sil",
+  "panel.clipboard": "Pano",
+  "clip.search": "Panoda ara",
+  "clip.empty": "Kopyaladıkların burada görünür",
+  "clip.noMatch": "Eşleşen yok",
+  "clip.copied": "Kopyalandı",
+  "clip.pin": "Sabitle",
+  "clip.unpin": "Sabitlemeyi kaldır",
+  "clip.delete": "Sil",
+  "clip.clear": "Temizle",
+  "clip.clearConfirm": "Sabitlenmemişler silinsin mi?",
+  "clip.failed": "Pano şu an meşgul, tekrar dene"
 }

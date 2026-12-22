@@ -843,5 +843,16 @@
   "todos.empty": "Nada pendiente",
   "todos.full": "Puedes guardar hasta 300 tareas",
   "todos.calendarName": "Tareas",
-  "todos.delete": "Eliminar"
+  "todos.delete": "Eliminar",
+  "panel.clipboard": "Portapapeles",
+  "clip.search": "Buscar en el portapapeles",
+  "clip.empty": "Lo que copies aparecerá aquí",
+  "clip.noMatch": "Sin resultados",
+  "clip.copied": "Copiado",
+  "clip.pin": "Fijar",
+  "clip.unpin": "Desfijar",
+  "clip.delete": "Eliminar",
+  "clip.clear": "Vaciar",
+  "clip.clearConfirm": "¿Eliminar todo lo no fijado?",
+  "clip.failed": "El portapapeles está ocupado, inténtalo de nuevo"
 }

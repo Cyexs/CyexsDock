@@ -168,6 +168,9 @@ export function useSettings() {
   const [panelNotes, setPanelNotes] = useState(
     () => localStorage.getItem("cyexs-panel-notes-enabled") !== "false"
   );
+  const [panelClipboard, setPanelClipboard] = useState(
+    () => localStorage.getItem("cyexs-panel-clipboard-enabled") !== "false"
+  );
   const [dockTaskView, setDockTaskView] = useState(
     () => localStorage.getItem("nectar-dock-taskview-enabled") === "true"
   );
@@ -321,6 +324,7 @@ export function useSettings() {
       apply(getVal("nectar-panel-control-center-enabled"), setPanelControlCenter, (v) => v !== "false");
       apply(getVal("nectar-panel-shelf-enabled"), setPanelShelf, (v) => v !== "false");
       apply(getVal("cyexs-panel-notes-enabled"), setPanelNotes, (v) => v !== "false");
+      apply(getVal("cyexs-panel-clipboard-enabled"), setPanelClipboard, (v) => v !== "false");
       apply(getVal("nectar-panel-status-enabled"), setPanelStatus, (v) => v !== "false");
       apply(getVal("nectar-panel-order"), setPanelOrder, (v) => parsePanelOrder(v));
       apply(getVal("nectar-cc-layout"), setCcLayout, (v) => parseCcLayout(v));
@@ -435,6 +439,7 @@ export function useSettings() {
     "nectar-panel-control-center-enabled": (v) => setPanelControlCenter(v !== false && v !== "false"),
     "nectar-panel-shelf-enabled": (v) => setPanelShelf(v !== false && v !== "false"),
     "cyexs-panel-notes-enabled": (v) => setPanelNotes(v !== false && v !== "false"),
+    "cyexs-panel-clipboard-enabled": (v) => setPanelClipboard(v !== false && v !== "false"),
     "nectar-panel-status-enabled": (v) => setPanelStatus(v !== false && v !== "false"),
     "nectar-panel-order": (v) => setPanelOrder(parsePanelOrder(v === null ? null : String(v))),
     "nectar-cc-layout": (v) => setCcLayout(parseCcLayout(v === null ? null : String(v))),
@@ -902,6 +907,12 @@ export function useSettings() {
     const next = !panelNotes;
     setPanelNotes(next);
     saveSetting("cyexs-panel-notes-enabled", String(next));
+  };
+
+  const togglePanelClipboard = () => {
+    const next = !panelClipboard;
+    setPanelClipboard(next);
+    saveSetting("cyexs-panel-clipboard-enabled", String(next));
   };
 
   const togglePanelShelf = () => {
@@ -1411,6 +1422,8 @@ export function useSettings() {
     togglePanelShelf,
     panelNotes,
     togglePanelNotes,
+    panelClipboard,
+    togglePanelClipboard,
     panelStatus,
     togglePanelStatus,
     panelOrder,

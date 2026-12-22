@@ -843,5 +843,16 @@
   "todos.empty": "Nichts zu tun",
   "todos.full": "Du kannst bis zu 300 Aufgaben behalten",
   "todos.calendarName": "Aufgaben",
-  "todos.delete": "Löschen"
+  "todos.delete": "Löschen",
+  "panel.clipboard": "Zwischenablage",
+  "clip.search": "Zwischenablage durchsuchen",
+  "clip.empty": "Was du kopierst, erscheint hier",
+  "clip.noMatch": "Keine Treffer",
+  "clip.copied": "Kopiert",
+  "clip.pin": "Anheften",
+  "clip.unpin": "Lösen",
+  "clip.delete": "Löschen",
+  "clip.clear": "Leeren",
+  "clip.clearConfirm": "Alles nicht Angeheftete löschen?",
+  "clip.failed": "Die Zwischenablage ist belegt, versuche es erneut"
 }
