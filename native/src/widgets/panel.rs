@@ -597,7 +597,7 @@ mod tests {
     #[ignore = "pictures to look at"]
     fn picture_focus() {
         let area = RectF { x: 8.0, y: 8.0, w: 528.0, h: 202.0 };
-        let mut w = WidgetsPanel::new();
+        let mut w = filled();
         w.focus = true;
         let shot = |w: &mut WidgetsPanel, name: &str| crate::ui::painter::shot::take(name, 544, 218, |p| w.draw(p, area, &mut Vec::new()));
         shot(&mut w, "focus-list");
@@ -699,6 +699,12 @@ mod tests {
     #[test]
     #[ignore = "a picture for the README"]
     fn picture_widgets() {
+        let mut w = filled();
+        crate::ui::painter::shot::tab(PanelId::Widgets, |p, area, hits| w.draw(p, area, hits));
+    }
+
+    /// Weather and drives for the pictures.
+    fn filled() -> WidgetsPanel {
         use super::super::sky::Sky;
         use super::super::weather::DayAhead;
         let day = |n: u8, sky, high, low| DayAhead { day: crate::calendar::dates::Day { year: 2026, month: 12, day: n }, sky, high, low };
@@ -709,6 +715,6 @@ mod tests {
         w.report = Some(report);
         w.place = "İstanbul".into();
         w.drives = vec![drive('C', "182 GB", 0.62), drive('D', "640 GB", 0.34)];
-        crate::ui::painter::shot::tab(PanelId::Widgets, |p, area, hits| w.draw(p, area, hits));
+        w
     }
 }
