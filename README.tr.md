@@ -1,55 +1,59 @@
 <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" width="128" alt="Cyexs logo" />
+<img src="assets/simge/cyexs-1024.png" width="128" alt="CyexsDock logosu" />
 
-# Cyexs Dock
+# CyexsDock
 
-**Windows için çentik ve dock.**
+**Windows 11 için çentik ve dock. Hafif, yerli, ücretsiz.**
 
-[English](README.md)
+[İndir](https://github.com/Cyexs/CyexsDock/releases/latest) · [English](README.md)
+
+<img src="docs/pictures/panels.png" alt="Açık çentikte namaz vakitleri, hızlı denetimler, takvim ve fiyatlar, akşamüstü ışığında" />
 
 </div>
 
-Cyexs Dock, [kua8/Nectar](https://github.com/kua8/Nectar) projesinin (v1.10.0) değiştirilmiş bir sürümüdür. Asıl tasarım ve kodun büyük kısmı Nectar'a aittir; bu depo yalnızca aşağıdaki değişiklikleri ekler. Lisans GPL-3.0'dır (bkz. [LICENSE](LICENSE)).
+Ekranın üstündeki küçük çentik açılınca müzik, arama, takvim, notlar, pano geçmişi ve daha fazlası gelir. Dock ise Windows görev çubuğunun yerine geçer.
 
-## Nectar'dan farkları
+## Neler var
 
-- **Ad ve simge:** uygulamanın adı Cyexs, simgesi kedi logosu.
-- **Güncellemeler bu depodan gelir:** program yeni sürümü [Cyexs/CyexsDock sürümlerinden](https://github.com/Cyexs/CyexsDock/releases) alır. Sürümler CyexsDock anahtarıyla imzalanır.
-- **Bildirimler çentikte:** Windows bildirimleri çentikte uygulama simgesiyle birlikte açılır. Fareyle üzerine gelince büyür, tıklayınca bildirimi gönderen uygulamayı açar.
-- **Dock'ta sistem köşesi:** Wi-Fi, ses ve pil simgeleri ile gizli simgeler düğmesi dock'un sağında. Tıklayınca Wi-Fi/Bluetooth aç-kapa, parlaklık ve ses ayarları olan bir panel açılır.
-- **Dock'ta saat ve tarih:** tıklayınca takvim açılır.
-- **Durum paneli:** Wi-Fi ağları (şifreyle bağlanma), Bluetooth cihazları, ses çıkışı ve uygulama ses seviyeleri.
-- **Bildirim geçmişi:** son 10 bildirim durum panelinde. Her uygulamanın bildirimleri tek tıkla çentikte susturulabilir. Aynı kişiden art arda gelen bildirimler tek kartta "+n" olarak toplanır.
-- **Başlat düğmesine sağ tık:** Windows'un Win+X menüsündeki öğeler (Ayarlar, Görev Yöneticisi, Terminal, Kapat vb.) Cyexs görünümünde.
-- **Düzeltmeler:** Wi-Fi/Bluetooth aç-kapa, uzun sağ tık menülerinin tıklanması ve tanıtım turunun her açılışta çıkması düzeltildi.
+- **Gün ışığı:** Cam ve rengi günün saatini izler: şafak, öğle, akşam, gece. On bir tema daha var.
+- **Namaz vakitleri:** Güneşin gün içindeki yolu, kalan süre ve vakit girince haber. Diyanet yöntemi, [Aladhan](https://aladhan.com) servisi. Bir aylık vakit saklanır, internetsiz de görünür.
+- **Döviz ve altın:** Sekiz fiyat ve hepsini birden çeviren tek kutu.
+- **Takvim ve yapılacaklar:** "Cuma saat 10'da dişçi" yazmanız yeter. Türkiye'nin resmî tatilleri ve bağlantıyla izlenen takvimler.
+- **AI sohbet:** Kendi anahtarınızla Gemini, Claude ya da ChatGPT'ye, kuruluysa Claude Code'a sorun; resim, PDF ve metin dosyası ekleyin. Diğer AI siteleri tek tık uzakta.
+- **Odak modu:** Çentikteki bildirimleri bekleten, bitince kimden geldiklerini söyleyen zamanlayıcı. Windows'un kendi bildirim pencerelerini durdurmaz.
+- **Pano geçmişi:** Yazı, bağlantı, resim ve dosya; arayın, sabitleyin, sürükleyin. Şifre yöneticilerinden kopyalananlar siz istemedikçe saklanmaz.
+- **Ayrıca:** Sözleriyle müzik, uygulama ve dosya arama, hava durumu, zamanlayıcı, duvar kâğıtları, ekran görüntüsü, dosya dönüştürme, dosya rafı, görev yöneticisi, ekran süresi, Windows bildirimleri ve hızlı denetimler.
+- **Dock:** Sabitlenen ve açık uygulamalar, önizlemeler, tepsi simgeleri, pil ve ses. Saate basınca anımsatıcı yazabildiğiniz aylık ve yıllık takvim açılır. CyexsDock bir gün durursa Windows görev çubuğu kendiliğinden geri gelir.
 
-## Kurulum (kaynaktan derleme)
+2. sürüm yaklaşık 3 MB'lık yerli bir Rust programıdır. Tek bilgisayarda, yarım saatlik kullanımdan sonra 88 MB bellek kullandı.
 
-Hazır kurulum dosyası [sürümler sayfasında](https://github.com/Cyexs/CyexsDock/releases/latest). Kaynaktan derlemek isterseniz:
+## Kurulum
 
-Gerekenler:
+[Sürümler sayfasından](https://github.com/Cyexs/CyexsDock/releases/latest) `CyexsDock-Setup` dosyasını indirin. Yalnızca sizin için kurulur, yönetici izni istemez. Güncellemeler imzalıdır ve siz onaylayınca kurulur.
 
-- [Rust](https://rustup.rs) (stable, MSVC)
-- Visual Studio Build Tools, "C++ ile masaüstü geliştirme" bileşeni
-- [Bun](https://bun.sh)
-- WebView2 (Windows 11'de zaten var)
+Programın ücretli kod imzalama sertifikası yok, bu yüzden Windows "Windows kişisel bilgisayarınızı korudu" diyebilir. Dock, görev çubuğunu gizleyip tuşları dinlediği için bazı antivirüsler de uyarabilir.
 
-Derleme:
+### 2. sürümde henüz olmayanlar
 
-```bash
-bun install --frozen-lockfile
-bun run tauri build --no-bundle
+1. sürümdeki kedi, CalDAV hesapları ve klasör yığınları. Bunlara ihtiyacınız varsa [1.11.1](https://github.com/Cyexs/CyexsDock/releases/tag/v1.11.1) sürümünde kalın.
+
+## İnternete ne gider
+
+Hesap yok, izleme yok. Yalnızca kullandığınız özellik için istek gider: GitHub (güncelleme), Open-Meteo (hava ve şehir bulma), Aladhan (namaz vakitleri), finans.truncgil.com (fiyatlar), LRCLIB (şarkı sözleri, kapalı gelir), Wallhaven, Picsum ve Bing (duvar kâğıtları) eklediğiniz takvimler ve sohbet ettiğiniz AI hizmeti (mesajınız, ekleri ve o sohbetin geçmişi). AI anahtarları Windows Kimlik Bilgileri Yöneticisi'nde durur.
+
+## Derleme
+
+Rust (stable, MSVC) ve Visual Studio C++ derleme araçları gerekir.
+
+```powershell
+cd native
+cargo test
+cargo build --release
 ```
 
-Çıkan dosya: `src-tauri/target/release/cyexs.exe`. Klasör yolu çok uzunsa derleme `LNK1104` hatası verebilir; o zaman `CARGO_TARGET_DIR` ortam değişkenini kısa bir klasöre (örn. `C:\cyexs-build`) ayarlayın.
+Yapısı [native/docs/ARCHITECTURE.md](native/docs/ARCHITECTURE.md) dosyasında. `src` ve `src-tauri` klasörleri 1. sürümdür.
 
-## Bilinmesi gerekenler
+## Lisans ve teşekkür
 
-- **Antivirüs uyarısı:** program imzasız ve görev çubuğunu değiştirmek için klavye kancası, pencere yönetimi gibi Windows özelliklerini kullanıyor. Bazı antivirüsler (ör. Kaspersky) bu yüzden uyarı verebilir.
-- **Başlat menüsü:** Windows görev çubuğu gizli olduğu için Başlat menüsü açılınca dock'un üstüne biner. Bu Windows'tan kaynaklanıyor.
-- **Ayarların tamamı:** Nectar'ın tüm ayarları için [SETTINGS.md](SETTINGS.md).
-
-## Teşekkür
-
-Nectar'ı geliştiren [kua8](https://github.com/kua8)'e ve Nectar'ın dayandığı Bloom projesine.
+CyexsDock [GPL-3.0](LICENSE) lisanslıdır. 2. sürüm, Rover1218'in MIT lisanslı [PixelPerch](https://github.com/Rover1218/PixelPerch) projesi üzerine kuruldu ([lisans metni](native/LICENSE-PixelPerch)). 1. sürüm, kua8'in [Nectar](https://github.com/kua8/Nectar) projesi üzerine kurulmuştu.
