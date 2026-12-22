@@ -20,9 +20,11 @@ Ekranın üstündeki küçük çentik açılınca müzik, arama, takvim, notlar,
 - **Namaz vakitleri:** Güneşin gün içindeki yolu, kalan süre ve vakit girince haber. Diyanet yöntemi, [Aladhan](https://aladhan.com) servisi. Bir aylık vakit saklanır, internetsiz de görünür.
 - **Döviz ve altın:** Sekiz fiyat ve hepsini birden çeviren tek kutu.
 - **Takvim ve yapılacaklar:** "Cuma saat 10'da dişçi" yazmanız yeter. Türkiye'nin resmî tatilleri ve bağlantıyla izlenen takvimler.
+- **AI sohbet:** Kendi anahtarınızla Gemini, Claude ya da ChatGPT'ye, kuruluysa Claude Code'a sorun; resim, PDF ve metin dosyası ekleyin. Diğer AI siteleri tek tık uzakta.
+- **Odak modu:** Çentikteki bildirimleri bekleten, bitince kimden geldiklerini söyleyen zamanlayıcı. Windows'un kendi bildirim pencerelerini durdurmaz.
 - **Pano geçmişi:** Yazı, bağlantı, resim ve dosya; arayın, sabitleyin, sürükleyin. Şifre yöneticilerinden kopyalananlar siz istemedikçe saklanmaz.
 - **Ayrıca:** Sözleriyle müzik, uygulama ve dosya arama, hava durumu, zamanlayıcı, duvar kâğıtları, ekran görüntüsü, dosya dönüştürme, dosya rafı, görev yöneticisi, ekran süresi, Windows bildirimleri ve hızlı denetimler.
-- **Dock:** Sabitlenen ve açık uygulamalar, önizlemeler, tepsi simgeleri, pil ve ses. CyexsDock bir gün durursa Windows görev çubuğu kendiliğinden geri gelir.
+- **Dock:** Sabitlenen ve açık uygulamalar, önizlemeler, tepsi simgeleri, pil ve ses. Saate basınca anımsatıcı yazabildiğiniz aylık ve yıllık takvim açılır. CyexsDock bir gün durursa Windows görev çubuğu kendiliğinden geri gelir.
 
 2. sürüm yaklaşık 3 MB'lık yerli bir Rust programıdır. Tek bilgisayardaki ilk ölçümde boşta 33-40 MB bellek kullandı; 1.11 sürümü 240 MB kullanıyordu.
 
@@ -34,11 +36,11 @@ Programın ücretli kod imzalama sertifikası yok, bu yüzden Windows "Windows k
 
 ### 2. sürümde henüz olmayanlar
 
-1. sürümdeki kedi, uygulama içi AI sohbet, CalDAV hesapları, klasör yığınları ve odak modu. Bunlara ihtiyacınız varsa [1.11.1](https://github.com/Cyexs/CyexsDock/releases/tag/v1.11.1) sürümünde kalın.
+1. sürümdeki kedi, CalDAV hesapları ve klasör yığınları. Bunlara ihtiyacınız varsa [1.11.1](https://github.com/Cyexs/CyexsDock/releases/tag/v1.11.1) sürümünde kalın.
 
 ## İnternete ne gider
 
-Hesap yok, izleme yok. Yalnızca kullandığınız özellik için istek gider: GitHub (güncelleme), Open-Meteo (hava ve şehir bulma), Aladhan (namaz vakitleri), finans.truncgil.com (fiyatlar), LRCLIB (şarkı sözleri, kapalı gelir), Wallhaven, Picsum ve Bing (duvar kâğıtları) ve eklediğiniz takvimler.
+Hesap yok, izleme yok. Yalnızca kullandığınız özellik için istek gider: GitHub (güncelleme), Open-Meteo (hava ve şehir bulma), Aladhan (namaz vakitleri), finans.truncgil.com (fiyatlar), LRCLIB (şarkı sözleri, kapalı gelir), Wallhaven, Picsum ve Bing (duvar kâğıtları) eklediğiniz takvimler ve sohbet ettiğiniz AI hizmeti (mesajınız, ekleri ve o sohbetin geçmişi). AI anahtarları Windows Kimlik Bilgileri Yöneticisi'nde durur.
 
 ## Derleme
 

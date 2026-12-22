@@ -614,13 +614,18 @@ pub mod shot {
 
     /// One of several of the same tab, for scripts/film.py.
     pub fn tab_as(name: &str, id: PanelId, f: impl FnOnce(&mut Painter, RectF, &mut Vec<HitRegion>)) {
+        tab_high(name, id, 260.0, f);
+    }
+
+    /// A tab that makes the island higher.
+    pub fn tab_high(name: &str, id: PanelId, h: f32, f: impl FnOnce(&mut Painter, RectF, &mut Vec<HitRegion>)) {
         let order = crate::panels::panel_order(&crate::config::Config::default().panels);
         let island = crate::config::IslandCfg::default();
         let shoulders = 2.0 * crate::layout::shoulder_dip(&island, crate::layout::SizeClass::Expanded);
         let w = std::env::var("NP_WIDTH").ok().and_then(|w| w.parse().ok()).unwrap_or(island.expanded_w) - shoulders;
-        clear(name, w as u32, 260, |p| {
+        clear(name, w as u32, h as u32, |p| {
             let mut hits = Vec::new();
-            let full = RectF { x: 0.0, y: 0.0, w, h: 260.0 };
+            let full = RectF { x: 0.0, y: 0.0, w, h };
             let area = crate::ui::tabs::draw_tabs(p, full, &order, id, None, &mut hits);
             f(p, area, &mut hits);
         });

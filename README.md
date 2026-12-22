@@ -20,9 +20,11 @@ A small notch at the top of the screen opens into music, search, a calendar, not
 - **Prayer times:** the sun's way across the day, the time left and a word when a time comes. Diyanet's method, from [Aladhan](https://aladhan.com). A month is kept, so it works offline.
 - **Currency and gold:** eight prices in Turkish lira and one box that converts all of them.
 - **Calendar and to-do:** type "dentist friday at 10" or "cuma saat 10'da dişçi". Türkiye's public holidays, and calendars you follow by link.
+- **AI chat:** ask Gemini, Claude or ChatGPT with your own key, or Claude Code if it is installed, with pictures, PDFs and text files. The other AI sites are one click away.
+- **Focus mode:** a timer that holds the notch's notifications back and names them when it ends. Windows' own banners are not held back.
 - **Clipboard history:** text, links, pictures and files, to search, pin and drag out. Copies from password managers are left out unless you say otherwise.
 - **And:** music with lyrics, app and file search, weather, a timer, wallpapers, screenshots, file conversion, a file shelf, a task manager, screen time, Windows notifications and quick controls.
-- **The dock:** pinned and running apps with previews, tray icons, battery and sound. If CyexsDock ever stops, the Windows taskbar comes back by itself.
+- **The dock:** pinned and running apps with previews, tray icons, battery and sound. The clock opens a month and year calendar where you can write reminders. If CyexsDock ever stops, the Windows taskbar comes back by itself.
 
 Version 2 is a native Rust program of about 3 MB. In a first measurement on one PC it used 33 to 40 MB of memory while idle; version 1.11 used 240 MB.
 
@@ -34,11 +36,11 @@ The program has no paid code signing certificate, so Windows may say "Windows pr
 
 ### Not in version 2 yet
 
-The cat, the built-in AI chat, CalDAV accounts, folder stacks and focus mode of version 1. Stay on [1.11.1](https://github.com/Cyexs/CyexsDock/releases/tag/v1.11.1) if you need them.
+The cat, CalDAV accounts and folder stacks of version 1. Stay on [1.11.1](https://github.com/Cyexs/CyexsDock/releases/tag/v1.11.1) if you need them.
 
 ## What goes online
 
-There is no account and no tracking. Requests go out only for what you use: GitHub (updates), Open-Meteo (weather and finding your town), Aladhan (prayer times), finans.truncgil.com (prices), LRCLIB (lyrics, off at first), Wallhaven, Picsum and Bing (wallpapers), and the calendars you add.
+There is no account and no tracking. Requests go out only for what you use: GitHub (updates), Open-Meteo (weather and finding your town), Aladhan (prayer times), finans.truncgil.com (prices), LRCLIB (lyrics, off at first), Wallhaven, Picsum and Bing (wallpapers), the calendars you add, and the AI service you chat with (your message, its files and that chat so far). AI keys stay in Windows' Credential Manager.
 
 ## Build it
 

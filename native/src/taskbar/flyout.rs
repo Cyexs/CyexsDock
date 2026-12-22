@@ -59,6 +59,7 @@ pub enum FlyoutKind {
     Windows(String),
     Menu(MenuOf),
     TrayOverflow,
+    Calendar,
 }
 
 /// Which menu a flyout is.
@@ -320,7 +321,8 @@ impl Flyout {
             visual.set_theme(theme)?;
             visual.resize_content(dev, w as f32, h as f32)?;
             let size = Vector2 { x: w as f32, y: h as f32 };
-            visual.set_shape(size, Vector2 { x: 0.0, y: 0.0 }, RADIUS * s, None, 0.0, false)?;
+            let radius = if kind == FlyoutKind::Calendar { crate::calendar::dock::RADIUS } else { RADIUS };
+            visual.set_shape(size, Vector2 { x: 0.0, y: 0.0 }, radius * s, None, 0.0, false)?;
             Ok(visual)
         })();
         match built {
@@ -361,11 +363,17 @@ impl Flyout {
 
     /// Lights up `r` (DIP), or fades the light out.
     pub fn show_hover(&mut self, r: Option<RectF>, theme: &Theme) {
+        self.show_light(r.map(|r| (r, HOVER_RADIUS)), theme);
+    }
+
+    /// The same with corners of its own.
+    pub fn show_light(&mut self, lit: Option<(RectF, f32)>, theme: &Theme) {
         let s = self.scale;
-        let px = r.map(|r| RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s });
+        let radius = lit.map_or(HOVER_RADIUS, |l| l.1);
+        let px = lit.map(|(r, _)| RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s });
         let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
         // Like Windows' menus, the row lights up under the pointer at once.
-        if let Err(e) = self.visual.set_highlight_now(px, HOVER_RADIUS * s, c) {
+        if let Err(e) = self.visual.set_highlight_now(px, radius * s, c) {
             crate::log::debug(&format!("taskbar flyout hover failed: {e}"));
         }
     }

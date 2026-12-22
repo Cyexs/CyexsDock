@@ -3,8 +3,11 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
+use super::chat::view::{BAR_H, BAR_ROOM, Talk};
 use super::{Face, Tile, reordered, tiles};
-use crate::config::{Rgba, Theme};
+use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
+
+use crate::config::{Config, Rgba, Theme};
 use crate::controls::system;
 use crate::events::AppEvent;
 use crate::layout::RectF;
@@ -107,6 +110,9 @@ pub struct AiPanel {
     motion: HashMap<String, Motion>,
     last_step: Option<Instant>,
     animating: bool,
+    chat: Talk,
+    /// The line to ask in shows under the tiles.
+    bar: bool,
 }
 
 impl Default for AiPanel {
@@ -120,6 +126,8 @@ impl Default for AiPanel {
             motion: HashMap::new(),
             last_step: None,
             animating: false,
+            chat: Talk::default(),
+            bar: false,
         }
     }
 }
@@ -303,25 +311,66 @@ impl Panel for AiPanel {
         self.tiles = tiles(&ctx.cfg.ai);
         self.drag = None;
         self.reset_motion();
+        self.bar = ctx.cfg.ai.chat;
+        self.chat.on_open(ctx);
         if self.tiles.iter().any(|item| matches!(item.face, Face::App(_))) {
             crate::ui::app_icons::start(ctx.tx.clone());
         }
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
+        self.chat.on_close();
         self.cancel_drag();
         self.reset_motion();
     }
 
     fn tick_ms(&self) -> Option<u32> {
-        self.animating.then_some(FRAME_MS)
+        self.animating.then_some(FRAME_MS).or_else(|| self.chat.tick_ms())
+    }
+
+    fn extra_height(&self, cfg: &Config) -> f32 {
+        self.chat.extra_height(cfg)
+    }
+
+    fn on_char(&mut self, c: char, ctx: &mut Ctx) -> bool {
+        self.chat.on_char(c, ctx)
+    }
+
+    fn on_key(&mut self, key: VIRTUAL_KEY, _ctx: &mut Ctx) -> bool {
+        self.chat.on_key(key)
+    }
+
+    fn on_hover(&mut self, x: f32, y: f32) {
+        self.chat.on_hover(x, y);
+    }
+
+    fn smooth_wheel(&self) -> bool {
+        self.chat.showing()
+    }
+
+    fn set_scroll(&mut self, v: f32) {
+        self.chat.set_scroll(v);
+    }
+
+    fn on_wheel(&mut self, delta: i32) -> bool {
+        if self.chat.showing() {
+            self.chat.on_wheel(delta);
+        }
+        self.chat.showing()
+    }
+
+    fn take_popups(&mut self) -> Vec<crate::popups::PopupKind> {
+        self.chat.take_popups()
     }
 
     fn holds_open(&self) -> bool {
-        self.drag.as_ref().is_some_and(|drag| drag.active)
+        self.drag.as_ref().is_some_and(|drag| drag.active) || self.chat.holds_open()
     }
 
-    fn on_press(&mut self, x: f32, y: f32, _ctx: &mut Ctx) -> bool {
+    fn on_press(&mut self, x: f32, y: f32, ctx: &mut Ctx) -> bool {
+        if self.chat.showing() {
+            return self.chat.on_press(x, y, ctx);
+        }
         if self.tiles.len() <= 1 || crate::ui::touch::from_finger() {
             return false;
         }
@@ -337,6 +386,9 @@ impl Panel for AiPanel {
     }
 
     fn on_press_move(&mut self, x: f32, y: f32) {
+        if self.chat.showing() {
+            return self.chat.on_press_move(x, y);
+        }
         let Some(area) = self.area else { return };
         let Some(drag) = self.drag.as_mut() else { return };
         drag.pointer = (x, y);
@@ -394,6 +446,15 @@ impl Panel for AiPanel {
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        if self.chat.showing() {
+            return self.chat.draw(p, area, hits);
+        }
+        let area = if self.bar {
+            self.chat.draw_bar(p, RectF { y: area.y + area.h - BAR_H, h: BAR_H, ..area }, hits);
+            RectF { h: area.h - BAR_ROOM, ..area }
+        } else {
+            area
+        };
         if self.area.is_some_and(|prev| !same_area(prev, area)) {
             self.motion.clear();
             self.floating = self.drag.as_ref().filter(|drag| drag.active).map(|drag| drag.key.clone());
@@ -446,14 +507,16 @@ impl Panel for AiPanel {
     }
 
     fn on_action(&mut self, action: &Action, ctx: &mut Ctx) -> bool {
-        if let Action::Ai(index) = action {
-            self.open_tile(*index, ctx);
+        match action {
+            Action::Ai(index) => self.open_tile(*index, ctx),
+            Action::Chat(a) => return self.chat.on_action(a, ctx),
+            _ => {}
         }
         false
     }
 
-    fn on_event(&mut self, _event: &AppEvent, _ctx: &mut Ctx) -> bool {
-        false
+    fn on_event(&mut self, event: &AppEvent, ctx: &mut Ctx) -> bool {
+        matches!(event, AppEvent::Chat(n) if self.chat.on_news(n, ctx))
     }
 }
 
@@ -570,6 +633,7 @@ mod tests {
     #[test]
     #[ignore = "a picture for the README"]
     fn picture_ai() {
-        crate::ui::painter::shot::tab(PanelId::Ai, |p, area, hits| AiPanel::default().draw(p, area, hits));
+        let mut panel = AiPanel { bar: true, ..AiPanel::default() };
+        crate::ui::painter::shot::tab_high("tab-ai", PanelId::Ai, 260.0 + BAR_ROOM, |p, area, hits| panel.draw(p, area, hits));
     }
 }

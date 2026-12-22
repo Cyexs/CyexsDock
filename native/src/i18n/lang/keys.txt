@@ -3,6 +3,7 @@
 0 min
 1 event
 7 days
+A key is needed first
 A note before events
 A thin strip at the end of the dock
 AI
@@ -25,6 +26,7 @@ Always
 Always show clock in fullscreen
 Animation speed
 Anime
+Answering…
 App
 Appearance
 Apps listed in the Task Manager tab
@@ -34,8 +36,11 @@ Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
 As of {}
+Ask Gemini, Claude or ChatGPT with your own key
+Ask {}…
 Asr
 Assistants
+At most {} files
 Auto
 Auto-hide
 Automatic
@@ -49,6 +54,7 @@ Bluetooth devices
 Bluetooth devices disconnecting
 Bluetooth is off
 Bottom
+Break over
 Brightness
 Brightness can't be changed on this screen
 Built-in screen
@@ -64,10 +70,15 @@ Caps Lock
 Cast
 Centred
 Changing…
+Chat in the island
+Chats
 Check for updates
 Checking the link…
+Checking…
 Choose files
 City
+Claude Code needs signing in again: run claude in a terminal
+Claude Code takes only text files here
 Clear
 Clear all
 Clear all?
@@ -83,6 +94,7 @@ Clipboard history
 Clipboard settings
 Clock
 Clock on the dock
+Clock opens the calendar
 Clock size
 Clock while music plays
 Close after leaving
@@ -110,6 +122,8 @@ Copy text, links, pictures or files and they show up here
 Copy the ICS link, then press Paste link.
 Copy the link, then press Paste link.
 Copy “Secret address in iCal format”, then press Paste link.
+Correct the spelling and grammar, and give only the corrected text:
+Correct what I copied
 Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
@@ -147,6 +161,7 @@ Drives
 Drizzle
 Drop files here
 Drop pictures, videos or documents here
+Drop to attach
 Duplicate
 Empty pill
 End
@@ -156,6 +171,8 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Euro
 Events from the calendars you use
 Every screen
+Explain this briefly:
+Explain what I copied
 Extend
 Fajr
 Fetched from LRCLIB using only the song title and artist
@@ -167,11 +184,14 @@ Fit
 Fitted to its apps, or along the whole edge like Windows' taskbar
 Floating
 Floating shape only
+Focus
+Focus is over
 Fog
 Folder
 Folder with 1 item
 Folder with 10,000 items or more
 Folder with {} items
+Folders can't be attached
 Follow mouse
 Fonts
 For the weather in the Widgets tab
@@ -191,10 +211,12 @@ Gap from edge
 Gap from top
 General
 Get LibreOffice
+Get a key
 Getting today's pictures…
 Ghibli
 GitHub couldn't be asked
 Glass
+Go on: {}
 Gold (gram)
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
@@ -246,6 +268,7 @@ Keep what you copy
 Keeps the clock pill visible even when a fullscreen app is open
 Kept in the Tools tab
 Keyboard language
+Keys stay in Windows' Credential Manager. What you ask goes straight to the service you choose.
 Language
 Language and region
 Last: {}
@@ -310,6 +333,8 @@ Narrator
 Nature
 Nearby sharing
 Needs Office or LibreOffice (free)
+Needs a key
+Needs a key, free to start
 Needs a password: opening Windows' Wi-Fi list
 Network and internet
 Network on the dock
@@ -325,8 +350,10 @@ Night light
 Night light can't be changed on this Windows build
 No AI apps found on this PC.
 No Wi-Fi adapter
+No answer came
 No app is playing sound
 No app matches
+No connection
 No lyrics for this track
 No matches
 No more fit
@@ -365,6 +392,7 @@ Notifications: not allowed yet, see the Notifications tab
 Ocean
 Of the words in the island, the dock and Settings
 Off
+Off: a click on the clock opens Windows' notifications
 Off: nothing is counted. It never leaves your PC.
 Off: the Windows key still opens Start
 Office couldn't be started
@@ -407,10 +435,12 @@ Paired
 Partly cloudy
 Paste link
 Paste on click
+Paste the key here
 Pause notch
 Paused
 Photos
 Pick an area or a window, from any app
+Picture
 Pin to taskbar
 Pinned
 Pinned items are always kept
@@ -439,6 +469,8 @@ Quick settings button
 Quit
 RAM
 Rain
+Ready
+Ready for the next round?
 Ready to paste; each one is saved in your Screenshots folder too
 Recent
 Recovery
@@ -449,6 +481,7 @@ Restart
 Right
 Rose
 Same as Windows
+Save
 Saved as {}
 Saved just now
 Saved {} ago
@@ -466,6 +499,7 @@ Search on the dock
 Search the web for “{}”
 Second screen only
 Secured
+Set up
 Settings
 Settings and clipboard history live here
 Settings error
@@ -535,9 +569,12 @@ That picture couldn't be written
 That time is over
 The AI tab is full: hide one to add another.
 The Windows logo in your accent colour, or in Windows' blue
+The assistant declined to answer this
+The break is over
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
 The dock sits in the middle of this edge
+The key wasn't accepted
 The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
@@ -545,6 +582,7 @@ The one playing
 The picture service didn't answer
 The prayer times couldn't be fetched
 The prices couldn't be fetched
+The service is busy. Try again in a moment.
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
@@ -558,21 +596,26 @@ Themes without an accent of their own use it, and follow when it changes
 Then go to another folder or app and drag them out again
 There is no room for the pictures
 There is no room to work in
+There is no text on the clipboard
 There is no update
 There is no wallpaper of your own to go back to
 These never pop up
 Thin line
 Thin line thickness
 Thin line while music plays
+This account's limit is used up
 This file can't be made into that format
+This file can't be read
 This file couldn't be converted
+This file is too large
 This is CyexsDock {}
 This is the newest
+This kind of file can't be attached
+This model isn't open to your account
 This needs Microsoft Office or LibreOffice
 Thunderstorm
 Time for {}
 Time's up
-Timer
 To drag out again anywhere
 To {}  ·  {}%
 Today
@@ -580,10 +623,13 @@ Today {} to {}
 Today's
 Todo
 Tomorrow
+Too many questions at once. Try again in a minute.
 Tools
 Top
 Touchpad
 Town or city
+Translate this into my language:
+Translate what I copied
 Tray icons
 Troubleshoot
 Try again
@@ -629,6 +675,7 @@ Website
 What drops down from the island
 What the closed island shows
 What you copy, kept for later
+What's on your mind?
 Whatever you start shows up here
 When a network connects or disconnects
 When nothing is playing
@@ -638,6 +685,7 @@ Which assistants the AI tab shows
 Which monitor shows the island
 Which tabs the open island has, and their keys
 While something plays
+Who to ask
 Wi-Fi
 Wi-Fi is off
 Wi-Fi or cable; a click shows how fast it is
@@ -678,8 +726,12 @@ Write something down…
 W{}
 Yesterday
 You're all caught up
+Your answer is ready
 Your calendars
+Your chats will be here
 Your info
+Your own sign-in, no key
+Your {} key
 Your {} minute timer
 Yours
 admin
@@ -699,10 +751,12 @@ until {}
 {} free
 {} h
 {} h {} min
+{} held back: {}
 {} is out of range
 {} is ready
 {} is taken by another app. Pick other keys in Settings.
 {} min
+{} minutes without interruptions
 {} more, scroll here
 {} on the shelf
 {} pictures

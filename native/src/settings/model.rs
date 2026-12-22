@@ -460,6 +460,7 @@ pub fn pages() -> Vec<Page> {
                     },
                 ),
                 row(k!("Clock on the dock"), k!("The notch already shows the time when nothing is playing"), toggle("taskbar", "clock", |c| c.taskbar.clock)),
+                row(k!("Clock opens the calendar"), k!("Off: a click on the clock opens Windows' notifications"), toggle("taskbar", "calendar", |c| c.taskbar.calendar)),
                 row(k!("Volume with the wheel"), k!("Scroll over the dock to turn the volume"), toggle("taskbar", "wheel_volume", |c| c.taskbar.wheel_volume)),
                 row(k!("Show desktop"), k!("A thin strip at the end of the dock"), toggle("taskbar", "desktop", |c| c.taskbar.desktop)),
                 row(k!("Line on Show desktop"), k!("Without it, the strip lights up only under the pointer"), toggle("taskbar", "desktop_line", |c| c.taskbar.desktop_line)),
@@ -545,6 +546,7 @@ pub fn pages() -> Vec<Page> {
             subtitle: k!("Which assistants the AI tab shows"),
             colour: Rgba(0x6E, 0x5B, 0xF0, 0xFF),
             rows: vec![
+                row(k!("Chat in the island"), k!("Ask Gemini, Claude or ChatGPT with your own key"), toggle("ai", "chat", |c| c.ai.chat)),
                 row(k!("Assistants"), k!("Click one to show or hide it in the AI tab"), Control::AiAssistants),
                 row(k!("Add your own"), k!("AI apps on this PC, a website, or any program"), Control::AiAdd),
             ],
@@ -694,7 +696,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "width", "edge", "vertical_align", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            ["enabled", "shape", "width", "edge", "vertical_align", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "calendar", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
         );
     }
 

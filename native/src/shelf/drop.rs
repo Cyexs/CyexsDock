@@ -9,6 +9,7 @@ use windows::Win32::System::SystemServices::MODIFIERKEYS_FLAGS;
 use windows::core::{Ref, Result, implement};
 
 use super::News;
+use crate::ai::chat::News as ChatNews;
 use crate::clipboard::dragout;
 use crate::events::{AppEvent, EventSender};
 use crate::log;
@@ -19,6 +20,12 @@ use crate::tools::convert::kind_of;
 /// Which of the two tabs that take files there are.
 static SHELF: AtomicBool = AtomicBool::new(false);
 static TOOLS: AtomicBool = AtomicBool::new(false);
+/// A chat is open: everything goes to it.
+static CHAT: AtomicBool = AtomicBool::new(false);
+
+pub fn set_chat(open: bool) {
+    CHAT.store(open, Ordering::Relaxed);
+}
 
 pub fn set_tabs(shelf: bool, tools: bool) {
     SHELF.store(shelf, Ordering::Relaxed);
@@ -52,6 +59,9 @@ impl Target_Impl {
     fn over(&self, pt: &POINTL, first: bool) {
         let x = self.x.swap(pt.x, Ordering::Relaxed);
         let y = self.y.swap(pt.y, Ordering::Relaxed);
+        if CHAT.load(Ordering::Relaxed) {
+            return;
+        }
         let moved = first || (x, y) != (pt.x, pt.y);
         if moved && self.good.load(Ordering::Relaxed) && SHELF.load(Ordering::Relaxed) {
             self.tx.send(AppEvent::Shelf(News::Over { x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) }));
@@ -63,6 +73,14 @@ impl IDropTarget_Impl for Target_Impl {
     fn DragEnter(&self, data: Ref<IDataObject>, _keys: MODIFIERKEYS_FLAGS, pt: &POINTL, effect: *mut DROPEFFECT) -> Result<()> {
         // Our own drags (a clipboard card, a file of the shelf) start over the island.
         let files = if dragout::running() { Vec::new() } else { data.as_ref().map(dropped_files).unwrap_or_default() };
+        if CHAT.load(Ordering::Relaxed) {
+            self.good.store(!files.is_empty(), Ordering::Relaxed);
+            if !files.is_empty() {
+                self.tx.send(AppEvent::Chat(ChatNews::Over(true)));
+            }
+            self.set(effect);
+            return Ok(());
+        }
         let convert = TOOLS.load(Ordering::Relaxed) && files.iter().any(|f| kind_of(f).is_some());
         let shelf = SHELF.load(Ordering::Relaxed);
         self.convert.store(convert, Ordering::Relaxed);
@@ -82,7 +100,7 @@ impl IDropTarget_Impl for Target_Impl {
     }
 
     fn DragLeave(&self) -> Result<()> {
-        self.tx.send(AppEvent::Shelf(News::Left));
+        self.tx.send(if CHAT.load(Ordering::Relaxed) { AppEvent::Chat(ChatNews::Over(false)) } else { AppEvent::Shelf(News::Left) });
         Ok(())
     }
 
@@ -92,7 +110,9 @@ impl IDropTarget_Impl for Target_Impl {
             return Ok(());
         }
         let files = data.as_ref().map(dropped_files).unwrap_or_default();
-        self.tx.send(if SHELF.load(Ordering::Relaxed) {
+        self.tx.send(if CHAT.load(Ordering::Relaxed) {
+            AppEvent::Chat(ChatNews::Files(files))
+        } else if SHELF.load(Ordering::Relaxed) {
             AppEvent::Shelf(News::Dropped { files, x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) })
         } else {
             AppEvent::Tool(tools::News::Files(files))

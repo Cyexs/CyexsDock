@@ -11,6 +11,7 @@
 0 min	0 דק'
 1 event	אירוע אחד
 7 days	7 ימים
+A key is needed first	קודם צריך מפתח
 A note before events	תזכורת לפני אירועים
 A thin strip at the end of the dock	פס דק בקצה תחנת העגינה
 AI	בינה מלאכותית
@@ -27,11 +28,13 @@ Airplane mode	מצב טיסה
 All	הכול
 All apps	כל היישומים
 All day	כל היום
-Alt+`	Alt+`
 Alt+Space	Alt+רווח
+Alt+`	Alt+`
 Always	תמיד
+Always show clock in fullscreen	הצג שעון תמיד במסך מלא
 Animation speed	מהירות הנפשה
 Anime	אנימה
+Answering…	עונה…
 App	יישום
 Appearance	מראה
 Apps listed in the Task Manager tab	היישומים שמוצגים בכרטיסיית מנהל המשימות
@@ -41,8 +44,11 @@ Apps show up here once they play something.	יישומים יופיעו כאן �
 Apps, Windows settings and your files, by name	יישומים, הגדרות Windows והקבצים שלך, לפי שם
 Area	אזור
 As of {}	נכון ל-{}
+Ask Gemini, Claude or ChatGPT with your own key	שאל את Gemini, Claude או ChatGPT עם המפתח שלך
+Ask {}…	שאל את {}…
 Asr	עסר
 Assistants	עוזרים
+At most {} files	לכל היותר {} קבצים
 Auto	אוטומטי
 Auto-hide	הסתרה אוטומטית
 Automatic	אוטומטי
@@ -56,31 +62,38 @@ Bluetooth devices	התקני Bluetooth
 Bluetooth devices disconnecting	ניתוק התקני Bluetooth
 Bluetooth is off	Bluetooth כבוי
 Bottom	למטה
+Break over	ההפסקה נגמרה
 Brightness	בהירות
 Brightness can't be changed on this screen	לא ניתן לשנות את הבהירות במסך זה
 Built-in screen	מסך מובנה
 Busy	תפוס
-Call at prayer times	התראה בזמני התפילה
-Click	לחיצה
 CPU	CPU
 Calendar	לוח שנה
+Call at prayer times	התראה בזמני התפילה
 Calm	רגוע
 Camera	מצלמה
 Can't be read	לא ניתן לקרוא
 Cancel	ביטול
 Caps Lock	Caps Lock
 Cast	העברה
+Centred	ממורכז
 Changing…	משנה…
+Chat in the island	צ'אט באי
+Chats	צ'אטים
 Check for updates	בדוק אם יש עדכונים
 Checking the link…	בודק את הקישור…
+Checking…	בודק…
 Choose files	בחר קבצים
 City	עיר
+Claude Code needs signing in again: run claude in a terminal	צריך להתחבר שוב ל-Claude Code: הפעל claude במסוף
+Claude Code takes only text files here	כאן Claude Code מקבל רק קובצי טקסט
 Clear	נקה
 Clear all	נקה הכול
 Clear all?	לנקות הכול?
 Clear sky	שמיים בהירים
 Clear unpinned?	לנקות את מה שלא הוצמד?
 Clear?	לנקות?
+Click	לחיצה
 Click one to show or hide it in the AI tab	לחץ על אחד כדי להציג או להסתיר אותו בכרטיסיית הבינה המלאכותית
 Click to add	לחץ כדי להוסיף
 Clicking an item also pastes it where you were typing	לחיצה על פריט גם מדביקה אותו במקום שבו הקלדת
@@ -89,13 +102,14 @@ Clipboard history	היסטוריית לוח ההעתקה
 Clipboard settings	הגדרות לוח ההעתקה
 Clock	שעון
 Clock on the dock	שעון בתחנת העגינה
+Clock opens the calendar	השעון פותח את לוח השנה
+Clock size	גודל השעון
 Clock while music plays	שעון בזמן נגינת מוזיקה
 Close after leaving	סגירה אחרי יציאה
 Close all windows	סגור את כל החלונות
 Close window	סגור חלון
 Closed corners	פינות במצב סגור
 Closed height	גובה במצב סגור
-Clock size	גודל השעון
 Closed width	רוחב במצב סגור
 Closing…	סוגר…
 Cloudy	מעונן
@@ -116,6 +130,8 @@ Copy text, links, pictures or files and they show up here	העתק טקסט, ק�
 Copy the ICS link, then press Paste link.	העתק את קישור ה-ICS ולאחר מכן לחץ על "הדבק קישור".
 Copy the link, then press Paste link.	העתק את הקישור ולאחר מכן לחץ על "הדבק קישור".
 Copy “Secret address in iCal format”, then press Paste link.	העתק את "כתובת סודית בפורמט iCal" ולאחר מכן לחץ על "הדבק קישור".
+Correct the spelling and grammar, and give only the corrected text:	תקן את האיות והדקדוק, ותן רק את הטקסט המתוקן:
+Correct what I copied	תקן את מה שהעתקתי
 Couldn't be opened	לא ניתן היה לפתוח
 Couldn't keep a copy of your own wallpaper, so nothing was changed	לא ניתן היה לשמור עותק של תמונת הרקע שלך, ולכן לא שונה דבר
 Couldn't save the picture	לא ניתן היה לשמור את התמונה
@@ -127,6 +143,9 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Shift+Space	Ctrl+Shift+רווח
 Ctrl+Space	Ctrl+רווח
 Currency & gold	מטבע וזהב
+CyexsDock Settings	הגדרות CyexsDock
+CyexsDock's controls on the island, or Windows' quick settings	הפקדים של CyexsDock באי, או ההגדרות המהירות של Windows
+CyexsDock's own dock	תחנת העגינה של CyexsDock
 DISK	דיסק
 Daily	יומי
 Data & about	נתונים ואודות
@@ -150,6 +169,7 @@ Drives	כוננים
 Drizzle	טפטוף
 Drop files here	שחרר קבצים כאן
 Drop pictures, videos or documents here	שחרר כאן תמונות, סרטונים או מסמכים
+Drop to attach	שחרר כדי לצרף
 Duplicate	שכפל
 Empty pill	גלולה ריקה
 End	סיים
@@ -159,6 +179,8 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter פותח  · 
 Euro	אירו
 Events from the calendars you use	אירועים מלוחות השנה שבהם אתה משתמש
 Every screen	כל המסכים
+Explain this briefly:	הסבר את זה בקצרה:
+Explain what I copied	הסבר את מה שהעתקתי
 Extend	הרחב
 Fajr	פג'ר
 Fetched from LRCLIB using only the song title and artist	מתקבלות מ-LRCLIB לפי שם השיר והאמן בלבד
@@ -170,11 +192,14 @@ Fit	מותאם
 Fitted to its apps, or along the whole edge like Windows' taskbar	לפי היישומים, או לאורך כל הקצה כמו ב-Windows
 Floating	צף
 Floating shape only	בצורה צפה בלבד
+Focus	מיקוד
+Focus is over	זמן המיקוד נגמר
 Fog	ערפל
 Folder	תיקייה
 Folder with 1 item	תיקייה עם פריט אחד
 Folder with 10,000 items or more	תיקייה עם 10,000 פריטים או יותר
 Folder with {} items	תיקייה עם {} פריטים
+Folders can't be attached	אי אפשר לצרף תיקיות
 Follow mouse	עקוב אחר העכבר
 Fonts	גופנים
 For the weather in the Widgets tab	למזג האוויר בכרטיסיית הווידג'טים
@@ -184,6 +209,7 @@ Found 1 event in {} ✓	נמצא אירוע אחד ב-{} ✓
 Found {} events in {} ✓	נמצאו {} אירועים ב-{} ✓
 Frequent	תכופים
 From the section you switch "Daily" on for in the Wallpapers tab	מהקטגוריה שבה הפעלת "יומי" בכרטיסיית תמונות הרקע
+From the top	מלמעלה
 Full over maximised windows	מלא מעל חלונות מוגדלים
 Full width	רוחב מלא
 GPU	GPU
@@ -193,10 +219,12 @@ Gap from edge	מרווח מהקצה
 Gap from top	מרווח מלמעלה
 General	כללי
 Get LibreOffice	הורד את LibreOffice
+Get a key	קבל מפתח
 Getting today's pictures…	מוריד את התמונות של היום…
 Ghibli	ג'יבלי
 GitHub couldn't be asked	לא ניתן היה לפנות ל-GitHub
 Glass	זכוכית
+Go on: {}	המשך: {}
 Gold (gram)	זהב (גרם)
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, ‏Outlook או Todoist, לפי הקישור הסודי שלהם
 Graphite	גרפיט
@@ -223,6 +251,7 @@ How thick the line is over maximised windows	עובי הקו מעל חלונות
 Icon size	גודל סמלים
 Icon zoom	הגדלת סמלים
 Icons grow under the pointer	סמלים גדלים מתחת למצביע
+Icons on a side dock	סמלים בדוק צדדי
 Images	תמונות
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	בסייר הקבצים ובשולחן העבודה; מקשי החצים עוברים הלאה, רווח או Esc סוגרים
 In {} days	בעוד {} ימים
@@ -244,8 +273,10 @@ Keep password copies	שמור העתקות של סיסמאות
 Keep pill	השאר גלולה
 Keep room for the island	שמור מקום לאי
 Keep what you copy	שמור את מה שאתה מעתיק
+Keeps the clock pill visible even when a fullscreen app is open	שומר את גלולת השעון גלויה גם כשיישום במסך מלא פתוח
 Kept in the Tools tab	נשמר בכרטיסיית הכלים
 Keyboard language	שפת המקלדת
+Keys stay in Windows' Credential Manager. What you ask goes straight to the service you choose.	המפתחות נשמרים במנהל האישורים של Windows. השאלות נשלחות ישירות לשירות שבחרת.
 Language	שפה
 Language and region	שפה ואזור
 Last: {}	אחרון: {}
@@ -271,6 +302,7 @@ Looking…	מחפש…
 Looking… Windows may ask for your location first	מחפש… ייתכן ש-Windows יבקש קודם את המיקום שלך
 Lower shows more of what is behind the island and the dock	ערך נמוך יותר מראה יותר ממה שמאחורי האי ותחנת העגינה
 Lyrics and colours while something plays	מילים וצבעים בזמן שמשהו מתנגן
+Lyrics on closed island	מילים באי הסגורה
 Maghrib	מע'רב
 Magnifier	זכוכית מגדלת
 Main screen	המסך הראשי
@@ -309,6 +341,8 @@ Narrator	קריין
 Nature	טבע
 Nearby sharing	שיתוף בקרבת מקום
 Needs Office or LibreOffice (free)	נדרש Office או LibreOffice (חינמי)
+Needs a key	צריך מפתח
+Needs a key, free to start	צריך מפתח, אפשר להתחיל בחינם
 Needs a password: opening Windows' Wi-Fi list	נדרשת סיסמה: פותח את רשימת ה-Wi-Fi של Windows
 Network and internet	רשת ואינטרנט
 Network on the dock	רשת בתחנת העגינה
@@ -324,8 +358,10 @@ Night light	אור לילה
 Night light can't be changed on this Windows build	לא ניתן לשנות את אור הלילה בגרסת Windows זו
 No AI apps found on this PC.	לא נמצאו יישומי בינה מלאכותית במחשב זה.
 No Wi-Fi adapter	אין מתאם Wi-Fi
+No answer came	לא הגיעה תשובה
 No app is playing sound	אף יישום לא משמיע קול
 No app matches	אין יישום מתאים
+No connection	אין חיבור
 No lyrics for this track	אין מילים לשיר הזה
 No matches	אין תוצאות
 No more fit	אין מקום ליותר
@@ -364,6 +400,7 @@ Notifications: not allowed yet, see the Notifications tab	התראות: עדיי
 Ocean	אוקיינוס
 Of the words in the island, the dock and Settings	של המילים באי, בתחנת העגינה ובהגדרות
 Off	כבוי
+Off: a click on the clock opens Windows' notifications	כבוי: לחיצה על השעון פותחת את ההתראות של Windows
 Off: nothing is counted. It never leaves your PC.	כבוי: שום דבר לא נספר. המידע לעולם לא יוצא מהמחשב שלך.
 Off: the Windows key still opens Start	כבוי: מקש Windows ממשיך לפתוח את התחל
 Office couldn't be started	לא ניתן היה להפעיל את Office
@@ -381,23 +418,23 @@ Only read: CyexsDock never changes your calendar.	קריאה בלבד: CyexsDock
 Only that screen's	רק של אותו מסך
 Opacity	אטימות
 Open	פתח
-Open Google Calendar's settings with the button below.	פתח את ההגדרות של Google Calendar באמצעות הלחצן שלמטה.
-Open Windows Settings	פתח את הגדרות Windows
-Open island	פתח אי
-Open island key	מקש לפתיחת האי
-Open Outlook's shared calendar settings with the button below.	פתח את הגדרות לוחות השנה המשותפים של Outlook באמצעות הלחצן שלמטה.
 Open CyexsDock when you sign in	פתח את CyexsDock בעת הכניסה
+Open Google Calendar's settings with the button below.	פתח את ההגדרות של Google Calendar באמצעות הלחצן שלמטה.
+Open Outlook's shared calendar settings with the button below.	פתח את הגדרות לוחות השנה המשותפים של Outlook באמצעות הלחצן שלמטה.
 Open Todoist's integration settings with the button below.	פתח את הגדרות השילוב של Todoist באמצעות הלחצן שלמטה.
+Open Windows Settings	פתח את הגדרות Windows
 Open after hovering	פתיחה אחרי ריחוף
 Open config file	פתח את קובץ התצורה
 Open corners	פינות במצב פתוח
 Open data folder	פתח את תיקיית הנתונים
 Open height	גובה במצב פתוח
+Open island	פתח אי
+Open island key	מקש לפתיחת האי
 Open network	רשת פתוחה
 Open width	רוחב במצב פתוח
 Open {}	פתח את {}
-Opens or closes the island from any app	פותח או סוגר את האי מכל אפליקציה
 Opens Windows' search	פותח את החיפוש של Windows
+Opens or closes the island from any app	פותח או סוגר את האי מכל אפליקציה
 Opens the Search tab from any app	פותח את כרטיסיית החיפוש מכל יישום
 Or copy a website's link or a program's path, then press Paste link.	או העתק קישור לאתר או נתיב של תוכנה, ולאחר מכן לחץ על "הדבק קישור".
 Over maximised windows	מעל חלונות מוגדלים
@@ -406,16 +443,16 @@ Paired	מותאם
 Partly cloudy	מעונן חלקית
 Paste link	הדבק קישור
 Paste on click	הדבקה בלחיצה
+Paste the key here	הדבק את המפתח כאן
 Pause notch	השהה את האי
 Paused	מושהה
 Photos	תמונות
 Pick an area or a window, from any app	בחר אזור או חלון, מכל יישום
+Picture	תמונה
 Pin to taskbar	הצמד לשורת המשימות
 Pinned	מוצמד
 Pinned items are always kept	פריטים מוצמדים נשמרים תמיד
-CyexsDock Settings	הגדרות CyexsDock
-CyexsDock's controls on the island, or Windows' quick settings	הפקדים של CyexsDock באי, או ההגדרות המהירות של Windows
-CyexsDock's own dock	תחנת העגינה של CyexsDock
+Player doesn't report progress	הנגן אינו מדווח על התקדמות
 Player to follow	נגן למעקב
 Point at the closed island, or click it	הצבע על האי הסגור, או לחץ עליו
 Pop up when Windows' banners are off	הצג גם כשהבאנרים של Windows כבויים
@@ -440,6 +477,8 @@ Quick settings button	לחצן ההגדרות המהירות
 Quit	יציאה
 RAM	RAM
 Rain	גשם
+Ready	מוכן
+Ready for the next round?	מוכן לסיבוב הבא?
 Ready to paste; each one is saved in your Screenshots folder too	מוכן להדבקה; כל אחד נשמר גם בתיקיית צילומי המסך שלך
 Recent	אחרונים
 Recovery	שחזור
@@ -450,6 +489,7 @@ Restart	הפעל מחדש
 Right	ימין
 Rose	ורד
 Same as Windows	כמו ב-Windows
+Save	שמור
 Saved as {}	נשמר בשם {}
 Saved just now	נשמר כרגע
 Saved {} ago	נשמר לפני {}
@@ -467,6 +507,7 @@ Search on the dock	חיפוש בתחנת העגינה
 Search the web for “{}”	חפש באינטרנט את "{}"
 Second screen only	מסך שני בלבד
 Secured	מאובטח
+Set up	הגדר
 Settings	הגדרות
 Settings and clipboard history live here	ההגדרות והיסטוריית לוח ההעתקה נשמרות כאן
 Settings error	שגיאה בהגדרות
@@ -478,6 +519,7 @@ Show hidden icons	הצג סמלים מוסתרים
 Show it	הצג
 Show notch	הצג את האי
 Show notifications	הצג הודעות
+Show the current line on the closed island while playing	הצגת השורה הנוכחית באי הסגורה בזמן הניגון
 Show tray icon	הצג סמל במגש המערכת
 Showers	ממטרים
 Shown when you have more than one; a click switches	מוצגת כשיש יותר משפה אחת; לחיצה מחליפה
@@ -497,6 +539,7 @@ Space	חלל
 Space between an island dock and the screen edge	המרווח בין תחנת עגינה צפה לקצה המסך
 Speakers	רמקולים
 Start	התחל
+Start at the top and add below, or centred along the side	להתחיל מלמעלה ולהוסיף מתחת, או למרכז לאורך הצד
 Start button	לחצן התחל
 Start on the dock	התחל בתחנת העגינה
 Start settings	הגדרות התחל
@@ -534,9 +577,12 @@ That picture couldn't be written	לא ניתן היה לשמור את התמונ
 That time is over	הזמן הזה כבר עבר
 The AI tab is full: hide one to add another.	כרטיסיית הבינה המלאכותית מלאה: הסתר אחד כדי להוסיף אחר.
 The Windows logo in your accent colour, or in Windows' blue	הסמל של Windows בצבע ההדגשה שלך, או בכחול של Windows
+The assistant declined to answer this	העוזר סירב לענות על זה
+The break is over	ההפסקה הסתיימה
 The clipboard has no link or program path.	אין בלוח ההעתקה קישור או נתיב של תוכנה.
 The closed island stays a thin line; hover it to see the music	האי הסגור נשאר קו דק; רחף מעליו כדי לראות את המוזיקה
 The dock sits in the middle of this edge	תחנת העגינה ממוקמת באמצע הקצה הזה
+The key wasn't accepted	המפתח לא התקבל
 The last ones show here	האחרונים מוצגים כאן
 The link didn't answer: check the internet connection, or copy it again.	הקישור לא הגיב: בדוק את החיבור לאינטרנט, או העתק אותו שוב.
 The notch already shows the time when nothing is playing	האי כבר מציג את השעה כששום דבר לא מתנגן
@@ -544,6 +590,7 @@ The one playing	זה שמתנגן
 The picture service didn't answer	שירות התמונות לא הגיב
 The prayer times couldn't be fetched	לא ניתן היה לקבל את זמני התפילה
 The prices couldn't be fetched	לא ניתן היה לקבל את המחירים
+The service is busy. Try again in a moment.	השירות עמוס. נסה שוב בעוד רגע.
 The shelf is full	המדף מלא
 The update couldn't be put in place. Nothing has changed.	לא ניתן היה להתקין את העדכון. לא שונה דבר.
 The update is being fetched again	העדכון מורד שוב
@@ -557,21 +604,26 @@ Themes without an accent of their own use it, and follow when it changes	ערכ�
 Then go to another folder or app and drag them out again	לאחר מכן עבור לתיקייה או ליישום אחר וגרור אותם החוצה שוב
 There is no room for the pictures	אין מקום לתמונות
 There is no room to work in	אין מספיק מקום פנוי לעבודה
+There is no text on the clipboard	אין טקסט בלוח ההעתקה
 There is no update	אין עדכון
 There is no wallpaper of your own to go back to	אין תמונת רקע משלך לחזור אליה
 These never pop up	אלה לעולם לא קופצים
 Thin line	קו דק
 Thin line thickness	עובי הקו הדק
 Thin line while music plays	קו דק בזמן נגינת מוזיקה
+This account's limit is used up	המכסה של החשבון הזה נגמרה
 This file can't be made into that format	לא ניתן להמיר את הקובץ לפורמט הזה
+This file can't be read	אי אפשר לקרוא את הקובץ הזה
 This file couldn't be converted	לא ניתן היה להמיר את הקובץ
+This file is too large	הקובץ הזה גדול מדי
 This is CyexsDock {}	זוהי גרסה {} של CyexsDock
 This is the newest	זו הגרסה העדכנית ביותר
+This kind of file can't be attached	אי אפשר לצרף קובץ מסוג זה
+This model isn't open to your account	המודל הזה לא פתוח לחשבון שלך
 This needs Microsoft Office or LibreOffice	לשם כך נדרש Microsoft Office או LibreOffice
 Thunderstorm	סופת רעמים
 Time for {}	הגיע זמן {}
 Time's up	הזמן נגמר
-Timer	טיימר
 To drag out again anywhere	כדי לגרור החוצה שוב לכל מקום
 To {}  ·  {}%	ל-{}  ·  {}%
 Today	היום
@@ -579,10 +631,13 @@ Today {} to {}	היום {} עד {}
 Today's	של היום
 Todo	מטלות
 Tomorrow	מחר
+Too many questions at once. Try again in a minute.	יותר מדי שאלות בבת אחת. נסה שוב בעוד דקה.
 Tools	כלים
 Top	למעלה
 Touchpad	משטח מגע
 Town or city	יישוב או עיר
+Translate this into my language:	תרגם את זה לעברית:
+Translate what I copied	תרגם את מה שהעתקתי
 Tray icons	סמלים במגש המערכת
 Troubleshoot	פתרון בעיות
 Try again	נסה שוב
@@ -628,6 +683,7 @@ Website	אתר אינטרנט
 What drops down from the island	מה יורד מהאי
 What the closed island shows	מה האי הסגור מציג
 What you copy, kept for later	מה שאתה מעתיק, שמור לאחר כך
+What's on your mind?	מה עובר לך בראש?
 Whatever you start shows up here	כל מה שתפעיל יופיע כאן
 When a network connects or disconnects	כשרשת מתחברת או מתנתקת
 When nothing is playing	כששום דבר לא מתנגן
@@ -637,6 +693,7 @@ Which assistants the AI tab shows	אילו עוזרים מוצגים בכרטי�
 Which monitor shows the island	באיזה צג האי מוצג
 Which tabs the open island has, and their keys	אילו כרטיסיות יש באי הפתוח, ומקשי הקיצור שלהן
 While something plays	בזמן שמשהו מתנגן
+Who to ask	את מי לשאול
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi כבוי
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi או כבל; לחיצה מציגה את המהירות
@@ -677,8 +734,12 @@ Write something down…	רשום משהו…
 W{}	שבוע {}
 Yesterday	אתמול
 You're all caught up	אין הודעות חדשות
+Your answer is ready	התשובה שלך מוכנה
 Your calendars	לוחות השנה שלך
+Your chats will be here	הצ'אטים שלך יופיעו כאן
 Your info	המידע שלך
+Your own sign-in, no key	ההתחברות שלך, בלי מפתח
+Your {} key	מפתח {} שלך
 Your {} minute timer	הטיימר שלך ל-{} דקות
 Yours	שלך
 admin	מנהל
@@ -698,10 +759,12 @@ until {}	עד {}
 {} free	{} פנויים
 {} h	{} שע'
 {} h {} min	{} שע' {} דק'
+{} held back: {}	{} עוכבו: {}
 {} is out of range	{} מחוץ לטווח
 {} is ready	{} מוכן
 {} is taken by another app. Pick other keys in Settings.	{} תפוס על ידי יישום אחר. בחר מקשים אחרים בהגדרות.
 {} min	{} דק'
+{} minutes without interruptions	{} דקות בלי הפרעות
 {} more, scroll here	עוד {}, גלול כאן
 {} on the shelf	{} על המדף
 {} pictures	{} תמונות
@@ -715,12 +778,3 @@ until {}	עד {}
 {}d	{} ימ'
 {}h	{} שע'
 {}m	{} דק'
-Centred	ממורכז
-From the top	מלמעלה
-Icons on a side dock	סמלים בדוק צדדי
-Start at the top and add below, or centred along the side	להתחיל מלמעלה ולהוסיף מתחת, או למרכז לאורך הצד
-Player doesn't report progress	הנגן אינו מדווח על התקדמות
-Lyrics on closed island	מילים באי הסגורה
-Show the current line on the closed island while playing	הצגת השורה הנוכחית באי הסגורה בזמן הניגון
-Always show clock in fullscreen	הצג שעון תמיד במסך מלא
-Keeps the clock pill visible even when a fullscreen app is open	שומר את גלולת השעון גלויה גם כשיישום במסך מלא פתוח

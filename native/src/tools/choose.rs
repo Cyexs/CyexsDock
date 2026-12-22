@@ -17,13 +17,18 @@ fn pattern() -> String {
     endings().map(|e| format!("*.{e}")).collect::<Vec<_>>().join(";")
 }
 
-fn pick() -> Result<Vec<String>> {
+/// The files chosen; `only` those that can be converted.
+fn pick(only: bool) -> Result<Vec<String>> {
     unsafe {
         let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
         dialog.SetOptions(dialog.GetOptions()? | FOS_ALLOWMULTISELECT | FOS_FORCEFILESYSTEM)?;
-        dialog.SetTitle(w!("Files to convert"))?;
+        if only {
+            dialog.SetTitle(w!("Files to convert"))?;
+        }
         let pattern = HSTRING::from(pattern());
-        dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: w!("Files that can be converted"), pszSpec: PCWSTR(pattern.as_ptr()) }])?;
+        if only {
+            dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: w!("Files that can be converted"), pszSpec: PCWSTR(pattern.as_ptr()) }])?;
+        }
         // Fails too when it is closed without a choice.
         dialog.Show(None)?;
         let items = dialog.GetResults()?;
@@ -37,8 +42,18 @@ fn pick() -> Result<Vec<String>> {
     }
 }
 
-/// Shows Windows' dialog (on a thread of its own: the island goes on).
+/// Files to convert, from Windows' dialog.
 pub fn choose(tx: EventSender) {
+    show(tx, true, |f| AppEvent::Tool(News::Files(f)));
+}
+
+/// Files of any kind, for `then`.
+pub fn choose_any(tx: EventSender, then: fn(Vec<String>) -> AppEvent) {
+    show(tx, false, then);
+}
+
+/// Shows the dialog (on a thread of its own: the island goes on).
+fn show(tx: EventSender, only: bool, then: fn(Vec<String>) -> AppEvent) {
     static UP: AtomicBool = AtomicBool::new(false);
     if UP.swap(true, Ordering::Relaxed) {
         return;
@@ -47,8 +62,8 @@ pub fn choose(tx: EventSender) {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
-        if let Ok(files) = pick() {
-            tx.send(AppEvent::Tool(News::Files(files)));
+        if let Ok(files) = pick(only) {
+            tx.send(then(files));
         }
         UP.store(false, Ordering::Relaxed);
     });

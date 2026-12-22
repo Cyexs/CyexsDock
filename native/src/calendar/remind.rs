@@ -1,16 +1,22 @@
 //! Reminders: kept in `data\reminders.json`, said once when their time comes
 //! (or as soon as the app runs again after it).
 
+use std::cell::RefCell;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use windows::Win32::System::Diagnostics::Debug::MessageBeep;
 use windows::Win32::System::SystemInformation::GetLocalTime;
+use windows::Win32::UI::WindowsAndMessaging::MB_ICONINFORMATION;
 
 use super::dates::{Day, distance};
 use super::words::DAY_MIN;
+use crate::config::data_dir;
 use crate::events::{AppEvent, EventSender};
+use crate::popups::PopupKind;
 use crate::{kept, log, net};
 
 pub const MOST: usize = 200;
@@ -46,6 +52,32 @@ pub fn now() -> i64 {
 
 /// Counts changes: a wait begun before the last one is over.
 static WAIT: AtomicU64 = AtomicU64::new(0);
+
+/// The one list: the Calendar tab and the dock's calendar both show it.
+pub type Shared = Rc<RefCell<Reminders>>;
+
+thread_local! {
+    static SHARED: RefCell<Option<Shared>> = const { RefCell::new(None) };
+}
+
+/// The user's reminders. From the first call on they are waited for, and
+/// `ReminderDue` comes when one's time has come.
+pub fn shared(tx: &EventSender) -> Shared {
+    SHARED.with_borrow_mut(|s| s.get_or_insert_with(|| Rc::new(RefCell::new(Reminders::load(data_dir().join("reminders.json"), Some(tx.clone()))))).clone())
+}
+
+/// What the island says about those whose time has come.
+pub fn say_due() -> Vec<PopupKind> {
+    let Some(list) = SHARED.with_borrow(Clone::clone) else { return Vec::new() };
+    let now = now();
+    let due = list.borrow_mut().take_due(now);
+    if !due.is_empty() {
+        unsafe {
+            let _ = MessageBeep(MB_ICONINFORMATION);
+        }
+    }
+    due.into_iter().map(|r| PopupKind::Reminder { when: when_text(r.at, now), what: r.what }).collect()
+}
 
 #[derive(Default)]
 pub struct Reminders {

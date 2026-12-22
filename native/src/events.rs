@@ -117,6 +117,8 @@ pub enum AppEvent {
     CloseIsland,
     /// What looking for an update has found.
     Update(crate::update::Status),
+    /// The AI chat's answer goes on, or files for it.
+    Chat(crate::ai::chat::News),
     /// An app added, changed or removed a tray icon.
     TrayChanged,
 }

@@ -1,19 +1,41 @@
 //! The few requests CyexsDock makes to the internet, each for something the
-//! user asked for (lyrics, weather, wallpapers). No cookies and nothing in
+//! user asked for (lyrics, weather, wallpapers, the AI chat). No cookies and nothing in
 //! Windows' web cache; what is kept, the callers keep in the data folder.
 
-use windows::Foundation::Uri;
-use windows::Storage::Streams::{DataReader, InputStreamOptions};
+use std::time::{Duration, Instant};
+
+use windows::Foundation::{AsyncStatus, Uri};
+use windows::Storage::Streams::{DataReader, InputStreamOptions, UnicodeEncoding};
 use windows::Web::Http::Filters::{HttpBaseProtocolFilter, HttpCacheReadBehavior, HttpCacheWriteBehavior, HttpCookieUsageBehavior};
-use windows::Web::Http::{HttpClient, HttpCompletionOption, HttpResponseMessage};
+use windows::Web::Http::{HttpClient, HttpCompletionOption, HttpMethod, HttpRequestMessage, HttpResponseMessage, HttpStringContent};
+use windows::Win32::Foundation::E_ABORT;
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
-use windows::core::{HSTRING, Result};
+use windows::core::{Error, HSTRING, Result, h};
 
 use crate::log;
 
 const USER_AGENT: &str = "CyexsDock";
 /// Larger answers are refused.
 const MAX_BYTES: u32 = 40 * 1024 * 1024;
+/// An answer that comes in pieces is given up after this long without one.
+const SILENCE: Duration = Duration::from_secs(120);
+const LOOK: Duration = Duration::from_millis(15);
+
+/// Waits for `$op`, but not when `$stop` says so or after `SILENCE`.
+macro_rules! wait {
+    ($op:expr, $stop:expr) => {{
+        let op = $op;
+        let since = Instant::now();
+        while op.Status()? == AsyncStatus::Started {
+            if $stop() || since.elapsed() > SILENCE {
+                let _ = op.Cancel();
+                return Err(Error::from_hresult(E_ABORT));
+            }
+            std::thread::sleep(LOOK);
+        }
+        op.GetResults()?
+    }};
+}
 
 pub struct Net(HttpClient);
 
@@ -37,6 +59,41 @@ impl Net {
     fn get(&self, url: &str) -> Result<Option<HttpResponseMessage>> {
         let resp = self.0.GetAsync(&Uri::CreateUri(&HSTRING::from(url))?)?.join()?;
         Ok(resp.IsSuccessStatusCode()?.then_some(resp))
+    }
+
+    fn ask(&self, method: HttpMethod, url: &str, headers: &[(&str, String)]) -> Result<HttpRequestMessage> {
+        let req = HttpRequestMessage::Create(&method, &Uri::CreateUri(&HSTRING::from(url))?)?;
+        for (name, value) in headers {
+            req.Headers()?.TryAppendWithoutValidation(&HSTRING::from(*name), &HSTRING::from(value.as_str()))?;
+        }
+        Ok(req)
+    }
+
+    /// The answer to a question with headers of its own: its status and text.
+    pub fn answer(&self, url: &str, headers: &[(&str, String)]) -> Result<(u32, String)> {
+        let resp = self.0.SendRequestAsync(&self.ask(HttpMethod::Get()?, url, headers)?)?.join()?;
+        let body = resp.Content()?.ReadAsStringAsync()?.join()?;
+        Ok((resp.StatusCode()?.0 as u32, body.to_string_lossy()))
+    }
+
+    /// Sends `json` and gives the answer to `piece` as it comes (and whether
+    /// it is one, not a refusal), until `stop`. Returns the status.
+    pub fn post(&self, url: &str, headers: &[(&str, String)], json: &str, stop: &dyn Fn() -> bool, piece: &mut dyn FnMut(bool, &[u8])) -> Result<u32> {
+        let req = self.ask(HttpMethod::Post()?, url, headers)?;
+        req.SetContent(&HttpStringContent::CreateFromStringWithEncodingAndMediaType(&HSTRING::from(json), UnicodeEncoding::Utf8, h!("application/json"))?)?;
+        let resp = wait!(self.0.SendRequestWithOptionAsync(&req, HttpCompletionOption::ResponseHeadersRead)?, stop);
+        let (ok, status) = (resp.IsSuccessStatusCode()?, resp.StatusCode()?.0 as u32);
+        let reader = DataReader::CreateDataReader(&resp.Content()?.ReadAsInputStreamAsync()?.join()?)?;
+        reader.SetInputStreamOptions(InputStreamOptions::Partial)?;
+        loop {
+            let n = wait!(reader.LoadAsync(PIECE)?, stop);
+            if n == 0 {
+                return Ok(status);
+            }
+            let mut bytes = vec![0u8; n as usize];
+            reader.ReadBytes(&mut bytes)?;
+            piece(ok, &bytes);
+        }
     }
 
     pub fn json(&self, url: &str) -> Result<Option<serde_json::Value>> {

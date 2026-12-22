@@ -398,6 +398,23 @@ keeps the links sealed with DPAPI in `data\calendars.json`, fetches every 30
 minutes on its own thread and holds the events in memory only. The secret link
 is never logged or shown. Settings' page is `settings/calendars.rs`.
 
+## The AI chat, focus and the dock's calendar
+
+`ai/chat/`: `api.rs` asks Gemini, Claude and OpenAI (answers arrive in pieces
+through `Net::post`), `cli.rs` asks an installed Claude Code without tools,
+`markdown.rs` reads and lays out answers, `view.rs` is the chat itself, inside
+the AI tab. Keys are in Windows' Credential Manager only (`keys.rs`, the names
+1.x used) and never in an event or the log. The model names are in
+`api.rs::model`: check them when a service retires one.
+A tab may make the open island higher (`Panel::extra_height`, `App::take_height`).
+The window always has that room; while it is not used, its region leaves the
+part below to the windows behind.
+
+`widgets/focus.rs` holds the island's notification popups while a focus timer
+runs; `App::push_popup` asks it. `taskbar/daybar.rs` shows `calendar/dock.rs`
+over the dock's clock; it shares its reminders with the Calendar tab
+(`calendar/remind.rs`).
+
 ## Where it stands
 
 The owner's list of features is complete as of 1.1.3. They asked for no further

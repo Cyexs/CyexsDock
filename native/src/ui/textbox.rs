@@ -43,7 +43,7 @@ pub struct TextBox {
     column: Option<f32>,
 }
 
-fn held(key: VIRTUAL_KEY) -> bool {
+pub fn held(key: VIRTUAL_KEY) -> bool {
     unsafe { GetKeyState(key.0.into()) < 0 }
 }
 

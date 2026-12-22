@@ -7,6 +7,7 @@ use windows::Win32::System::Diagnostics::Debug::MessageBeep;
 use windows::Win32::UI::WindowsAndMessaging::MB_ICONINFORMATION;
 
 use super::drives::{self, Drive, LINE_H};
+use super::focus;
 use super::sky::{self, Sky};
 use super::timer::{self, State, Timer, left_text, now_ms};
 use super::weather::{self, DAYS, DayAhead, Report, Trouble, degrees, degrees_unit};
@@ -15,7 +16,7 @@ use crate::events::AppEvent;
 use crate::i18n::{tr, trf};
 use crate::layout::RectF;
 use crate::log;
-use crate::panels::{Ctx, Panel, PanelId};
+use crate::panels::{Ctx, Panel, PanelId, StripIndicator};
 use crate::popups::PopupKind;
 use crate::settings::edit::{save_key, toml_string};
 use crate::ui::field::Field;
@@ -55,12 +56,19 @@ const RETRY_MS: u64 = 20_000;
 const RING: f32 = 104.0;
 const RING_W: f32 = 6.0;
 const MINUTES: [u32; 4] = [5, 15, 25, 60];
+/// The same with focus on, and the break after it.
+const FOCUS_MINUTES: [u32; 4] = [15, 25, 50, 90];
+const BREAK: u32 = 5;
+/// The switch for focus.
+const SWITCH_H: f32 = 22.0;
 
 const GLYPH_EDIT: char = '\u{E70F}';
 const GLYPH_PAUSE: char = '\u{E769}';
 const GLYPH_PLAY: char = '\u{E768}';
 const GLYPH_STOP: char = '\u{E711}';
 const GLYPH_DONE: char = '\u{E73E}';
+const GLYPH_FOCUS: char = '\u{E708}';
+const GLYPH_BREAK: char = '\u{EC32}';
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum WidgetAction {
@@ -70,6 +78,9 @@ pub enum WidgetAction {
     Start(u32),
     PauseOrGoOn,
     Stop,
+    /// Notifications stay quiet while the timer runs, or not.
+    Focus,
+    Break,
     /// Show this drive in File Explorer.
     OpenDrive(char),
 }
@@ -88,6 +99,9 @@ pub struct WidgetsPanel {
     waiting: bool,
     drives: Vec<Drive>,
     timer: Timer,
+    focus: bool,
+    /// The timer that runs (or ran) is the break after a focus.
+    resting: bool,
     popups: Vec<PopupKind>,
 }
 
@@ -167,6 +181,7 @@ impl WidgetsPanel {
     fn follow(&mut self, ctx: &Ctx) {
         let w = &ctx.cfg.widgets;
         self.units = w.units;
+        self.focus = w.focus;
         if self.place != w.place.trim() {
             self.place = w.place.trim().to_string();
             self.report = None;
@@ -182,6 +197,19 @@ impl WidgetsPanel {
         self.asked = Some(now_ms());
         self.waiting = true;
         weather::fetch(self.place.clone(), ctx.tx.clone());
+    }
+
+    /// Focus is on exactly while its timer runs; when that is over, what it
+    /// held back is said.
+    fn follow_timer(&mut self) {
+        let runs = matches!(self.timer.state, State::Running { .. });
+        let was = focus::waiting().is_some();
+        let now = self.focus && runs && !self.resting;
+        let (held, apps) = focus::set(now);
+        // Ended by itself it is said in any case, else only when something waits.
+        if was && !now && (held > 0 || self.timer.state == State::Done) {
+            self.popups.push(PopupKind::Focus { minutes: self.timer.minutes, held, apps: focus::names(&apps) });
+        }
     }
 
     fn stop_editing(&mut self) {
@@ -302,15 +330,36 @@ impl WidgetsPanel {
         // A smaller ring takes smaller numbers.
         let k = ring / RING;
         if done {
-            p.text(tr("Time's up"), face, &mid(14.0 * k.max(0.85), 600, theme.text));
+            let words = if self.resting { tr("Break over") } else { tr("Time's up") };
+            // Longer words, smaller: they stay inside the ring.
+            let st = mid(14.0 * k.max(0.85), 600, theme.text);
+            let fits = (ring - 2.0 * RING_W - 8.0) / p.text_width(words, &st).max(1.0);
+            p.text(words, face, &TextStyle { size: st.size * fits.min(1.0), ..st });
         } else {
             let left = self.timer.left(now).unwrap_or(0);
             let size = if left > 3_600_000 { 16.0 } else { 20.0 } * k.max(0.75);
             p.text(&left_text(left), face, &TextStyle { mono: true, ..mid(size, 600, theme.text) });
         }
         let y = inner.y + inner.h - TIMER_BUTTON;
+        // Between the ring and the buttons, where there is room.
+        let below = inner.y + ring + 2.0;
+        if y - below >= SWITCH_H + 8.0 && !(done && self.resting) {
+            let at = RectF { y: (below + y - SWITCH_H) / 2.0, h: SWITCH_H, ..inner };
+            if self.resting {
+                p.icon(GLYPH_BREAK, at, 15.0, theme.accent);
+            } else {
+                // The moon says focus; the number, what waits.
+                let words = focus::waiting().filter(|n| *n > 0).map_or_else(|| tr("Focus").to_string(), |n| n.to_string());
+                self.draw_switch(p, at, &words, hits);
+            }
+        }
         let b = |x: f32| RectF { x: x - TIMER_BUTTON / 2.0, y, w: TIMER_BUTTON, h: TIMER_BUTTON };
-        if done {
+        if done && self.focus && !self.resting {
+            button(p, b(cx - BUTTON_SPREAD), WidgetAction::Break, hits);
+            p.icon(GLYPH_BREAK, b(cx - BUTTON_SPREAD), 14.0, theme.accent);
+            button(p, b(cx + BUTTON_SPREAD), WidgetAction::Stop, hits);
+            p.icon(GLYPH_DONE, b(cx + BUTTON_SPREAD), 13.0, theme.text);
+        } else if done {
             button(p, b(cx), WidgetAction::Stop, hits);
             p.icon(GLYPH_DONE, b(cx), 13.0, theme.text);
         } else {
@@ -322,15 +371,28 @@ impl WidgetsPanel {
         }
     }
 
+    /// The switch for focus: a moon, and its name or what waits meanwhile.
+    fn draw_switch(&self, p: &mut Painter, r: RectF, words: &str, hits: &mut Vec<HitRegion>) {
+        let (text, accent) = (p.theme.text, p.theme.accent);
+        let color = if self.focus { crate::calendar::panel::on_accent(accent) } else { text };
+        p.round_rect(r, r.h / 2.0, if self.focus { accent } else { faint(text, BUTTON_ALPHA) });
+        let st = TextStyle { ellipsis: true, ..style(11.5, 600, color) };
+        let tw = p.text_width(words, &st).ceil().min(r.w - 28.0) + 1.0;
+        let x = r.x + (r.w - tw - 17.0) / 2.0;
+        p.icon(GLYPH_FOCUS, RectF { x, w: 13.0, ..r }, 11.0, color);
+        p.text(words, RectF { x: x + 17.0, w: tw, ..r }, &st);
+        hits.push(HitRegion { rect: r, action: Action::Widget(WidgetAction::Focus), drag: false });
+    }
+
     /// No timer running: its name, and the minutes to start one, in a list.
     fn draw_minutes(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
         p.round_rect(r, RADIUS, faint(theme.text, TILE_ALPHA));
         let inner = r.inset(PAD);
         let mid = |size, weight, color| TextStyle { align: Align::Center, ..style(size, weight, color) };
-        p.text(tr("Timer"), RectF { h: 18.0, ..inner }, &mid(13.0, 600, theme.text));
+        self.draw_switch(p, RectF { y: inner.y - 3.0, h: SWITCH_H, ..inner }, tr("Focus"), hits);
         let list = minute_columns(inner) == 1;
-        for (m, b) in MINUTES.into_iter().zip(minute_rows(inner)) {
+        for (m, b) in (if self.focus { FOCUS_MINUTES } else { MINUTES }).into_iter().zip(minute_rows(inner)) {
             p.round_rect(b, (b.h / 2.0).min(14.0), faint(theme.text, BUTTON_ALPHA));
             if list {
                 p.text(&format!("{m} {}", tr("min")), b, &mid(13.0, 600, theme.text));
@@ -354,6 +416,13 @@ impl WidgetsPanel {
             }
             Err(e) => log::debug(&e),
         }
+    }
+}
+
+impl Drop for WidgetsPanel {
+    /// Without the tab nothing would end the quiet.
+    fn drop(&mut self) {
+        focus::set(false);
     }
 }
 
@@ -397,8 +466,16 @@ impl Panel for WidgetsPanel {
                     Err(e) => log::debug(&e),
                 }
             }
-            WidgetAction::Start(m) => {
-                self.timer = self.timer.start(*m, now_ms());
+            WidgetAction::Focus => {
+                self.focus = !self.focus;
+                if let Err(e) = save_key("widgets", "focus", if self.focus { "true" } else { "false" }) {
+                    log::debug(&e);
+                }
+            }
+            WidgetAction::Start(_) | WidgetAction::Break => {
+                let m = if let WidgetAction::Start(m) = a { *m } else { BREAK };
+                self.resting = *a == WidgetAction::Break;
+                self.timer = self.timer.start(m, now_ms());
                 timer::wait(self.timer, ctx.tx.clone());
             }
             WidgetAction::PauseOrGoOn => {
@@ -411,6 +488,7 @@ impl Panel for WidgetsPanel {
                 ctx.tx.send(AppEvent::CloseIsland);
             }
         }
+        self.follow_timer();
         true
     }
 
@@ -430,7 +508,13 @@ impl Panel for WidgetsPanel {
             AppEvent::TimerEnded(run) => {
                 let Some(t) = self.timer.ended(*run) else { return false };
                 self.timer = t;
-                self.popups.push(PopupKind::Timer { minutes: t.minutes });
+                let focused = focus::waiting().is_some();
+                self.follow_timer();
+                match (self.resting, focused) {
+                    (true, _) => self.popups.push(PopupKind::Break),
+                    (_, true) => {}
+                    _ => self.popups.push(PopupKind::Timer { minutes: t.minutes }),
+                }
                 unsafe {
                     let _ = MessageBeep(MB_ICONINFORMATION);
                 }
@@ -466,6 +550,11 @@ impl Panel for WidgetsPanel {
         std::mem::take(&mut self.popups)
     }
 
+    /// The closed island shows that it is quiet on purpose.
+    fn strip_indicator(&self) -> Option<StripIndicator> {
+        focus::waiting().map(|_| StripIndicator { glyph: GLYPH_FOCUS, color: Rgba(0xB7, 0xA6, 0xFF, 0xFF), badge: None })
+    }
+
     fn countdown(&self) -> Option<String> {
         matches!(self.timer.state, State::Running { .. }).then(|| left_text(self.timer.left(now_ms()).unwrap_or(0)))
     }
@@ -474,6 +563,56 @@ impl Panel for WidgetsPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_focus_timer_holds_notifications_back_until_it_ends_or_is_stopped() {
+        let mut w = WidgetsPanel::new();
+        w.focus = true;
+        w.timer = w.timer.start(25, 0);
+        w.follow_timer();
+        assert!(focus::holds("Discord"));
+        w.timer = w.timer.stop();
+        w.follow_timer();
+        assert_eq!(w.popups, [PopupKind::Focus { minutes: 25, held: 1, apps: "Discord".into() }]);
+        // Nothing came: stopping says nothing, the end does.
+        w.popups.clear();
+        w.timer = w.timer.start(25, 0);
+        w.follow_timer();
+        w.timer = w.timer.stop();
+        w.follow_timer();
+        assert!(w.popups.is_empty());
+        w.timer = w.timer.start(25, 0);
+        w.follow_timer();
+        w.timer = w.timer.ended(w.timer.run).unwrap();
+        w.follow_timer();
+        assert_eq!(w.popups, [PopupKind::Focus { minutes: 25, held: 0, apps: String::new() }]);
+        // The break isn't a focus.
+        w.resting = true;
+        w.timer = w.timer.start(5, 0);
+        w.follow_timer();
+        assert!(!focus::holds("Discord"));
+    }
+
+    #[test]
+    #[ignore = "pictures to look at"]
+    fn picture_focus() {
+        let area = RectF { x: 8.0, y: 8.0, w: 528.0, h: 202.0 };
+        let mut w = WidgetsPanel::new();
+        w.focus = true;
+        let shot = |w: &mut WidgetsPanel, name: &str| crate::ui::painter::shot::take(name, 544, 218, |p| w.draw(p, area, &mut Vec::new()));
+        shot(&mut w, "focus-list");
+        w.timer = w.timer.start(25, now_ms() - 400_000);
+        w.follow_timer();
+        focus::holds("Discord");
+        focus::holds("WhatsApp");
+        shot(&mut w, "focus-runs");
+        w.timer = w.timer.ended(w.timer.run).unwrap();
+        shot(&mut w, "focus-over");
+        w.focus = false;
+        w.timer = w.timer.stop();
+        shot(&mut w, "focus-off");
+        w.follow_timer();
+    }
 
     #[test]
     fn every_drive_shown_has_a_card_that_opens_it() {
@@ -566,7 +705,9 @@ mod tests {
         let days = vec![day(7, Sky::Partly, 9.0, 3.0), day(8, Sky::Clear, 11.0, 2.0), day(9, Sky::Rain, 8.0, 5.0), day(10, Sky::Cloudy, 7.0, 4.0), day(11, Sky::Snow, 1.0, -3.0)];
         let report = Report { place: "İstanbul".into(), country: "TR".into(), now: 8.0, feels: 6.0, sky: Sky::Partly, words: "Partly cloudy", is_day: true, days };
         let drive = |letter, free: &str, value| Drive { letter, free: free.into(), value };
-        let mut w = WidgetsPanel { report: Some(report), place: "İstanbul".into(), ..WidgetsPanel::new() };
+        let mut w = WidgetsPanel::new();
+        w.report = Some(report);
+        w.place = "İstanbul".into();
         w.drives = vec![drive('C', "182 GB", 0.62), drive('D', "640 GB", 0.34)];
         crate::ui::painter::shot::tab(PanelId::Widgets, |p, area, hits| w.draw(p, area, hits));
     }

@@ -400,15 +400,25 @@ pub struct MusicCfg {
 
 /// The AI tab (#27): which of the well-known assistants it shows, and the
 /// user's own, apps on this PC or websites.
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct AiCfg {
+    /// The chat under the assistants, and who it asks
+    /// (`crate::ai::chat::Provider::id`; empty: the first one ready).
+    pub chat: bool,
+    pub provider: String,
     /// Built-in assistants left out, by their id (`crate::ai::Link::id`).
     pub hidden: Vec<String>,
     /// Display order of tiles, by key (`Link::id` or `app:<target>`).
     pub order: Vec<String>,
     /// Added ones, after the built-in ones.
     pub apps: Vec<AiApp>,
+}
+
+impl Default for AiCfg {
+    fn default() -> Self {
+        AiCfg { chat: true, provider: String::new(), hidden: Vec::new(), order: Vec::new(), apps: Vec::new() }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Default)]
@@ -705,6 +715,9 @@ pub struct TaskbarCfg {
     pub width: BarWidth,
     /// The time and date on the dock too (the notch shows them when idle).
     pub clock: bool,
+    /// A click on that clock opens the dock's own calendar; off, Windows'
+    /// notifications.
+    pub calendar: bool,
     /// The mouse wheel over the dock turns the volume.
     pub wheel_volume: bool,
     /// Dock thickness in DIPs (32..=72): its height, or its width on a side edge.
@@ -755,7 +768,8 @@ impl Default for TaskbarCfg {
             start_logo: StartLogo::Accent,
             start: true,
             width: BarWidth::Fit,
-            clock: false,
+            clock: true,
+            calendar: true,
             wheel_volume: false,
             height: 48.0,
             gap: 8.0,
@@ -836,6 +850,8 @@ pub struct WidgetsCfg {
     /// The town whose weather to show; none is asked for while empty.
     pub place: String,
     pub units: TempUnit,
+    /// Notifications don't pop up while the timer runs.
+    pub focus: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]

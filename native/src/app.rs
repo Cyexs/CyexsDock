@@ -155,6 +155,8 @@ pub struct App {
     /// An interrupted spring also posts a completion. Only the last one can restore the clip.
     shape_animations: usize,
     shrinking: bool,
+    /// How much higher the open tab makes the island (DIP).
+    extra_h: f32,
     /// Where the island may sit: the screen less any bar along its top.
     area: RectI,
     /// The strip Windows keeps free for the island, when it does (#28).
@@ -434,7 +436,8 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
 /// The tab the island opens on: a notification's own while one shows.
 fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usize {
     match popup {
-        Some(PopupKind::Notification { .. }) => ids.iter().position(|i| *i == PanelId::Notifications).unwrap_or(active),
+        Some(PopupKind::Notification { .. } | PopupKind::Focus { held: 1.., .. }) => ids.iter().position(|i| *i == PanelId::Notifications).unwrap_or(active),
+        Some(PopupKind::Answer { .. }) => ids.iter().position(|i| *i == PanelId::Ai).unwrap_or(active),
         _ => active,
     }
 }
@@ -516,6 +519,7 @@ impl App {
             target_rect: RectI::default(),
             shape_animations: 0,
             shrinking: false,
+            extra_h: 0.0,
             area: RectI::default(),
             reserved: None,
             paused: false,
@@ -576,6 +580,8 @@ impl App {
         app.update_sources();
         popup::osd::watch();
         app.tell_tabs();
+        // Reminders set from the dock are said without a Calendar tab too.
+        crate::calendar::remind::shared(&app.tx);
         crate::shelf::drop::accept(hwnd, app.tx.clone());
         if let Err(e) = crate::clipboard::watch::listen(hwnd) {
             log::debug(&format!("clipboard listener failed: {e}"));
@@ -830,6 +836,11 @@ impl App {
 
     /// Queues a popup and shows it unless the island is open, hidden or paused.
     fn push_popup(&mut self, k: PopupKind) {
+        if let PopupKind::Notification { app, .. } = &k
+            && crate::widgets::focus::holds(app)
+        {
+            return;
+        }
         if !allows_island_action(self.paused, self.presence) || self.size == SizeClass::Expanded {
             if k.can_wait() {
                 self.waiting.push(k);
@@ -939,9 +950,36 @@ impl App {
         }
     }
 
+    /// The island's settings with the open one as high as its tab wants it.
+    fn island_now(&self) -> crate::config::IslandCfg {
+        let i = self.cfg.current.island.clone();
+        crate::config::IslandCfg { expanded_h: i.expanded_h + self.extra_h, ..i }
+    }
+
+    /// The window has room for the highest tab there is.
+    fn frame(&self) -> RectI {
+        let i = self.cfg.current.island.clone();
+        let chat = self.cfg.current.ai.chat && self.panels.iter().any(|p| p.id() == PanelId::Ai);
+        let most = if chat { crate::ai::chat::view::TALL } else { 0.0 };
+        frame_rect(self.island_area(), self.monitor.scale, &crate::config::IslandCfg { expanded_h: i.expanded_h + most, ..i })
+    }
+
+    /// Takes the height the open tab wants; true when that is another one.
+    fn take_height(&mut self) -> bool {
+        let want = self.panels[self.active].extra_height(&self.cfg.current);
+        if want == self.extra_h {
+            return false;
+        }
+        self.extra_h = want;
+        if let Err(e) = self.resize_content() {
+            log::debug(&format!("content size failed: {e}"));
+        }
+        true
+    }
+
     /// The content surface is always expanded-size; the island clip reveals part of it.
     fn resize_content(&mut self) -> Result<()> {
-        let (w, h) = island_size_dip(&self.cfg.current.island, SizeClass::Expanded);
+        let (w, h) = island_size_dip(&self.island_now(), SizeClass::Expanded);
         let s = self.monitor.scale;
         self.visual.resize_content(&self.dev, (w * s).ceil(), (h * s).ceil())
     }
@@ -952,14 +990,14 @@ impl App {
     /// the island springs to its new size and place inside it. The window
     /// moves only for another monitor or island settings.
     pub fn place(&mut self, size: SizeClass, animate: bool) -> Result<()> {
-        let island = &self.cfg.current.island;
+        let island = &self.island_now();
         let scale = self.monitor.scale;
         let area = self.island_area();
         let target = island_rect(area, scale, island, size);
         let (radius, hang, shoulder) = shape_of(island, size, scale);
         let seen = !unseen(size, self.is_live(), island.idle);
         let tsize = Vector2 { x: target.width() as f32, y: target.height() as f32 };
-        let frame = frame_rect(area, scale, island);
+        let frame = self.frame();
         let moved = self.window_rect != frame;
         if moved {
             self.move_window(frame)?;
@@ -974,7 +1012,7 @@ impl App {
         }
         self.visual.set_seen(seen, animate)?;
         // Clipping to the smaller target would cut the spring short.
-        self.shrinking = animate && size != SizeClass::Expanded
+        self.shrinking = animate && (size != SizeClass::Expanded || self.size == size)
             && (self.shrinking || target.width() < self.target_rect.width() || target.height() < self.target_rect.height());
         self.size = size;
         self.target_rect = target;
@@ -1004,7 +1042,7 @@ impl App {
 
     /// A bar came, went or moved: the island goes below it, or back up.
     fn follow_work_area(&mut self) {
-        let frame = frame_rect(self.island_area(), self.monitor.scale, &self.cfg.current.island);
+        let frame = self.frame();
         if frame != self.window_rect
             && let Err(e) = self.place(self.size, false)
         {
@@ -1043,7 +1081,15 @@ impl App {
         } else {
             closed_click_through(self.cfg.current.island.open_on, false, self.idle_hidden())
         };
-        let region = (!through && self.size != SizeClass::Expanded).then(|| island_region(self.target_rect, self.window_rect));
+        // Open, the part of the window that is only there for a higher tab is
+        // left to what is behind it (with room for the island's spring).
+        let spare = (SPRING_ROOM * self.monitor.scale).round() as i32;
+        let below = self.window_rect.bottom - self.target_rect.bottom;
+        let region = if self.size != SizeClass::Expanded {
+            (!through).then(|| island_region(self.target_rect, self.window_rect))
+        } else {
+            (allow_region && below > spare).then(|| island_region(RectI { bottom: self.target_rect.bottom + spare, ..self.window_rect }, self.window_rect))
+        };
         overlay::set_click_through(hwnd, through);
         overlay::set_region(hwnd, region);
     }
@@ -1068,9 +1114,15 @@ impl App {
 
     /// Redraws the content surface for the current state.
     fn redraw(&mut self) {
+        if self.size == SizeClass::Expanded
+            && self.take_height()
+            && let Err(e) = self.place(SizeClass::Expanded, true)
+        {
+            log::debug(&format!("new height failed: {e}"));
+        }
         self.follow_daylight();
         let theme = self.cfg.current.active_theme().clone();
-        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        let (cw, ch) = island_size_dip(&self.island_now(), self.size);
         // Draw inside the body: a hanging notch's shoulders take the outer columns.
         let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
         let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
@@ -1257,7 +1309,7 @@ impl App {
         if self.size != SizeClass::Expanded {
             self.hover.set_pointer(None);
         }
-        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        let (cw, ch) = island_size_dip(&self.island_now(), self.size);
         self.hover.set_area(RectF { x: 0.0, y: 0.0, w: cw, h: ch });
         if !self.hover.sync(&self.hits) {
             return;
@@ -1371,6 +1423,7 @@ impl App {
         }
         let _ = self.visual.set_content_opacity(0.0);
         let _ = self.visual.set_bars(None);
+        self.take_height();
         if let Err(e) = self.place(SizeClass::Expanded, true) {
             log::debug(&format!("expand failed: {e}"));
             return;
@@ -1621,6 +1674,16 @@ impl App {
                     p.on_news(n, &self.dev, self.cfg.current.active_theme());
                 }
             }
+            AppEvent::ReminderDue => {
+                for k in crate::calendar::remind::say_due() {
+                    self.push_popup(k);
+                }
+                self.route_to_panels(&AppEvent::ReminderDue);
+            }
+            AppEvent::EventSoon { what, at } => {
+                let when = crate::calendar::remind::when_text(at, crate::calendar::remind::now());
+                self.push_popup(PopupKind::Reminder { what, when });
+            }
             AppEvent::WallpaperColours => self.on_wallpaper_colours(),
             AppEvent::AppIcon { aumid, size, pixels } => {
                 crate::ui::app_icons::add(&self.dev, aumid, size, &pixels);
@@ -1661,14 +1724,13 @@ impl App {
             | AppEvent::PrayerDue(_)
             | AppEvent::Markets(_)
             | AppEvent::TimerEnded(_)
-            | AppEvent::ReminderDue
             | AppEvent::CalendarsChanged
-            | AppEvent::EventSoon { .. }
             | AppEvent::Wallpaper(_)
             | AppEvent::DailyWallpaper
             | AppEvent::Search(_)
             | AppEvent::TaskSample(_)
             | AppEvent::ClipboardChanged
+            | AppEvent::Chat(_)
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)
             | AppEvent::Controls(_) => self.route_to_panels(&e),
@@ -2729,6 +2791,9 @@ pub fn load_startup_config() -> (Config, Option<config::ConfigError>) {
 fn island_region(target: RectI, window: RectI) -> RectI {
     RectI { left: target.left - window.left, top: target.top - window.top, right: target.right - window.left, bottom: target.bottom - window.top }
 }
+
+/// How far below the open island its window still counts as its own (DIP).
+const SPRING_ROOM: f32 = 24.0;
 
 /// How long the notch, opened from elsewhere, waits for the pointer.
 const DOCK_HOLD_MS: u64 = 5_000;

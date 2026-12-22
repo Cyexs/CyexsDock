@@ -1,7 +1,8 @@
 //! The AI tab: the well-known assistants a click away, and the user's own
 //! (#27), apps on this PC or websites. A tile only opens the page or starts
-//! the app; CyexsDock itself sends them nothing.
+//! the app. Under them is a chat of our own (`chat`).
 
+pub mod chat;
 pub mod panel;
 
 use crate::config::{AiApp, AiCfg};

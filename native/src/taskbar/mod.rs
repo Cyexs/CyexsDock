@@ -17,6 +17,7 @@ pub mod badges;
 pub mod bar;
 mod buttons;
 pub mod clock;
+mod daybar;
 mod drag;
 pub mod drop;
 pub mod explorer;
@@ -191,6 +192,8 @@ enum Deferred {
     Notifications(Vec<NotifItem>),
     /// Win and a digit (the app, and whether for a new window).
     Number(usize, bool),
+    /// The calendar's events or reminders changed.
+    Calendar,
 }
 
 thread_local! {
@@ -380,6 +383,7 @@ fn run(job: Deferred) {
         Deferred::Number(n, new) => slot.iter_mut().for_each(|h| h.on_number(n, new)),
         Deferred::Pins => slot.iter_mut().for_each(Host::on_windows_pins),
         Deferred::Net => slot.iter_mut().for_each(Host::on_net_changed),
+        Deferred::Calendar => slot.iter_mut().for_each(Host::refresh_calendar),
     });
 }
 
@@ -425,6 +429,7 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
 pub fn on_event(e: &AppEvent) {
     match e {
         AppEvent::TrayChanged => run(Deferred::Tray),
+        AppEvent::CalendarsChanged | AppEvent::ReminderDue => run(Deferred::Calendar),
         AppEvent::MicMuted(_) => run(Deferred::Mic),
         AppEvent::AudioDeviceChanged => {
             run(Deferred::Mic);
@@ -1305,6 +1310,7 @@ impl Host {
                     Some(BarHit::More) => self.more_menu(i),
                     Some(BarHit::Lang) => self.lang_menu(i),
                     Some(BarHit::Net) => self.toggle_speed(i),
+                    Some(BarHit::Clock) if self.cfg.calendar => self.toggle_calendar(i),
                     Some(BarHit::Start) if self.start_was_open => winwatch::close_start(),
                     Some(BarHit::Search) if self.search_was_open => winwatch::close_search(),
                     Some(h) => click(h, &self.tx, self.cfg.battery, self.quick_was_open),
@@ -1407,7 +1413,7 @@ fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: boo
     match h {
         BarHit::Start => winwatch::open_start(),
         BarHit::Search => winwatch::open_search(),
-        BarHit::Clock => send_keys(&[win, u16::from(b'N')]),
+        BarHit::Clock => daybar::windows_notifications(),
         BarHit::Desktop => send_keys(&[win, u16::from(b'D')]),
         BarHit::Mic => crate::controls::system::open(tray::MIC_SETTINGS),
         BarHit::Battery | BarHit::Quick | BarHit::Sound => match battery {

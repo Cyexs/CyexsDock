@@ -18,6 +18,7 @@ use super::jumplist::{self, JumpAction};
 use super::pins::{self, PinTarget};
 use super::tasks::{self, Group, PinKeys, TaskClick, TaskWindow, click_action, matches_pin};
 use super::tray::host::Icon;
+use crate::calendar::dock::DockCalendar;
 use super::{Host, LANG_MS, TIMER_FADE, TIMER_LANG, TIMER_TRAY_MENU, WM_MOUSELEAVE, badges, icons, lang, point, relaunch, winwatch};
 use crate::config::{BarApps, BarHide, Rgba};
 use crate::events::AppEvent;
@@ -113,6 +114,7 @@ enum DockLine {
     Update,
     /// Windows' Task Manager, as on Windows' own taskbar menu.
     TaskManager,
+    Calendar,
     Settings,
     /// Pause the notch, or show it again while paused.
     Pause(bool),
@@ -128,6 +130,7 @@ impl DockLine {
         match self {
             DockLine::Update => k!("Install update"),
             DockLine::TaskManager => k!("Task Manager"),
+            DockLine::Calendar => k!("Calendar"),
             DockLine::Settings => k!("Settings"),
             DockLine::Pause(paused) => if paused { k!("Show notch") } else { k!("Pause notch") },
             DockLine::Autohide(on) => if on { k!("Turn auto-hide on") } else { k!("Turn auto-hide off") },
@@ -141,6 +144,7 @@ impl DockLine {
         match self {
             DockLine::Update => None,
             DockLine::TaskManager => Some(GLYPH_TASK_MANAGER),
+            DockLine::Calendar => Some(crate::panels::PanelId::Calendar.glyph()),
             DockLine::Settings => Some(GLYPH_SETTINGS),
             DockLine::Pause(paused) => Some(if paused { GLYPH_PLAY } else { GLYPH_PAUSE }),
             DockLine::Autohide(on) => Some(if on { GLYPH_UNPIN } else { GLYPH_PIN }),
@@ -154,6 +158,7 @@ impl DockLine {
         match self {
             DockLine::Update => MenuCmd::Run(TrayCommand::Update),
             DockLine::TaskManager => MenuCmd::Start(TASK_MANAGER_EXE.into()),
+            DockLine::Calendar => MenuCmd::Calendar,
             DockLine::Settings => MenuCmd::Run(TrayCommand::OpenSettings),
             DockLine::Pause(_) => MenuCmd::Run(TrayCommand::TogglePause),
             DockLine::Autohide(on) => MenuCmd::SetAutohide(on),
@@ -173,6 +178,7 @@ fn dock_lines(paused: bool, hides: bool, windows_taskbar: bool, update: bool) ->
         v.push(DockLine::Update);
     }
     v.push(DockLine::TaskManager);
+    v.push(DockLine::Calendar);
     v.push(DockLine::Settings);
     v.push(DockLine::Pause(paused));
     v.push(DockLine::Autohide(!hides));
@@ -271,6 +277,8 @@ fn window_launch(w: &TaskWindow) -> Option<String> {
 /// while the menu is up.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum MenuCmd {
+    /// The dock's calendar.
+    Calendar,
     TogglePin(String),
     CloseAll(String),
     EndTask(String),
@@ -339,12 +347,19 @@ pub(super) struct OpenFlyout {
     pub tracking: bool,
     /// The "^" flyout's icons, one per cell.
     pub tray: Vec<Icon>,
+    pub calendar: Option<Box<DockCalendar>>,
+    /// What the pointer lights up in the calendar.
+    pub lit: Option<(RectF, f32)>,
 }
 
 impl OpenFlyout {
     /// The "^" flyout with `tray`'s icons.
     pub fn tray(flyout: Flyout, bar: usize, anchor: RectI, tray: Vec<Icon>) -> OpenFlyout {
-        OpenFlyout { flyout, bar, anchor, rows: Vec::new(), items: Vec::new(), menu_width: flyout::MENU_W, hover: None, tracking: false, tray }
+        OpenFlyout { flyout, bar, anchor, rows: Vec::new(), items: Vec::new(), menu_width: flyout::MENU_W, hover: None, tracking: false, tray, calendar: None, lit: None }
+    }
+
+    pub fn calendar(flyout: Flyout, bar: usize, anchor: RectI, c: DockCalendar) -> OpenFlyout {
+        OpenFlyout { calendar: Some(Box::new(c)), ..OpenFlyout::tray(flyout, bar, anchor, Vec::new()) }
     }
 
     fn is_menu(&self) -> bool {
@@ -733,7 +748,7 @@ impl Host {
         let (_, size) = flyout::menu_layout(&kinds, width);
         match Flyout::open(&self.dev, &self.theme, kind, anchor, &self.bars[i].monitor, self.side, size) {
             Ok(f) => {
-                let open = OpenFlyout { flyout: f, bar: i, anchor, rows: Vec::new(), items, menu_width: width, hover: None, tracking: false, tray: Vec::new() };
+                let open = OpenFlyout { flyout: f, bar: i, anchor, rows: Vec::new(), items, menu_width: width, hover: None, tracking: false, tray: Vec::new(), calendar: None, lit: None };
                 self.draw_menu(&open);
                 open.flyout.show();
                 self.replace_flyout(open);
@@ -818,6 +833,7 @@ impl Host {
                     self.click_task(i, g, anchor);
                 }
             }
+            MenuCmd::Calendar => self.toggle_calendar(i),
             MenuCmd::Run(c) => self.tx.send(AppEvent::Run(c)),
             MenuCmd::Start(exe) => crate::controls::system::open(&exe),
             MenuCmd::SetAutohide(on) => self.save("autohide", if on { "true" } else { "false" }),
@@ -919,7 +935,7 @@ impl Host {
         let kind = FlyoutKind::Windows(key.to_string());
         match Flyout::open(&self.dev, &self.theme, kind, anchor, &self.bars[i].monitor, self.side, size) {
             Ok(f) => {
-                let open = OpenFlyout { flyout: f, bar: i, anchor, rows, items: Vec::new(), menu_width: flyout::MENU_W, hover: None, tracking: false, tray: Vec::new() };
+                let open = OpenFlyout { flyout: f, bar: i, anchor, rows, items: Vec::new(), menu_width: flyout::MENU_W, hover: None, tracking: false, tray: Vec::new(), calendar: None, lit: None };
                 self.draw_windows_flyout(&open);
                 open.flyout.show();
                 self.replace_flyout(open);
@@ -1026,6 +1042,9 @@ impl Host {
 
     /// Messages for the open flyout's window.
     pub(super) fn on_flyout(&mut self, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
+        if self.on_calendar(msg, wp, lp) {
+            return Some(LRESULT(0));
+        }
         let overflow = self.flyout.as_ref().is_some_and(OpenFlyout::is_overflow);
         let icon_at = |f: &OpenFlyout| {
             let (px, py) = point(lp);
@@ -1244,6 +1263,7 @@ mod tests {
             dock_lines(false, true, true, false),
             [
                 DockLine::TaskManager,
+                DockLine::Calendar,
                 DockLine::Settings,
                 DockLine::Pause(false),
                 DockLine::Autohide(false),
