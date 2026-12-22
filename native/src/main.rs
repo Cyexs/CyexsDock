@@ -73,6 +73,10 @@ fn main() {
 /// What windows with glass need on their thread. Keep it while they are there.
 pub fn ui_thread() -> Result<DispatcherQueueController> {
     unsafe {
+        // The `windows` crate keeps class factories for good, but COM unloads them
+        // with its last thread: a test after another one would call into nothing.
+        #[cfg(test)]
+        windows::Win32::System::Com::CoIncrementMTAUsage()?;
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         // Drag-out of clipboard items needs OLE on the UI thread.
         windows::Win32::System::Ole::OleInitialize(None)?;
