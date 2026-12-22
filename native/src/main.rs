@@ -56,9 +56,17 @@ use windows::System::DispatcherQueueController;
 use windows::core::{Result, w};
 
 fn main() {
-    if let Err(e) = run() {
+    let res = run();
+    if let Err(e) = &res {
         log::debug(&format!("fatal: {e}"));
-        std::process::exit(1);
+    }
+    // Everything has been put away. An ordinary exit ends all other threads
+    // first and then lets go of what this one still holds, such as icons on the
+    // graphics card: Intel's driver then waits for its own ended thread for
+    // ever, and an update can't replace the program.
+    unsafe {
+        use windows::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
+        let _ = TerminateProcess(GetCurrentProcess(), res.is_err().into());
     }
 }
 
