@@ -26,7 +26,7 @@ Ekranın üstündeki küçük çentik açılınca müzik, arama, takvim, notlar,
 - **Ayrıca:** Sözleriyle müzik, uygulama ve dosya arama, hava durumu, zamanlayıcı, duvar kâğıtları, ekran görüntüsü, dosya dönüştürme, dosya rafı, görev yöneticisi, ekran süresi, Windows bildirimleri ve hızlı denetimler.
 - **Dock:** Sabitlenen ve açık uygulamalar, önizlemeler, tepsi simgeleri, pil ve ses. Saate basınca anımsatıcı yazabildiğiniz aylık ve yıllık takvim açılır. CyexsDock bir gün durursa Windows görev çubuğu kendiliğinden geri gelir.
 
-2. sürüm yaklaşık 3 MB'lık yerli bir Rust programıdır. Tek bilgisayardaki ilk ölçümde boşta 33-40 MB bellek kullandı; 1.11 sürümü 240 MB kullanıyordu.
+2. sürüm yaklaşık 3 MB'lık yerli bir Rust programıdır. Tek bilgisayarda, yarım saatlik kullanımdan sonra 88 MB bellek kullandı.
 
 ## Kurulum
 

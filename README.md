@@ -26,7 +26,7 @@ A small notch at the top of the screen opens into music, search, a calendar, not
 - **And:** music with lyrics, app and file search, weather, a timer, wallpapers, screenshots, file conversion, a file shelf, a task manager, screen time, Windows notifications and quick controls.
 - **The dock:** pinned and running apps with previews, tray icons, battery and sound. The clock opens a month and year calendar where you can write reminders. If CyexsDock ever stops, the Windows taskbar comes back by itself.
 
-Version 2 is a native Rust program of about 3 MB. In a first measurement on one PC it used 33 to 40 MB of memory while idle; version 1.11 used 240 MB.
+Version 2 is a native Rust program of about 3 MB. On one PC it used 88 MB of memory after half an hour of use.
 
 ## Install
 

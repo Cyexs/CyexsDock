@@ -1,6 +1,6 @@
 ### Yeni CyexsDock
 
-Uygulama baştan yerli (native) olarak kuruldu. Program 3 MB; ilk ölçümde boşta 33-40 MB bellek kullandı (1.11.1: 240 MB).
+Uygulama baştan yerli (native) olarak kuruldu. Program yaklaşık 3 MB; tek bilgisayarda, yarım saatlik kullanımdan sonra 88 MB bellek kullandı.
 
 - **Gün ışığı teması:** Çentiğin rengi günün saatini izler.
 - **Namaz vakitleri:** Güneşin yolu, kalan süre ve vakit girince haber.
