@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
+use windows::Win32::Foundation::E_ABORT;
 
 use super::{File, News, Provider, Trouble, Turn, cli, keys};
 use crate::events::{AppEvent, EventSender};
@@ -104,7 +105,7 @@ fn with_key<F: FnMut(String)>(p: Provider, turns: &[Turn], stop: &AtomicBool, ou
     let key = keys::read(p).ok_or(Trouble::NoKey)?;
     let net = Net::new().map_err(|_| Trouble::Offline)?;
     let spare = if p == Provider::Gemini { GEMINI_SPARE } else { model(p) };
-    for (i, model) in [model(p), model(p), spare].into_iter().enumerate() {
+    for (i, model) in [model(p), spare, model(p)].into_iter().enumerate() {
         if i > 0 {
             std::thread::sleep(TRY_AGAIN);
         }
@@ -141,7 +142,8 @@ fn once<F: FnMut(String)>(net: &Net, p: Provider, model: &str, key: &str, turns:
         })
         .map_err(|e| {
             crate::log::debug(&format!("ai chat: {}", e.code()));
-            Trouble::Offline
+            // Given up waiting: the service is there, but not answering.
+            if e.code() == E_ABORT { Trouble::Busy } else { Trouble::Offline }
         })?;
     if !(200..300).contains(&status) {
         return Err(refusal(status, &String::from_utf8_lossy(&raw), key));
@@ -382,6 +384,20 @@ mod tests {
     fn files_no_longer_at_hand_are_named() {
         let t = Turn { files: vec![File { name: "a.pdf".into(), mime: "application/pdf".into(), data: None }], ..turn(true, "Sum it up") };
         assert_eq!(words(&t), "Sum it up\n\n[Attached earlier: a.pdf]");
+    }
+
+    #[test]
+    #[ignore = "asks Gemini with the key the app keeps on this PC"]
+    fn live_gemini_answers() {
+        let (mut got, mut pieces) = (String::new(), 0);
+        let mut out = Out::new(|s| {
+            got.push_str(&s);
+            pieces += 1;
+        });
+        let res = with_key(Provider::Gemini, &[turn(true, "Count from 1 to 40, separated by spaces.")], &AtomicBool::new(false), &mut out);
+        out.flush();
+        assert_eq!(res, Ok(()));
+        assert!(got.contains("39 40") && pieces > 1, "{pieces}: {got}");
     }
 
     #[test]

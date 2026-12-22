@@ -17,17 +17,19 @@ use crate::log;
 const USER_AGENT: &str = "CyexsDock";
 /// Larger answers are refused.
 const MAX_BYTES: u32 = 40 * 1024 * 1024;
-/// An answer that comes in pieces is given up after this long without one.
+/// An answer that comes in pieces is given up after this long without a first
+/// sign, and without another piece.
+const FIRST_SIGN: Duration = Duration::from_secs(40);
 const SILENCE: Duration = Duration::from_secs(120);
 const LOOK: Duration = Duration::from_millis(15);
 
-/// Waits for `$op`, but not when `$stop` says so or after `SILENCE`.
+/// Waits for `$op`, but not when `$stop` says so or after `$most`.
 macro_rules! wait {
-    ($op:expr, $stop:expr) => {{
+    ($op:expr, $stop:expr, $most:expr) => {{
         let op = $op;
         let since = Instant::now();
         while op.Status()? == AsyncStatus::Started {
-            if $stop() || since.elapsed() > SILENCE {
+            if $stop() || since.elapsed() > $most {
                 let _ = op.Cancel();
                 return Err(Error::from_hresult(E_ABORT));
             }
@@ -81,12 +83,12 @@ impl Net {
     pub fn post(&self, url: &str, headers: &[(&str, String)], json: &str, stop: &dyn Fn() -> bool, piece: &mut dyn FnMut(bool, &[u8])) -> Result<u32> {
         let req = self.ask(HttpMethod::Post()?, url, headers)?;
         req.SetContent(&HttpStringContent::CreateFromStringWithEncodingAndMediaType(&HSTRING::from(json), UnicodeEncoding::Utf8, h!("application/json"))?)?;
-        let resp = wait!(self.0.SendRequestWithOptionAsync(&req, HttpCompletionOption::ResponseHeadersRead)?, stop);
+        let resp = wait!(self.0.SendRequestWithOptionAsync(&req, HttpCompletionOption::ResponseHeadersRead)?, stop, FIRST_SIGN);
         let (ok, status) = (resp.IsSuccessStatusCode()?, resp.StatusCode()?.0 as u32);
         let reader = DataReader::CreateDataReader(&resp.Content()?.ReadAsInputStreamAsync()?.join()?)?;
         reader.SetInputStreamOptions(InputStreamOptions::Partial)?;
         loop {
-            let n = wait!(reader.LoadAsync(PIECE)?, stop);
+            let n = wait!(reader.LoadAsync(PIECE)?, stop, SILENCE);
             if n == 0 {
                 return Ok(status);
             }
