@@ -1,0 +1,244 @@
+//! Brings over what CyexsDock 1.x kept: notes, tasks, coming calendar entries,
+//! the weather's town, the dock's pins and starting with Windows. Once, at the first start. The old file is only
+//! read, and nothing that is already here is written over.
+
+use std::path::Path;
+
+use chrono::{Local, NaiveDate, NaiveTime, TimeZone};
+use serde::Serialize;
+use serde_json::Value;
+
+use crate::calendar::remind::Reminder;
+use crate::notes::Note;
+use crate::todo::Todo;
+use crate::{kept, log};
+
+/// Its presence says that it is done.
+const DONE: &str = "from-1x.txt";
+/// For what only has a day: a time to be told at.
+const MORNING_H: u32 = 9;
+
+#[derive(Debug, Default, PartialEq)]
+struct Old {
+    notes: Vec<Note>,
+    todos: Vec<Todo>,
+    reminders: Vec<Reminder>,
+    place: Option<String>,
+}
+
+/// 1.x keeps some lists as JSON inside a string.
+fn list(settings: &Value, key: &str) -> Vec<Value> {
+    let v = settings.get(key).cloned().unwrap_or_default();
+    let v = match v.as_str() {
+        Some(s) => serde_json::from_str(s).unwrap_or_default(),
+        None => v,
+    };
+    v.as_array().cloned().unwrap_or_default()
+}
+
+fn words(v: &Value, key: &str) -> Option<String> {
+    v.get(key)?.as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from)
+}
+
+/// Local minutes since 1970, as reminders and tasks count.
+fn minutes(d: NaiveDate, t: NaiveTime) -> i64 {
+    d.and_time(t).and_utc().timestamp().div_euclid(60)
+}
+
+fn due(v: &Value) -> Option<i64> {
+    let day = NaiveDate::parse_from_str(v.get("day")?.as_str()?, "%Y-%m-%d").ok()?;
+    let time = v.get("time").and_then(Value::as_str).and_then(|t| NaiveTime::parse_from_str(t, "%H:%M").ok());
+    Some(minutes(day, time.or(NaiveTime::from_hms_opt(MORNING_H, 0, 0))?))
+}
+
+/// A calendar entry as a reminder, when it still comes. Repeating ones have
+/// nothing to become here.
+fn reminder(e: &Value, now: i64) -> Option<Reminder> {
+    if e.get("repeat").and_then(Value::as_str).is_some_and(|r| r != "none") {
+        return None;
+    }
+    let start = Local.timestamp_millis_opt(e.get("start")?.as_f64()? as i64).single()?.naive_local();
+    let time = if e.get("allDay").and_then(Value::as_bool) == Some(true) { NaiveTime::from_hms_opt(MORNING_H, 0, 0)? } else { start.time() };
+    let at = minutes(start.date(), time);
+    (at > now).then_some(Reminder { what: words(e, "title")?, at, said: false, seen: false })
+}
+
+fn read(settings: &Value, now: i64) -> Old {
+    let notes = list(settings, "cyexs-notes");
+    let notes = notes.iter().filter_map(|n| Some(Note { text: n.get("text")?.as_str().filter(|t| !t.trim().is_empty())?.into(), at_ms: n.get("updatedAt")?.as_f64()? as i64 }));
+    let todos = list(settings, "cyexs-todos");
+    let todos = todos.iter().filter_map(|t| {
+        Some(Todo {
+            text: words(t, "text")?,
+            due: t.get("due").and_then(due),
+            done: t.get("done").and_then(Value::as_bool).unwrap_or(false),
+            added_ms: t.get("addedAt").and_then(Value::as_f64).unwrap_or(0.0) as u64,
+        })
+    });
+    let mut reminders: Vec<Reminder> = list(settings, "cyexs-local-events").iter().filter_map(|e| reminder(e, now)).collect();
+    reminders.sort_by_key(|r| r.at);
+    Old {
+        notes: notes.take(crate::notes::MOST).collect(),
+        todos: todos.take(crate::todo::MOST).collect(),
+        reminders: reminders.into_iter().take(crate::calendar::remind::MOST).collect(),
+        place: words(settings, "nectar-weather-city"),
+    }
+}
+
+/// False: it couldn't be written, so it is tried again at the next start.
+fn put<T: Serialize>(dir: &Path, name: &str, items: &[T]) -> bool {
+    let file = dir.join(name);
+    if items.is_empty() || file.exists() {
+        return true;
+    }
+    kept::save(&file, &items).inspect_err(|e| log::debug(&format!("bringing over {name} failed: {e}"))).is_ok()
+}
+
+/// Copies into `dir` what `old` holds. The town, if there is one, is
+/// returned: it belongs in the config.
+fn bring(old: &Path, dir: &Path, now: i64) -> Option<String> {
+    let done = dir.join(DONE);
+    if done.exists() {
+        return None;
+    }
+    let settings: Value = std::fs::read(old).ok().and_then(|b| serde_json::from_slice(&b).ok())?;
+    let o = read(&settings, now);
+    let all = [put(dir, "notes.json", &o.notes), put(dir, "todos.json", &o.todos), put(dir, "reminders.json", &o.reminders)];
+    if all.iter().all(|ok| *ok) {
+        let _ = std::fs::write(done, "What CyexsDock 1.x kept has been copied here.\n");
+    }
+    o.place
+}
+
+/// The dock's pins, as this version writes them: programs that are still
+/// there, and apps by their id.
+fn pins(old: &Value) -> Vec<String> {
+    let entry = |a: &Value| {
+        let path = words(a, "path")?;
+        let id = path.trim_start_matches("shell:AppsFolder\\");
+        if id.contains('!') && !id.contains('\\') {
+            return Some(format!("shell:AppsFolder\\{id}"));
+        }
+        let p = Path::new(&path);
+        (p.is_absolute() && p.exists()).then_some(path)
+    };
+    old.as_array().into_iter().flatten().filter_map(entry).collect()
+}
+
+fn bring_pins(old: &Path) {
+    use crate::settings::edit::{save_keys, toml_array};
+    let list = std::fs::read(old).ok().and_then(|b| serde_json::from_slice(&b).ok()).map(|v| pins(&v)).unwrap_or_default();
+    if list.is_empty() {
+        return;
+    }
+    // Windows' own pins count as seen: only new ones are added to these.
+    let seen = crate::taskbar::pins::import_windows_pins();
+    if let Err(e) = save_keys("taskbar", &[("pinned", &toml_array(&list)), ("windows_pins", &toml_array(&seen))]) {
+        log::debug(&e);
+    }
+}
+
+/// 1.x started by a task at sign-in. It names the same program, so with ours
+/// CyexsDock would start twice.
+fn take_over_start() {
+    use std::os::windows::process::CommandExt;
+    const NO_WINDOW: u32 = 0x0800_0000;
+    let task = |what: &[&str]| std::process::Command::new("schtasks").args(what).args(["/tn", "Cyexs"]).creation_flags(NO_WINDOW).output().is_ok_and(|o| o.status.success());
+    if !task(&["/query"]) {
+        return;
+    }
+    // Where it can't be taken away, it goes on starting this version.
+    let gone = task(&["/delete", "/f"]);
+    if let Err(e) = crate::settings::edit::save_key("general", "start_with_windows", if gone { "true" } else { "false" }) {
+        log::debug(&e);
+    }
+}
+
+pub fn from_1x() {
+    // Reading Windows' pins needs COM, which the UI thread gets only later.
+    let work = std::thread::spawn(|| {
+        unsafe {
+            let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED);
+        }
+        move_all();
+    });
+    if work.join().is_err() {
+        log::debug("bringing over what 1.x kept failed");
+    }
+}
+
+fn move_all() {
+    let dir = crate::config::data_dir();
+    let Some(old) = dir.parent().map(|d| d.join("settings.json")) else { return };
+    if !dir.join(DONE).exists() && old.exists() {
+        bring_pins(&old.with_file_name("pinned_apps.json"));
+        take_over_start();
+    }
+    let Some(place) = bring(&old, &dir, crate::calendar::remind::now()) else { return };
+    let has_one = std::fs::read_to_string(crate::config::config_path()).is_ok_and(|t| t.lines().any(|l| l.trim_start().starts_with("place")));
+    if !has_one && let Err(e) = crate::settings::edit::save_key("widgets", "place", &crate::settings::edit::toml_string(&place)) {
+        log::debug(&e);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn settings() -> Value {
+        let at = |d: u32, h: u32| Local.with_ymd_and_hms(2026, 12, d, h, 30, 0).unwrap().timestamp_millis();
+        serde_json::json!({
+            "nectar-weather-city": "Ankara",
+            "cyexs-notes": [{ "id": "a", "text": "süt", "updatedAt": 5 }, { "id": "b", "text": "  ", "updatedAt": 6 }],
+            // As a string, as an older 1.x wrote it.
+            "cyexs-todos": r#"[{"id":"t","text":" kira ","due":{"day":"2026-12-25","time":"18:00"},"done":false,"addedAt":7},{"id":"u","text":"ara","due":{"day":"2026-12-26"},"done":true,"addedAt":8}]"#,
+            "cyexs-local-events": [
+                { "id": "1", "title": "Toplantı", "start": at(24, 14), "end": at(24, 15), "allDay": false, "repeat": "none" },
+                { "id": "2", "title": "Geçti", "start": at(2, 14), "end": at(2, 15), "allDay": false, "repeat": "none" },
+                { "id": "3", "title": "Her hafta", "start": at(24, 14), "end": at(24, 15), "allDay": false, "repeat": "weekly" },
+            ],
+        })
+    }
+
+    fn minute(d: u32, h: u32, m: u32) -> i64 {
+        minutes(NaiveDate::from_ymd_opt(2026, 12, d).unwrap(), NaiveTime::from_hms_opt(h, m, 0).unwrap())
+    }
+
+    #[test]
+    fn what_1x_kept_is_understood() {
+        let o = read(&settings(), minute(22, 12, 0));
+        assert_eq!(o.notes, [Note { text: "süt".into(), at_ms: 5 }]);
+        assert_eq!(o.todos[0], Todo { text: "kira".into(), due: Some(minute(25, 18, 0)), done: false, added_ms: 7 });
+        assert_eq!((o.todos[1].due, o.todos[1].done), (Some(minute(26, 9, 0)), true));
+        assert_eq!(o.reminders, [Reminder { what: "Toplantı".into(), at: minute(24, 14, 30), said: false, seen: false }]);
+        assert_eq!(o.place.as_deref(), Some("Ankara"));
+        assert_eq!(read(&Value::Null, 0), Old::default());
+    }
+
+    #[test]
+    fn pins_that_mean_nothing_here_are_left_out() {
+        let exe = std::env::current_exe().unwrap().to_string_lossy().into_owned();
+        let old = serde_json::json!([
+            { "name": "A", "path": exe }, { "name": "B", "path": "C:\\gone\\b.exe" }, { "name": "C", "path": "Pkg_abc!App" },
+            { "name": "D", "path": "shell:AppsFolder\\Other_x!App" }, { "name": "E", "path": "nectar-settings" }, { "name": "F" }
+        ]);
+        assert_eq!(pins(&old), [exe.as_str(), "shell:AppsFolder\\Pkg_abc!App", "shell:AppsFolder\\Other_x!App"]);
+        assert!(pins(&Value::Null).is_empty());
+    }
+
+    #[test]
+    fn it_happens_once_and_writes_over_nothing() {
+        let dir = std::env::temp_dir().join(format!("cyexsdock-moving-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let old = dir.join("old.json");
+        assert_eq!(bring(&old, &dir, 0), None, "nothing there yet");
+        std::fs::write(&old, settings().to_string()).unwrap();
+        std::fs::write(dir.join("notes.json"), "[]").unwrap();
+        assert_eq!(bring(&old, &dir, minute(22, 12, 0)).as_deref(), Some("Ankara"));
+        assert_eq!(std::fs::read_to_string(dir.join("notes.json")).unwrap(), "[]");
+        assert_eq!(kept::load::<Vec<Todo>>(&dir.join("todos.json")).len(), 2);
+        assert_eq!(bring(&old, &dir, 0), None, "done before");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

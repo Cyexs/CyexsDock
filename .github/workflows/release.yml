@@ -1,5 +1,8 @@
 name: Release
 
+# A tag builds and signs the files into a draft; publishing it is done by hand.
+# native/scripts/release.ps1 -Publish does the same from a PC and makes the
+# release itself, so this leaves a tag that has one alone.
 on:
   push:
     tags: ['v*']
@@ -9,33 +12,38 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Is there a release already?
+        id: there
+        shell: pwsh
+        run: |
+          gh release view $env:TAG *> $null
+          "found=$($LASTEXITCODE -eq 0)".ToLower() >> $env:GITHUB_OUTPUT
+          exit 0
+
       - uses: oven-sh/setup-bun@v2
+        if: steps.there.outputs.found == 'false'
 
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.there.outputs.found == 'false'
 
-      - uses: swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+      - name: NSIS
+        if: steps.there.outputs.found == 'false'
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
 
-      - name: Install frontend dependencies
-        run: bun install
-
-      - name: Build and upload draft release
-        uses: tauri-apps/tauri-action@v1
+      - name: Build, sign and draft
+        if: steps.there.outputs.found == 'false'
+        shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        with:
-          tauriScript: bun run tauri
-          tagName: ${{ github.ref_name }}
-          releaseName: CyexsDock ${{ github.ref_name }}
-          releaseBody: See the commits since the previous release.
-          releaseDraft: true
-          prerelease: false
-          uploadUpdaterJson: true
-          # Installed copies came from the NSIS setup, so updates must point at it, not the MSI.
-          updaterJsonPreferNsis: true
+        run: |
+          ./native/scripts/release.ps1 -Version $env:TAG.TrimStart('v')
+          if (-not $?) { exit 1 }
+          gh release create $env:TAG --title "CyexsDock $env:TAG" --notes-file native/release/notes.md --draft (Get-ChildItem native/release -File | Where-Object Name -ne 'notes.md').FullName

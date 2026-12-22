@@ -1,59 +1,57 @@
 <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" width="128" alt="Cyexs logo" />
+<img src="assets/simge/cyexs-1024.png" width="128" alt="CyexsDock logo" />
 
-# Cyexs Dock
+# CyexsDock
 
-**A notch and a dock for Windows.**
+**A notch and a dock for Windows 11. Light, native, free.**
 
 [Download](https://github.com/Cyexs/CyexsDock/releases/latest) · [Türkçe](README.tr.md)
 
-<img src="docs/screenshots/island.png" alt="Notch showing the time and now playing" />
-<br />
-<img src="docs/screenshots/dock.png" alt="Dock with pinned apps" />
+<img src="docs/pictures/panels.png" alt="Prayer times, quick controls, calendar and prices in the open notch, in the light of the afternoon" />
 
 </div>
 
-Cyexs Dock is a modified version of [kua8/Nectar](https://github.com/kua8/Nectar) (v1.10.0). Most of the design and code belongs to Nectar; this repository adds the changes listed below. Licensed under GPL-3.0 (see [LICENSE](LICENSE)).
+A small notch at the top of the screen opens into music, search, a calendar, notes, clipboard history and more. A dock takes the place of the Windows taskbar.
 
-## What's different from Nectar
+## What is in it
 
-- **Notifications in the notch:** Windows notifications open in the notch with the app icon. Hover to expand, click to open the app that sent it.
-- **System tray in the dock:** Wi-Fi, volume, battery and the hidden-icons button sit on the right of the dock. Click to open a panel with Wi-Fi/Bluetooth toggles, brightness and volume.
-- **Clock and date in the dock:** click to open a calendar.
-- **Status panel:** Wi-Fi networks (connect with a password), Bluetooth devices, audio output and per-app volume.
-- **Notification history:** the last 10 notifications in the status panel. Mute any app's notifications in the notch with one click. Consecutive messages from the same sender stack into one card as "+n".
-- **Right-click the Start button:** the Win+X menu items (Settings, Task Manager, Terminal, Shut down, etc.) in the Cyexs style.
-- **Updates come from this repository:** the app downloads new versions from [CyexsDock releases](https://github.com/Cyexs/CyexsDock/releases), signed with the CyexsDock key.
-- **Name and icon:** the app is called Cyexs and uses the cat logo.
-- **Fixes:** Wi-Fi/Bluetooth toggles, clicking long right-click menus, and the onboarding tour showing on every launch.
+- **Daylight:** the glass and its colour follow the time of day, from dawn over noon and dusk into the night. There are eleven other themes.
+- **Prayer times:** the sun's way across the day, the time left and a word when a time comes. Diyanet's method, from [Aladhan](https://aladhan.com). A month is kept, so it works offline.
+- **Currency and gold:** eight prices in Turkish lira and one box that converts all of them.
+- **Calendar and to-do:** type "dentist friday at 10" or "cuma saat 10'da dişçi". Türkiye's public holidays, and calendars you follow by link.
+- **Clipboard history:** text, links, pictures and files, to search, pin and drag out. Copies from password managers are left out unless you say otherwise.
+- **And:** music with lyrics, app and file search, weather, a timer, wallpapers, screenshots, file conversion, a file shelf, a task manager, screen time, Windows notifications and quick controls.
+- **The dock:** pinned and running apps with previews, tray icons, battery and sound. If CyexsDock ever stops, the Windows taskbar comes back by itself.
+
+Version 2 is a native Rust program of about 3 MB. In a first measurement on one PC it used 33 to 40 MB of memory while idle; version 1.11 used 240 MB.
 
 ## Install
 
-Download the installer from the [releases page](https://github.com/Cyexs/CyexsDock/releases/latest).
+Download `CyexsDock-Setup` from the [releases page](https://github.com/Cyexs/CyexsDock/releases/latest). It installs for you alone and needs no administrator. Updates are signed and are installed only when you say so.
 
-### Build from source
+The program has no paid code signing certificate, so Windows may say "Windows protected your PC". Some antivirus products may warn too, because a dock has to hide the taskbar and listen for keys.
 
-Requirements:
+### Not in version 2 yet
 
-- [Rust](https://rustup.rs) (stable, MSVC)
-- Visual Studio Build Tools with the "Desktop development with C++" workload
-- [Bun](https://bun.sh)
-- WebView2 (already on Windows 11)
+The cat, the built-in AI chat, CalDAV accounts, folder stacks and focus mode of version 1. Stay on [1.11.1](https://github.com/Cyexs/CyexsDock/releases/tag/v1.11.1) if you need them.
 
-```bash
-bun install --frozen-lockfile
-bun run tauri build --no-bundle
+## What goes online
+
+There is no account and no tracking. Requests go out only for what you use: GitHub (updates), Open-Meteo (weather and finding your town), Aladhan (prayer times), finans.truncgil.com (prices), LRCLIB (lyrics, off at first), Wallhaven, Picsum and Bing (wallpapers), and the calendars you add.
+
+## Build it
+
+You need Rust (stable, MSVC) and the Visual Studio C++ build tools.
+
+```powershell
+cd native
+cargo test
+cargo build --release
 ```
 
-Output: `src-tauri/target/release/cyexs.exe`. If the folder path is too long the build can fail with `LNK1104`; set `CARGO_TARGET_DIR` to a short folder (e.g. `C:\cyexs-build`).
+How it is put together is in [native/docs/ARCHITECTURE.md](native/docs/ARCHITECTURE.md). The folders `src` and `src-tauri` are version 1.
 
-## Good to know
+## Licence and thanks
 
-- **Antivirus warnings:** the app is unsigned and uses Windows features such as a keyboard hook and window management to replace the taskbar. Some antivirus products (e.g. Kaspersky) may flag it.
-- **Start menu:** the Windows taskbar is hidden, so the Start menu opens over the dock. This is Windows behavior.
-- **All settings:** see [SETTINGS.md](SETTINGS.md) for every Nectar setting.
-
-## Thanks
-
-To [kua8](https://github.com/kua8) for building Nectar, and to the Bloom project Nectar is based on.
+CyexsDock is [GPL-3.0](LICENSE). Version 2 is built on [PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218, whose code is under the MIT licence ([notice](native/LICENSE-PixelPerch)). Version 1 was built on [Nectar](https://github.com/kua8/Nectar) by kua8.
