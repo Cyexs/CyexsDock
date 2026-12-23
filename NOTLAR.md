@@ -22,7 +22,7 @@
 - Tasarım kararları kullanıcıya sorulmaz, öneriyle ilerlenir.
 
 ### Sıradaki işler
-1. 2.1.0 hazır (`native/docs/notes-2.1.0.md`), yayınlanmadı. 24 Aralık 2026'da gerçek kurulumla denendi: 1.x ayarları, web uygulaması sabiti ve klasör yığını taşındı, eski "Cyexs" kaldırma kaydı silindi. Yığın listesinin yeni inen .exe'lerde dock'u 4,5 saniye dondurması düzeltildi; liste, CalDAV formu ve kediyi sevme uygulamada görüldü. Gerçek CalDAV girişi denenmedi.
+1. 2.1.0 24 Aralık 2026'da yayınlandı. 24 Aralık 2026'da gerçek kurulumla denendi: 1.x ayarları, web uygulaması sabiti ve klasör yığını taşındı, eski "Cyexs" kaldırma kaydı silindi. Yığın listesinin yeni inen .exe'lerde dock'u 4,5 saniye dondurması düzeltildi; liste, CalDAV formu ve kediyi sevme uygulamada görüldü. Gerçek CalDAV girişi denenmedi.
 2. Tüm kullanıcılar için kurulmuş 1.11.1'in üstüne 2.0.0 kurulumunu dene.
 3. Claude ve OpenAI anahtarıyla gerçek sohbet yanıtlarını dene (anahtarları kullanıcı girer).
 4. Yığınlara, CalDAV formuna ve kediye çalışan uygulamada bak.
