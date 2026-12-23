@@ -1560,7 +1560,8 @@ mod tests {
     const THICK: f32 = 48.0;
 
     /// The dock with made-up apps, at the bottom of `h` DIP.
-    fn picture(name: &str, h: f32, lens: impl Fn(f32) -> Lens) {
+    /// `site`: in Turkish, without Windows' logo; true with the pointer on the clock.
+    fn picture(name: &str, h: f32, site: Option<bool>, lens: impl Fn(f32) -> Lens) {
         use crate::ui::painter::shot;
         let app = |p: &mut Painter, glyph, c, (running, active), badge: Option<&str>| TaskCell {
             icon: Some(shot::app_icon(p, 40, glyph, c)),
@@ -1570,9 +1571,10 @@ mod tests {
             active,
             flashing: false,
         };
+        let full = site.is_none();
         let contents = Contents {
-            search: true, tasks: 8, chevron: true, mic: true, lang: true, net: true,
-            net_speed: true, battery: true, clock: true, desktop: true, ..Contents::default()
+            no_start: !full, search: true, tasks: 8, chevron: true, mic: true, lang: full, net: true,
+            net_speed: full, battery: true, clock: true, desktop: true, ..Contents::default()
         };
         let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
         let lens = lens(w);
@@ -1589,19 +1591,20 @@ mod tests {
                 app(p, '\u{E756}', Rgba(0x22, 0x2A, 0x3A, 0xFF), (true, false), None),
                 app(p, '\u{E7FC}', Rgba(0x22, 0xC5, 0x5E, 0xFF), (false, false), None),
             ];
-            let theme = Theme::default();
+            let theme = if full { Theme::default() } else { p.theme.clone() };
+            let (time, date) = super::super::clock::clock_text();
             let scene = BarScene {
-                clock: Some(super::super::clock::clock_text()),
+                clock: Some((if full { time } else { "17:00".into() }, date)),
                 accent: theme.accent,
                 hover: None,
                 search: true,
                 mic: Some(Mic { muted: false, in_use: false }),
-                lang: Some(super::super::lang::LangLabel { lang: "ENG".into(), region: "IN".into() }),
+                lang: full.then(|| super::super::lang::LangLabel { lang: "ENG".into(), region: "IN".into() }),
                 start_logo: StartLogo::Accent,
-                start: true,
+                start: full,
                 battery: Some((84, false)),
                 net: Some(Net::Wifi(Some(3))),
-                net_rates: Some((250.0, 125.0)),
+                net_rates: full.then_some((250.0, 125.0)),
                 sound: Some(Sound::of(0.5, false)),
                 quick: false,
                 tasks,
@@ -1611,6 +1614,11 @@ mod tests {
                 desktop_line: true,
             };
             let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS };
+            if let (Some(true), Some(cell)) = (site, parts.clock) {
+                let Rgba(r, g, b, _) = theme.text;
+                p.round_rect(tray_highlight(cell, Side::Bottom), HIGHLIGHT_RADIUS, Rgba(r, g, b, HOVER_ALPHA));
+                println!("dock {w} x {thick}, clock {cell:?}");
+            }
             paint(p, &parts, RectF { x: 0.0, y: h - thick, w, h: thick }, &scene, &look);
         });
     }
@@ -1618,7 +1626,14 @@ mod tests {
     #[test]
     #[ignore = "a picture for the README"]
     fn picture_dock() {
-        picture("dock", THICK, |_| Lens::default());
+        picture("dock", THICK, None, |_| Lens::default());
+    }
+
+    #[test]
+    #[ignore = "pictures for the website"]
+    fn picture_dock_site() {
+        picture("dock-bar", THICK, Some(false), |_| Lens::default());
+        picture("dock-bar-hover", THICK, Some(true), |_| Lens::default());
     }
 
     /// The pointer going along the dock: from 0.08 to 0.68 of it.
@@ -1628,7 +1643,7 @@ mod tests {
         const FRAMES: u32 = 44;
         for i in 0..FRAMES {
             let strength = (i.min(FRAMES - 1 - i) as f32 / 4.0).min(1.0);
-            picture(&format!("film-dock-{i:03}"), THICK + 10.0, |w| Lens { at: w * (0.08 + 0.6 * i as f32 / (FRAMES - 1) as f32), strength, on: true });
+            picture(&format!("film-dock-{i:03}"), THICK + 10.0, None, |w| Lens { at: w * (0.08 + 0.6 * i as f32 / (FRAMES - 1) as f32), strength, on: true });
         }
     }
 }

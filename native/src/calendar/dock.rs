@@ -651,8 +651,6 @@ mod tests {
         c.year = true;
         drawn(&mut c, "dock-calendar-year");
         c.year = false;
-        c.go_to(Day::from_number(Day::today().number() + 3));
-        c.slide = None;
         c.field = Field::typed("Sunum yarın 14:30");
         drawn(&mut c, "dock-calendar-write");
     }
