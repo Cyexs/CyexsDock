@@ -1043,7 +1043,7 @@ fn stays_inside(rel: &str) -> bool {
 
 /// Whether `path` is on one of this PC's own drives. One on the network can
 /// take seconds to answer, and the dock would stand still meanwhile.
-fn on_this_pc(path: &str) -> bool {
+pub(super) fn on_this_pc(path: &str) -> bool {
     let mut c = path.chars();
     let (Some(d), Some(':')) = (c.next().filter(char::is_ascii_alphabetic), c.next()) else {
         return !path.starts_with(['\\', '/']);

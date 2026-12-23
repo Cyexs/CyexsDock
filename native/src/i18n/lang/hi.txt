@@ -426,6 +426,7 @@ Open after hovering	होवर करने के बाद खोलें
 Open config file	कॉन्फ़िग फ़ाइल खोलें
 Open corners	खुलने पर कोने
 Open data folder	डेटा फ़ोल्डर खोलें
+Open folder	फ़ोल्डर खोलें
 Open height	खुलने पर ऊँचाई
 Open island	आइलैंड खोलें
 Open island key	आइलैंड खोलने की कुंजी

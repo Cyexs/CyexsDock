@@ -1,5 +1,6 @@
 //! Brings over what CyexsDock 1.x kept: notes, tasks, coming calendar entries,
-//! the weather's town, the dock's pins and starting with Windows. Once, at the first start. The old file is only
+//! the weather's town, the dock's pins and folders, starting with Windows and
+//! the settings that mean the same here. Once, at the first start. The old file is only
 //! read, and nothing that is already here is written over.
 
 use std::path::Path;
@@ -110,6 +111,11 @@ fn bring(old: &Path, dir: &Path, now: i64) -> Option<String> {
     o.place
 }
 
+/// What a 1.x file holds; nothing when it can't be read.
+fn json(file: &Path) -> Value {
+    std::fs::read(file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
 /// The dock's pins, as this version writes them: programs that are still
 /// there, and apps by their id.
 fn pins(old: &Value) -> Vec<String> {
@@ -125,14 +131,71 @@ fn pins(old: &Value) -> Vec<String> {
     old.as_array().into_iter().flatten().filter_map(entry).collect()
 }
 
-fn bring_pins(old: &Path) {
+/// The folders 1.x kept as stacks; here they are pins.
+fn stacks(settings: &Value) -> Vec<String> {
+    list(settings, "nectar-dock-stacks").iter().filter_map(|s| words(s, "path")).filter(|p| Path::new(p).is_dir()).collect()
+}
+
+/// The settings with the same meaning here: table, key and TOML value. What
+/// 1.x never wrote, or this version doesn't know, stays as it is here.
+fn same_settings(old: &Value) -> Vec<(&'static str, &'static str, &'static str)> {
+    let on = |v: &str| match v {
+        "true" => Some("true"),
+        "false" => Some("false"),
+        _ => None,
+    };
+    let screens = |v: &str| match v {
+        "all" => Some("\"all\""),
+        "primary" => Some("\"primary\""),
+        _ => None,
+    };
+    let get = |key: &str| words(old, key);
+    let mut out = Vec::new();
+    let mut put = |table, key, value: Option<&'static str>| out.extend(value.map(|v| (table, key, v)));
+    put("general", "language", get("nectar-language").and_then(|l| ["en", "tr", "de", "es", "fr"].iter().position(|k| *k == l)).map(|i| ["\"en\"", "\"tr\"", "\"de\"", "\"es\"", "\"fr\""][i]));
+    put("general", "follow", get("nectar-notch-monitor-mode").filter(|v| v == "primary").and_then(|v| screens(&v)));
+    put("widgets", "units", match get("nectar-temp-unit").as_deref() {
+        Some("celsius") => Some("\"celsius\""),
+        Some("fahrenheit") => Some("\"fahrenheit\""),
+        _ => None,
+    });
+    let mode = get("nectar-dock-mode");
+    put("taskbar", "autohide", mode.as_deref().and_then(|v| match v {
+        "fixed" => Some("false"),
+        "smart" | "peek" | "auto-hide" => Some("true"),
+        _ => None,
+    }));
+    put("taskbar", "hide", mode.filter(|v| v == "peek").map(|_| "\"always\""));
+    put("taskbar", "monitors", get("nectar-dock-monitor-mode").and_then(|v| screens(&v)));
+    put("taskbar", "enabled", get("nectar-dock-enabled").and_then(|v| on(&v)));
+    put("taskbar", "search", get("nectar-dock-search-enabled").and_then(|v| on(&v)));
+    put("taskbar", "desktop", get("nectar-dock-show-desktop-corner").and_then(|v| on(&v)));
+    out
+}
+
+fn bring_settings(old: &Value) {
+    let all = same_settings(old);
+    for table in ["general", "widgets", "taskbar"] {
+        let keys: Vec<(&str, &str)> = all.iter().filter(|(t, _, _)| *t == table).map(|(_, k, v)| (*k, *v)).collect();
+        if !keys.is_empty() && let Err(e) = crate::settings::edit::save_keys(table, &keys) {
+            log::debug(&e);
+        }
+    }
+}
+
+fn bring_pins(old: &Path, settings: &Value) {
     use crate::settings::edit::{save_keys, toml_array};
-    let list = std::fs::read(old).ok().and_then(|b| serde_json::from_slice(&b).ok()).map(|v| pins(&v)).unwrap_or_default();
-    if list.is_empty() {
+    let mut list = pins(&json(old));
+    let folders = stacks(settings);
+    if list.is_empty() && folders.is_empty() {
         return;
     }
     // Windows' own pins count as seen: only new ones are added to these.
     let seen = crate::taskbar::pins::import_windows_pins();
+    if list.is_empty() {
+        list.clone_from(&seen);
+    }
+    list.extend(folders);
     if let Err(e) = save_keys("taskbar", &[("pinned", &toml_array(&list)), ("windows_pins", &toml_array(&seen))]) {
         log::debug(&e);
     }
@@ -171,7 +234,9 @@ fn move_all() {
     let dir = crate::config::data_dir();
     let Some(old) = dir.parent().map(|d| d.join("settings.json")) else { return };
     if !dir.join(DONE).exists() && old.exists() {
-        bring_pins(&old.with_file_name("pinned_apps.json"));
+        let settings = json(&old);
+        bring_settings(&settings);
+        bring_pins(&old.with_file_name("pinned_apps.json"), &settings);
         take_over_start();
     }
     let Some(place) = bring(&old, &dir, crate::calendar::remind::now()) else { return };
@@ -224,6 +289,30 @@ mod tests {
         ]);
         assert_eq!(pins(&old), [exe.as_str(), "shell:AppsFolder\\Pkg_abc!App", "shell:AppsFolder\\Other_x!App"]);
         assert!(pins(&Value::Null).is_empty());
+    }
+
+    #[test]
+    fn stacks_become_pins_while_their_folder_is_there() {
+        let dir = std::env::temp_dir().to_string_lossy().into_owned();
+        let kept = serde_json::json!([{ "path": dir, "sort": "date" }, { "path": "C:\\gone\\folder", "sort": "name" }]).to_string();
+        assert_eq!(stacks(&serde_json::json!({ "nectar-dock-stacks": kept })), [dir]);
+        assert!(stacks(&Value::Null).is_empty());
+    }
+
+    #[test]
+    fn settings_that_mean_the_same_come_along() {
+        let old = serde_json::json!({
+            "nectar-language": "de", "nectar-notch-monitor-mode": "primary", "nectar-temp-unit": "fahrenheit", "nectar-dock-mode": "peek",
+            "nectar-dock-monitor-mode": "primary", "nectar-dock-enabled": "false", "nectar-dock-search-enabled": "false", "nectar-dock-show-desktop-corner": "true",
+        });
+        let text = same_settings(&old).iter().fold(String::new(), |t, (table, key, value)| crate::settings::edit::set_value(&t, table, key, value));
+        let c = crate::config::parse(&text).unwrap();
+        assert_eq!((c.general.language.as_str(), c.general.follow, c.widgets.units.name()), ("de", crate::config::FollowMode::Primary, "fahrenheit"));
+        assert_eq!((c.taskbar.hiding(), c.taskbar.monitors), (crate::config::BarHide::Always, crate::config::BarMonitors::Primary));
+        assert!(!c.taskbar.enabled && !c.taskbar.search && c.taskbar.desktop);
+        let fixed = serde_json::json!({ "nectar-dock-mode": "fixed", "nectar-language": "ar", "nectar-dock-monitor-mode": "specific" });
+        assert_eq!(same_settings(&fixed), [("taskbar", "autohide", "false")], "what isn't known here is left alone");
+        assert!(same_settings(&Value::Null).is_empty());
     }
 
     #[test]

@@ -16,6 +16,7 @@ use super::flyout::{self, Flyout, FlyoutKind, MenuOf, MenuRowKind, RowHit};
 use super::geometry;
 use super::jumplist::{self, JumpAction};
 use super::pins::{self, PinTarget};
+use super::stack;
 use super::tasks::{self, Group, PinKeys, TaskClick, TaskWindow, click_action, matches_pin};
 use super::tray::host::Icon;
 use crate::calendar::dock::DockCalendar;
@@ -51,6 +52,7 @@ const GLYPH_PIN: char = '\u{E718}';
 const GLYPH_UNPIN: char = '\u{E77A}';
 const GLYPH_SETTINGS: char = '\u{E713}';
 const GLYPH_OPEN: char = '\u{E8A7}';
+const GLYPH_FILE: char = '\u{E8A5}';
 const GLYPH_TASKBAR: char = '\u{E75B}';
 const GLYPH_PAUSE: char = '\u{E769}';
 const GLYPH_PLAY: char = '\u{E768}';
@@ -289,6 +291,8 @@ pub(super) enum MenuCmd {
     SetAutohide(bool),
     /// Start this program (one already running then shows itself).
     Start(String),
+    /// Open this file or folder.
+    File(String),
     /// Type with this keyboard layout.
     Language(isize),
 }
@@ -557,6 +561,7 @@ impl Host {
     pub(super) fn click_task(&mut self, i: usize, g: usize, anchor: Option<RectI>) {
         let Some(group) = self.bar_groups(i).get(g).cloned() else { return };
         match click_action(&group, self.tasks.active(), winwatch::is_minimised) {
+            TaskClick::Launch if self.stack_menu(i, &group, anchor) => {}
             TaskClick::Launch => self.launch_group(&group),
             TaskClick::Activate(h) => winwatch::activate(h),
             TaskClick::Minimize(h) => winwatch::minimize(h),
@@ -666,6 +671,28 @@ impl Host {
 
         let width = if has_jump { flyout::MENU_TASK_W } else { flyout::MENU_W };
         self.toggle_menu(i, MenuOf::Task(key), items, anchor, width);
+    }
+
+    /// A pinned folder's newest files, and the folder itself. False when
+    /// `g` is no folder that can be listed at once.
+    fn stack_menu(&mut self, i: usize, g: &Group, anchor: Option<RectI>) -> bool {
+        let Some(a) = anchor else { return false };
+        let Some(folder) = self.pin_entry(g) else { return false };
+        let Some(mut files) = stack::newest(&folder) else { return false };
+        let (m, side) = (&self.bars[i].monitor, self.bars[i].side);
+        files.truncate(stack::room(flyout::menu_max_height(a, m.rect, m.scale, side)));
+        let px = icons::native_icon_px(MENU_ICON, m.scale);
+        let deadline = std::time::Instant::now() + jumplist::LOAD_BUDGET;
+        let mut items = vec![MenuItem::header(self.group_name(g))];
+        for f in files {
+            // The icons have their time: what is left goes without.
+            let icon = if std::time::Instant::now() < deadline { icons::shell_icon(&self.dev, &f.path, px).ok() } else { None };
+            items.push(MenuItem::item(f.name, Some(GLYPH_FILE), icon, false, MenuCmd::File(f.path)));
+        }
+        items.push(MenuItem::separator());
+        items.push(MenuItem::item(tr("Open folder").into(), Some(GLYPH_OPEN), None, false, MenuCmd::File(folder)));
+        self.toggle_menu(i, MenuOf::Stack(g.key.clone()), items, anchor, flyout::MENU_TASK_W);
+        true
     }
 
     /// The apps that didn't fit, with their icons; picking one acts like a
@@ -835,6 +862,9 @@ impl Host {
             }
             MenuCmd::Calendar => self.toggle_calendar(i),
             MenuCmd::Run(c) => self.tx.send(AppEvent::Run(c)),
+            MenuCmd::File(path) => {
+                pins::launch(&path);
+            }
             MenuCmd::Start(exe) => crate::controls::system::open(&exe),
             MenuCmd::SetAutohide(on) => self.save("autohide", if on { "true" } else { "false" }),
             MenuCmd::Language(hkl) => {

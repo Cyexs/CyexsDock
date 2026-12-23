@@ -426,6 +426,7 @@ Open after hovering	Délai avant ouverture
 Open config file	Ouvrir le fichier de configuration
 Open corners	Coins (ouvert)
 Open data folder	Ouvrir le dossier de données
+Open folder	Ouvrir le dossier
 Open height	Hauteur (ouvert)
 Open island	Ouvrir l'îlot
 Open island key	Touche d'ouverture de l'îlot

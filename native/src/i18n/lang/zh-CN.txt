@@ -426,6 +426,7 @@ Open after hovering	悬停后打开
 Open config file	打开配置文件
 Open corners	展开时圆角
 Open data folder	打开数据文件夹
+Open folder	打开文件夹
 Open height	展开时高度
 Open island	打开岛屿
 Open island key	打开岛屿的按键

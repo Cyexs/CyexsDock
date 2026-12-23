@@ -426,6 +426,7 @@ Open after hovering	Открывать после наведения
 Open config file	Открыть файл конфигурации
 Open corners	Углы в открытом виде
 Open data folder	Открыть папку данных
+Open folder	Открыть папку
 Open height	Высота в открытом виде
 Open island	Открыть остров
 Open island key	Клавиша открытия острова

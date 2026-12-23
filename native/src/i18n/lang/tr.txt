@@ -426,6 +426,7 @@ Open after hovering	Üzerine gelince açılma süresi
 Open config file	Yapılandırma dosyasını aç
 Open corners	Köşeler (açık)
 Open data folder	Veri klasörünü aç
+Open folder	Klasörü aç
 Open height	Yükseklik (açık)
 Open island	Çentiği aç
 Open island key	Çentik açma tuşu

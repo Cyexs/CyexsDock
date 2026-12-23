@@ -426,6 +426,7 @@ Open after hovering	마우스를 올린 후 열기
 Open config file	구성 파일 열기
 Open corners	열림 상태 모서리
 Open data folder	데이터 폴더 열기
+Open folder	폴더 열기
 Open height	열림 상태 높이
 Open island	아일랜드 열기
 Open island key	아일랜드 열기 키

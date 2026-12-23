@@ -426,6 +426,7 @@ Open after hovering	Öffnungsverzögerung
 Open config file	Konfigurationsdatei öffnen
 Open corners	Ecken (offen)
 Open data folder	Datenordner öffnen
+Open folder	Ordner öffnen
 Open height	Höhe (offen)
 Open island	Insel öffnen
 Open island key	Taste zum Öffnen der Insel

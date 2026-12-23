@@ -75,6 +75,8 @@ pub enum MenuOf {
     Tray(TrayId),
     /// The keyboard languages.
     Lang,
+    /// The files of the pinned folder with this group key.
+    Stack(String),
 }
 
 /// Whether a click should open `kind`, given when a flyout last closed.

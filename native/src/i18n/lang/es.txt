@@ -426,6 +426,7 @@ Open after hovering	Abrir al pasar el puntero
 Open config file	Abrir archivo de configuración
 Open corners	Esquinas (abierta)
 Open data folder	Abrir carpeta de datos
+Open folder	Abrir carpeta
 Open height	Alto (abierta)
 Open island	Abrir isla
 Open island key	Tecla para abrir la isla

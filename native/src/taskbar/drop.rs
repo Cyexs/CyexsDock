@@ -1,6 +1,6 @@
 //! Files dragged onto the dock: dropped on an app they open with it;
 //! resting on a running app brings its window forward, to drop them there;
-//! a program or shortcut dropped beside the apps is pinned.
+//! a program, shortcut or folder dropped beside the apps is pinned.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -149,11 +149,11 @@ fn sound(path: &str) -> bool {
     whole && !path.chars().any(|c| c.is_control() || c == '"')
 }
 
-/// The programs and shortcuts among `files`, which can be pinned.
+/// The programs, shortcuts and folders among `files`, which can be pinned.
 fn pinnable(files: &[String]) -> impl Iterator<Item = &String> {
     files.iter().filter(|f| {
-        let f = f.to_lowercase();
-        f.ends_with(".exe") || f.ends_with(".lnk")
+        let name = f.to_lowercase();
+        name.ends_with(".exe") || name.ends_with(".lnk") || std::path::Path::new(f).is_dir()
     })
 }
 
@@ -253,6 +253,8 @@ impl Host {
         let running = self.first_window(g).map(|w| w.exe.clone()).filter(|e| !e.is_empty());
         match self.launch_entry(g).map(|e| pins::pin_target(&e)) {
             Some(PinTarget::App(id)) if id.contains('!') => pins::valid_app_id(&id) && open_with_app(&id, files).is_ok(),
+            // A pinned folder opens nothing.
+            Some(PinTarget::Path(p)) if std::path::Path::new(&p).is_dir() => false,
             Some(PinTarget::Path(p)) => open_with_program(&p, files),
             // A desktop app known by its id: the program behind it.
             Some(PinTarget::App(id)) => {
@@ -282,8 +284,9 @@ mod tests {
     }
 
     #[test]
-    fn only_programs_and_shortcuts_can_be_pinned() {
-        let files = [r"C:\a.EXE".to_string(), r"C:\b.txt".into(), r"C:\c.lnk".into()];
-        assert_eq!(pinnable(&files).collect::<Vec<_>>(), [&files[0], &files[2]]);
+    fn only_programs_shortcuts_and_folders_can_be_pinned() {
+        let folder = std::env::temp_dir().to_string_lossy().into_owned();
+        let files = [r"C:\a.EXE".to_string(), r"C:\b.txt".into(), r"C:\c.lnk".into(), folder];
+        assert_eq!(pinnable(&files).collect::<Vec<_>>(), [&files[0], &files[2], &files[3]]);
     }
 }
