@@ -52,7 +52,7 @@ cargo test
 cargo build --release
 ```
 
-Yapısı [native/docs/ARCHITECTURE.md](native/docs/ARCHITECTURE.md) dosyasında. `src` ve `src-tauri` klasörleri 1. sürümdür.
+Yapısı [native/docs/ARCHITECTURE.md](native/docs/ARCHITECTURE.md) dosyasında. 1. sürümün kodu [v1.11.1](https://github.com/Cyexs/CyexsDock/tree/v1.11.1) etiketinde.
 
 ## Lisans ve teşekkür
 

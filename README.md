@@ -52,7 +52,7 @@ cargo test
 cargo build --release
 ```
 
-How it is put together is in [native/docs/ARCHITECTURE.md](native/docs/ARCHITECTURE.md). The folders `src` and `src-tauri` are version 1.
+How it is put together is in [native/docs/ARCHITECTURE.md](native/docs/ARCHITECTURE.md). The code of version 1 is at the tag [v1.11.1](https://github.com/Cyexs/CyexsDock/tree/v1.11.1).
 
 ## Licence and thanks
 
