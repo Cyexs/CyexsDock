@@ -16,6 +16,7 @@ const SYSTEM: u32 = 0x4;
 pub struct Entry {
     pub name: String,
     pub path: String,
+    pub folder: bool,
 }
 
 /// What is in `folder`, newest first, without what Explorer hides. `None`
@@ -30,7 +31,7 @@ pub fn newest(folder: &str) -> Option<Vec<Entry>> {
         .flatten()
         .filter_map(|e| {
             let m = e.metadata().ok().filter(|m| m.file_attributes() & (HIDDEN | SYSTEM) == 0)?;
-            let entry = Entry { name: e.file_name().to_string_lossy().into_owned(), path: e.path().to_string_lossy().into_owned() };
+            let entry = Entry { name: e.file_name().to_string_lossy().into_owned(), path: e.path().to_string_lossy().into_owned(), folder: m.is_dir() };
             Some((m.modified().ok()?, entry))
         })
         .collect();

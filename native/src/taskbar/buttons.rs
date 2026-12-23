@@ -682,11 +682,9 @@ impl Host {
         let (m, side) = (&self.bars[i].monitor, self.bars[i].side);
         files.truncate(stack::room(flyout::menu_max_height(a, m.rect, m.scale, side)));
         let px = icons::native_icon_px(MENU_ICON, m.scale);
-        let deadline = std::time::Instant::now() + jumplist::LOAD_BUDGET;
         let mut items = vec![MenuItem::header(self.group_name(g))];
         for f in files {
-            // The icons have their time: what is left goes without.
-            let icon = if std::time::Instant::now() < deadline { icons::shell_icon(&self.dev, &f.path, px).ok() } else { None };
+            let icon = icons::type_icon(&self.dev, &f.name, f.folder, px).ok();
             items.push(MenuItem::item(f.name, Some(GLYPH_FILE), icon, false, MenuCmd::File(f.path)));
         }
         items.push(MenuItem::separator());

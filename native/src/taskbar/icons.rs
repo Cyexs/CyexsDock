@@ -15,7 +15,8 @@ use windows::Win32::Graphics::Imaging::{
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::Common::ITEMIDLIST;
-use windows::Win32::UI::Shell::{ExtractIconExW, IShellItem, IShellItemImageFactory, SHCreateItemFromIDList, SHCreateItemFromParsingName, SHDefExtractIconW, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
+use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL};
+use windows::Win32::UI::Shell::{ExtractIconExW, IShellItem, IShellItemImageFactory, SHCreateItemFromIDList, SHCreateItemFromParsingName, SHDefExtractIconW, SHFILEINFOW, SHGFI_ICON, SHGFI_USEFILEATTRIBUTES, SHGetFileInfoW, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
 use windows::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, GCLP_HICON, GCLP_HICONSM, GetClassLongPtrW, HICON, IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, LoadIconW, LoadImageW, SMTO_ABORTIFHUNG,
     SendMessageTimeoutW, WM_GETICON,
@@ -332,6 +333,24 @@ pub(super) fn hicon_bitmap(dev: &RenderDevice, icon: HICON, px: i32) -> Result<I
     }
 }
 
+/// The icon files named like `name`, or folders, have. The file itself is
+/// never opened: a virus scanner holds a newly downloaded program for seconds.
+fn type_hicon(name: &str, folder: bool) -> Result<HICON> {
+    let mut info = SHFILEINFOW::default();
+    let what = if folder { FILE_ATTRIBUTE_DIRECTORY } else { FILE_ATTRIBUTE_NORMAL };
+    unsafe { SHGetFileInfoW(&HSTRING::from(name), what, Some(&mut info), size_of::<SHFILEINFOW>() as u32, SHGFI_ICON | SHGFI_USEFILEATTRIBUTES) };
+    if info.hIcon.is_invalid() { Err(E_FAIL.into()) } else { Ok(info.hIcon) }
+}
+
+pub(super) fn type_icon(dev: &RenderDevice, name: &str, folder: bool, px: i32) -> Result<ID2D1Bitmap1> {
+    let icon = type_hicon(name, folder)?;
+    let bmp = hicon_bitmap(dev, icon, px);
+    unsafe {
+        let _ = DestroyIcon(icon);
+    }
+    bmp
+}
+
 /// Decodes an image file (`.png`, `.jpg`, etc.) into a `px`-square D2D bitmap.
 pub(super) fn image_file_bitmap(dev: &RenderDevice, path: &str, px: i32) -> Result<ID2D1Bitmap1> {
     let side = px.max(1) as u32;
@@ -393,6 +412,15 @@ fn pixels_of(src: &IWICBitmapSource) -> Result<(u32, u32, Vec<u8>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_files_icon_comes_from_its_name_alone() {
+        for (name, folder) in [("not there.exe", false), ("not there.pdf", false), ("not there", true)] {
+            let icon = type_hicon(name, folder).unwrap();
+            assert!(hicon_pixels(icon, 16).unwrap().iter().any(|b| *b != 0), "{name}");
+            let _ = unsafe { DestroyIcon(icon) };
+        }
+    }
 
     /// A 32-bit top-down BMP of premultiplied BGRA pixels, to look at.
     fn save_bmp(path: &std::path::Path, w: u32, h: u32, px: &[u8]) {
