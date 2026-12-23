@@ -76,6 +76,9 @@ Can't be read	읽을 수 없음
 Cancel	취소
 Caps Lock	Caps Lock
 Cast	캐스트
+Cat	고양이
+Cat's colour	고양이 색
+Cat's hat	고양이 모자
 Centred	가운데
 Changing…	변경 중…
 Chat in the island	아일랜드에서 채팅
@@ -185,6 +188,7 @@ Explain what I copied	복사한 내용 설명
 Extend	확장
 Fajr	파즈르
 Fetched from LRCLIB using only the song title and artist	곡 제목과 아티스트만 사용해 LRCLIB에서 가져옵니다
+Fez	페즈
 File shelf	파일 선반
 Files	파일
 Find an app	앱 찾기
@@ -223,12 +227,14 @@ Get LibreOffice	LibreOffice 받기
 Get a key	키 받기
 Getting today's pictures…	오늘의 사진 가져오는 중…
 Ghibli	Ghibli
+Ginger	치즈
 GitHub couldn't be asked	GitHub에 확인할 수 없습니다
 Glass	유리
 Go on: {}	계속: {}
 Gold (gram)	금 (그램)
 Google Calendar, Outlook, Todoist or a CalDAV account	Google 캘린더, Outlook, Todoist 또는 CalDAV 계정
 Graphite	그래파이트
+Grey	회색
 Half gold coin	1/2 금화
 Hang from the edge like the notch, or float above it	노치처럼 가장자리에 붙이거나 위에 띄웁니다
 Hanging	매달기
@@ -293,6 +299,7 @@ Light	밝게
 Line on Show desktop	바탕 화면 보기의 선
 Links	링크
 Live captions	실시간 자막
+Lives beside the clock; click it to pet it	시계 옆에 살아요. 클릭하면 쓰다듬어요
 Loading controls…	컨트롤 불러오는 중…
 Location	위치
 Lock screen	잠금 화면
@@ -365,6 +372,7 @@ No app is playing sound	소리를 내는 앱이 없습니다
 No app matches	일치하는 앱 없음
 No calendars were found at that address.	해당 주소에서 캘린더를 찾을 수 없습니다.
 No connection	연결 없음
+No hat	모자 없음
 No lyrics for this track	이 곡의 가사가 없습니다
 No matches	일치 항목 없음
 No more fit	더 이상 추가할 수 없음
@@ -493,6 +501,7 @@ Restart	다시 시작
 Right	오른쪽
 Rose	로즈
 Same as Windows	Windows와 동일
+Santa	산타
 Save	저장
 Saved as {}	{}(으)로 저장됨
 Saved just now	방금 저장됨
@@ -509,6 +518,7 @@ Search	검색
 Search key	검색 키
 Search on the dock	독에 검색 표시
 Search the web for “{}”	웹에서 “{}” 검색
+Seasonal	계절
 Second screen only	두 번째 화면만
 Secured	보안
 Server address	서버 주소
@@ -558,6 +568,7 @@ Storage	저장소
 Sunrise	일출
 Sunset	노을
 Synced lyrics	동기화된 가사
+Tabby	고등어
 Tabs	탭
 Task Manager	작업 관리자
 Task Manager order	작업 관리자 정렬
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	AI 탭에 표시할 어시스턴트
 Which monitor shows the island	아일랜드를 표시할 모니터
 Which tabs the open island has, and their keys	열린 아일랜드의 탭과 단축키
 While something plays	재생 중일 때
+White	흰색
 Who to ask	질문할 대상
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi가 꺼져 있음
@@ -732,6 +744,7 @@ Windows' folder wasn't found	Windows 폴더를 찾을 수 없습니다
 Windows' picture support is missing	Windows의 사진 지원 기능이 없습니다
 Windows' search isn't running, so files are left out	Windows 검색이 실행되지 않아 파일은 제외됩니다
 Wired	유선
+Witch	마녀
 With Auto-hide off: maximised windows fill the screen	자동 숨기기가 꺼져 있을 때: 최대화된 창이 화면 전체를 채웁니다
 With Auto-hide on	자동 숨기기가 켜져 있을 때
 With more than one screen	화면이 두 개 이상일 때

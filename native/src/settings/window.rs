@@ -1321,6 +1321,9 @@ mod tests {
         for (lang, name) in [(Lang::Ja, "ja"), (Lang::Hi, "hi"), (Lang::De, "de"), (Lang::Ru, "ru"), (Lang::ZhCn, "zh"), (Lang::Ko, "ko"), (Lang::Es, "es"), (Lang::He, "he")] {
             set(lang);
             drawn(&format!("settings-taskbar-{name}"), &view("Taskbar", Pointer::default()));
+            let mut v = view("General", Pointer::default());
+            v.scroll = 400.0;
+            drawn(&format!("settings-general-{name}"), &v);
         }
         set(Lang::En);
     }

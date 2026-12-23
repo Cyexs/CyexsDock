@@ -3,6 +3,7 @@
 
 use std::ops::Range;
 
+use crate::cat::{Colour, Hat};
 use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, OpenOn, PANELS, Shape, SortBy, VerticalAlign, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
@@ -191,6 +192,39 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ).apart(),
+                row(k!("Cat"), k!("Lives beside the clock; click it to pet it"), toggle("island", "cat", |c| c.island.cat)),
+                row(
+                    k!("Cat's colour"),
+                    "",
+                    Control::Choice {
+                        table: "island",
+                        key: "cat_colour",
+                        options: &[("white", k!("White")), ("black", k!("Black")), ("ginger", k!("Ginger")), ("tabby", k!("Tabby")), ("grey", k!("Grey"))],
+                        get: |c| match c.island.cat_colour {
+                            Colour::White => "white",
+                            Colour::Black => "black",
+                            Colour::Ginger => "ginger",
+                            Colour::Tabby => "tabby",
+                            Colour::Grey => "grey",
+                        },
+                    },
+                ),
+                row(
+                    k!("Cat's hat"),
+                    "",
+                    Control::Choice {
+                        table: "island",
+                        key: "cat_hat",
+                        options: &[("auto", k!("Seasonal")), ("none", k!("No hat")), ("witch", k!("Witch")), ("santa", k!("Santa")), ("bayram", k!("Fez"))],
+                        get: |c| match c.island.cat_hat {
+                            Hat::Auto => "auto",
+                            Hat::None => "none",
+                            Hat::Witch => "witch",
+                            Hat::Santa => "santa",
+                            Hat::Bayram => "bayram",
+                        },
+                    },
+                ),
                 row(
                     k!("Thin line while music plays"),
                     k!("The closed island stays a thin line; hover it to see the music"),
@@ -727,7 +761,7 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..9, 9..12, 12..13]);
+        assert_eq!(cards_of("General"), [0..3, 3..9, 9..15, 15..16]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..10, 10..13]);
         let behaviour = cards_of("Behaviour");

@@ -181,6 +181,10 @@ pub struct IslandCfg {
     pub reserve: bool,
     /// Size of the closed idle clock, in percent (`100..=150`) (#62).
     pub clock_size: f32,
+    /// A cat beside the idle clock, and how it looks.
+    pub cat: bool,
+    pub cat_colour: crate::cat::Colour,
+    pub cat_hat: crate::cat::Hat,
 }
 
 /// Bounds for `[island] clock_size` (percent).
@@ -191,6 +195,11 @@ impl IslandCfg {
     /// Scale factor for the closed idle clock pill (`1.0..=1.5`).
     pub fn clock_scale(&self) -> f32 {
         self.clock_size.clamp(CLOCK_SIZE_MIN, CLOCK_SIZE_MAX) / 100.0
+    }
+
+    /// The room the cat takes beside the idle clock (DIP).
+    pub fn cat_width(&self) -> f32 {
+        if self.cat { crate::cat::WIDTH * self.clock_scale() } else { 0.0 }
     }
 }
 
@@ -221,6 +230,9 @@ impl Default for IslandCfg {
             music_title: false,
             reserve: false,
             clock_size: CLOCK_SIZE_MIN,
+            cat: true,
+            cat_colour: Default::default(),
+            cat_hat: Default::default(),
         }
     }
 }

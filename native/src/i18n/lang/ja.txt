@@ -76,6 +76,9 @@ Can't be read	読み取れません
 Cancel	キャンセル
 Caps Lock	Caps Lock
 Cast	キャスト
+Cat	ネコ
+Cat's colour	ネコの色
+Cat's hat	ネコの帽子
 Centred	中央
 Changing…	変更中…
 Chat in the island	アイランドでチャット
@@ -185,6 +188,7 @@ Explain what I copied	コピーした内容を説明
 Extend	拡張
 Fajr	ファジュル
 Fetched from LRCLIB using only the song title and artist	曲名とアーティスト名だけで LRCLIB から取得
+Fez	フェズ
 File shelf	ファイル シェルフ
 Files	ファイル
 Find an app	アプリを検索
@@ -223,12 +227,14 @@ Get LibreOffice	LibreOffice を入手
 Get a key	キーを取得
 Getting today's pictures…	今日の画像を取得中…
 Ghibli	ジブリ
+Ginger	茶トラ
 GitHub couldn't be asked	GitHub に問い合わせできませんでした
 Glass	ガラス
 Go on: {}	続ける：{}
 Gold (gram)	金(グラム)
 Google Calendar, Outlook, Todoist or a CalDAV account	Google カレンダー、Outlook、Todoist、または CalDAV アカウント
 Graphite	グラファイト
+Grey	グレー
 Half gold coin	1/2金貨
 Hang from the edge like the notch, or float above it	ノッチのように端に付けるか、端から浮かせるか
 Hanging	吊り下げ
@@ -293,6 +299,7 @@ Light	ライト
 Line on Show desktop	デスクトップの表示の線
 Links	リンク
 Live captions	ライブ キャプション
+Lives beside the clock; click it to pet it	時計の横に住んでいます。クリックでなでられます
 Loading controls…	コントロールを読み込み中…
 Location	位置情報
 Lock screen	ロック画面
@@ -365,6 +372,7 @@ No app is playing sound	音を再生しているアプリはありません
 No app matches	一致するアプリはありません
 No calendars were found at that address.	そのアドレスにカレンダーが見つかりませんでした。
 No connection	接続がありません
+No hat	帽子なし
 No lyrics for this track	この曲の歌詞はありません
 No matches	一致する項目はありません
 No more fit	いっぱいです
@@ -493,6 +501,7 @@ Restart	再起動
 Right	右
 Rose	ローズ
 Same as Windows	Windows と同じ
+Santa	サンタ
 Save	保存
 Saved as {}	{} として保存しました
 Saved just now	たった今保存しました
@@ -509,6 +518,7 @@ Search	検索
 Search key	検索のキー
 Search on the dock	ドックの検索
 Search the web for “{}”	「{}」を Web で検索
+Seasonal	季節
 Second screen only	セカンド スクリーンのみ
 Secured	セキュリティ保護あり
 Server address	サーバーのアドレス
@@ -558,6 +568,7 @@ Storage	ストレージ
 Sunrise	日の出
 Sunset	サンセット
 Synced lyrics	同期歌詞
+Tabby	キジトラ
 Tabs	タブ
 Task Manager	タスク マネージャー
 Task Manager order	タスク マネージャーの並び順
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	AI タブに表示するアシスタント
 Which monitor shows the island	アイランドを表示するモニター
 Which tabs the open island has, and their keys	開いたアイランドのタブとそのキー
 While something plays	再生中
+White	白
 Who to ask	質問する相手
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi はオフです
@@ -732,6 +744,7 @@ Windows' folder wasn't found	Windows フォルダーが見つかりません
 Windows' picture support is missing	Windows の画像サポートがありません
 Windows' search isn't running, so files are left out	Windows Search が実行されていないため、ファイルは含まれません
 Wired	有線
+Witch	魔女
 With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
 With Auto-hide on	自動的に隠すがオンのとき
 With more than one screen	複数の画面があるとき

@@ -77,6 +77,9 @@ Can't be read	לא ניתן לקרוא
 Cancel	ביטול
 Caps Lock	Caps Lock
 Cast	העברה
+Cat	חתול
+Cat's colour	צבע החתול
+Cat's hat	כובע החתול
 Centred	ממורכז
 Changing…	משנה…
 Chat in the island	צ'אט באי
@@ -186,6 +189,7 @@ Explain what I copied	הסבר את מה שהעתקתי
 Extend	הרחב
 Fajr	פג'ר
 Fetched from LRCLIB using only the song title and artist	מתקבלות מ-LRCLIB לפי שם השיר והאמן בלבד
+Fez	פאס
 File shelf	מדף קבצים
 Files	קבצים
 Find an app	חפש יישום
@@ -224,12 +228,14 @@ Get LibreOffice	הורד את LibreOffice
 Get a key	קבל מפתח
 Getting today's pictures…	מוריד את התמונות של היום…
 Ghibli	ג'יבלי
+Ginger	ג׳ינג׳י
 GitHub couldn't be asked	לא ניתן היה לפנות ל-GitHub
 Glass	זכוכית
 Go on: {}	המשך: {}
 Gold (gram)	זהב (גרם)
 Google Calendar, Outlook, Todoist or a CalDAV account	יומן Google,‏ Outlook,‏ Todoist או חשבון CalDAV
 Graphite	גרפיט
+Grey	אפור
 Half gold coin	חצי מטבע זהב
 Hang from the edge like the notch, or float above it	תלויה מהקצה כמו האי, או צפה מעליו
 Hanging	תלוי
@@ -294,6 +300,7 @@ Light	בהיר
 Line on Show desktop	קו ב"הצג את שולחן העבודה"
 Links	קישורים
 Live captions	כתוביות חיות
+Lives beside the clock; click it to pet it	גר ליד השעון; לחצו כדי ללטף אותו
 Loading controls…	טוען פקדים…
 Location	מיקום
 Lock screen	מסך נעילה
@@ -366,6 +373,7 @@ No app is playing sound	אף יישום לא משמיע קול
 No app matches	אין יישום מתאים
 No calendars were found at that address.	לא נמצאו לוחות שנה בכתובת הזו.
 No connection	אין חיבור
+No hat	בלי כובע
 No lyrics for this track	אין מילים לשיר הזה
 No matches	אין תוצאות
 No more fit	אין מקום ליותר
@@ -494,6 +502,7 @@ Restart	הפעל מחדש
 Right	ימין
 Rose	ורד
 Same as Windows	כמו ב-Windows
+Santa	סנטה
 Save	שמור
 Saved as {}	נשמר בשם {}
 Saved just now	נשמר כרגע
@@ -510,6 +519,7 @@ Search	חיפוש
 Search key	מקש חיפוש
 Search on the dock	חיפוש בתחנת העגינה
 Search the web for “{}”	חפש באינטרנט את "{}"
+Seasonal	עונתי
 Second screen only	מסך שני בלבד
 Secured	מאובטח
 Server address	כתובת השרת
@@ -559,6 +569,7 @@ Storage	אחסון
 Sunrise	זריחה
 Sunset	שקיעה
 Synced lyrics	מילים מסונכרנות
+Tabby	מנומר
 Tabs	כרטיסיות
 Task Manager	מנהל המשימות
 Task Manager order	סדר במנהל המשימות
@@ -702,6 +713,7 @@ Which assistants the AI tab shows	אילו עוזרים מוצגים בכרטי�
 Which monitor shows the island	באיזה צג האי מוצג
 Which tabs the open island has, and their keys	אילו כרטיסיות יש באי הפתוח, ומקשי הקיצור שלהן
 While something plays	בזמן שמשהו מתנגן
+White	לבן
 Who to ask	את מי לשאול
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi כבוי
@@ -733,6 +745,7 @@ Windows' folder wasn't found	התיקייה של Windows לא נמצאה
 Windows' picture support is missing	התמיכה של Windows בתמונות חסרה
 Windows' search isn't running, so files are left out	החיפוש של Windows לא פועל, ולכן קבצים לא נכללים
 Wired	קווי
+Witch	מכשפה
 With Auto-hide off: maximised windows fill the screen	כשההסתרה האוטומטית כבויה: חלונות מוגדלים ממלאים את המסך
 With Auto-hide on	כשההסתרה האוטומטית מופעלת
 With more than one screen	עם יותר ממסך אחד

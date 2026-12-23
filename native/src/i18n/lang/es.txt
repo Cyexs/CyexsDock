@@ -76,6 +76,9 @@ Can't be read	No se puede leer
 Cancel	Cancelar
 Caps Lock	Bloq Mayús
 Cast	Transmitir
+Cat	Gato
+Cat's colour	Color del gato
+Cat's hat	Gorro del gato
 Centred	Centrado
 Changing…	Cambiando…
 Chat in the island	Chat en la isla
@@ -185,6 +188,7 @@ Explain what I copied	Explicar lo que copié
 Extend	Extender
 Fajr	Fajr
 Fetched from LRCLIB using only the song title and artist	Obtenida de LRCLIB solo con el título y el artista
+Fez	Fez
 File shelf	Estante de archivos
 Files	Archivos
 Find an app	Buscar una app
@@ -223,12 +227,14 @@ Get LibreOffice	Obtener LibreOffice
 Get a key	Obtener una clave
 Getting today's pictures…	Obteniendo las imágenes de hoy…
 Ghibli	Ghibli
+Ginger	Naranja
 GitHub couldn't be asked	No se pudo consultar GitHub
 Glass	Cristal
 Go on: {}	Continuar: {}
 Gold (gram)	Oro (gramo)
 Google Calendar, Outlook, Todoist or a CalDAV account	Google Calendar, Outlook, Todoist o una cuenta CalDAV
 Graphite	Grafito
+Grey	Gris
 Half gold coin	Medio de oro
 Hang from the edge like the notch, or float above it	Pegado al borde como la muesca, o flotando sobre él
 Hanging	Colgante
@@ -293,6 +299,7 @@ Light	Claro
 Line on Show desktop	Línea en Mostrar escritorio
 Links	Vínculos
 Live captions	Subtítulos en directo
+Lives beside the clock; click it to pet it	Vive junto al reloj; haz clic para acariciarlo
 Loading controls…	Cargando controles…
 Location	Ubicación
 Lock screen	Pantalla de bloqueo
@@ -365,6 +372,7 @@ No app is playing sound	Ninguna aplicación está reproduciendo sonido
 No app matches	Ninguna app coincide
 No calendars were found at that address.	No se encontraron calendarios en esa dirección.
 No connection	Sin conexión
+No hat	Sin gorro
 No lyrics for this track	No hay letra para esta canción
 No matches	Sin resultados
 No more fit	No caben más
@@ -493,6 +501,7 @@ Restart	Reiniciar
 Right	Derecha
 Rose	Rosa
 Same as Windows	Igual que Windows
+Santa	Papá Noel
 Save	Guardar
 Saved as {}	Guardado como {}
 Saved just now	Guardado ahora mismo
@@ -509,6 +518,7 @@ Search	Buscar
 Search key	Tecla de búsqueda
 Search on the dock	Búsqueda en el dock
 Search the web for “{}”	Buscar “{}” en la web
+Seasonal	De temporada
 Second screen only	Solo segunda pantalla
 Secured	Segura
 Server address	Dirección del servidor
@@ -558,6 +568,7 @@ Storage	Almacenamiento
 Sunrise	Amanecer
 Sunset	Atardecer
 Synced lyrics	Letras sincronizadas
+Tabby	Atigrado
 Tabs	Pestañas
 Task Manager	Administrador de tareas
 Task Manager order	Orden del Administrador de tareas
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	Qué asistentes muestra la pestaña IA
 Which monitor shows the island	Qué monitor muestra la isla
 Which tabs the open island has, and their keys	Qué pestañas tiene la isla abierta y sus teclas
 While something plays	Mientras suena algo
+White	Blanco
 Who to ask	A quién preguntar
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi está desactivado
@@ -732,6 +744,7 @@ Windows' folder wasn't found	No se encontró la carpeta de Windows
 Windows' picture support is missing	Falta la compatibilidad con imágenes de Windows
 Windows' search isn't running, so files are left out	La búsqueda de Windows no se está ejecutando, así que se omiten los archivos
 Wired	Cable
+Witch	Bruja
 With Auto-hide off: maximised windows fill the screen	Con Ocultar automáticamente desactivado: las ventanas maximizadas ocupan toda la pantalla
 With Auto-hide on	Con Ocultar automáticamente activado
 With more than one screen	Con más de una pantalla

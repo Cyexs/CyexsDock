@@ -76,6 +76,9 @@ Can't be read	无法读取
 Cancel	取消
 Caps Lock	大写锁定
 Cast	投放
+Cat	猫
+Cat's colour	猫的颜色
+Cat's hat	猫的帽子
 Centred	居中
 Changing…	正在更改…
 Chat in the island	灵动岛中的聊天
@@ -185,6 +188,7 @@ Explain what I copied	解释我复制的内容
 Extend	扩展
 Fajr	晨礼
 Fetched from LRCLIB using only the song title and artist	仅凭歌曲名和歌手从 LRCLIB 获取
+Fez	菲斯帽
 File shelf	文件架
 Files	文件
 Find an app	查找应用
@@ -223,12 +227,14 @@ Get LibreOffice	获取 LibreOffice
 Get a key	获取密钥
 Getting today's pictures…	正在获取今日图片…
 Ghibli	吉卜力
+Ginger	橘色
 GitHub couldn't be asked	无法连接 GitHub
 Glass	玻璃
 Go on: {}	继续：{}
 Gold (gram)	黄金（克）
 Google Calendar, Outlook, Todoist or a CalDAV account	Google 日历、Outlook、Todoist 或 CalDAV 账户
 Graphite	石墨
+Grey	灰色
 Half gold coin	半枚金币
 Hang from the edge like the notch, or float above it	像刘海一样贴住边缘，或悬浮在边缘上方
 Hanging	贴边
@@ -293,6 +299,7 @@ Light	浅色
 Line on Show desktop	显示桌面上的线条
 Links	链接
 Live captions	实时辅助字幕
+Lives beside the clock; click it to pet it	住在时钟旁边；点击即可抚摸
 Loading controls…	正在加载控件…
 Location	位置
 Lock screen	锁屏界面
@@ -365,6 +372,7 @@ No app is playing sound	没有应用在播放声音
 No app matches	没有匹配的应用
 No calendars were found at that address.	在该地址未找到日历。
 No connection	没有连接
+No hat	不戴帽子
 No lyrics for this track	此曲目没有歌词
 No matches	无匹配项
 No more fit	已满
@@ -493,6 +501,7 @@ Restart	重启
 Right	右侧
 Rose	玫瑰
 Same as Windows	与 Windows 相同
+Santa	圣诞
 Save	保存
 Saved as {}	已另存为 {}
 Saved just now	刚刚已保存
@@ -509,6 +518,7 @@ Search	搜索
 Search key	搜索快捷键
 Search on the dock	程序坞上的搜索
 Search the web for “{}”	在网上搜索“{}”
+Seasonal	随季节
 Second screen only	仅第二屏幕
 Secured	安全
 Server address	服务器地址
@@ -558,6 +568,7 @@ Storage	存储
 Sunrise	日出
 Sunset	日落
 Synced lyrics	同步歌词
+Tabby	虎斑
 Tabs	标签页
 Task Manager	任务管理器
 Task Manager order	任务管理器排序
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	AI 标签页显示哪些助手
 Which monitor shows the island	在哪个显示器上显示灵动岛
 Which tabs the open island has, and their keys	灵动岛展开后的标签页及其快捷键
 While something plays	播放时
+White	白色
 Who to ask	向谁提问
 Wi-Fi	WLAN
 Wi-Fi is off	WLAN 已关闭
@@ -732,6 +744,7 @@ Windows' folder wasn't found	未找到 Windows 文件夹
 Windows' picture support is missing	缺少 Windows 图片支持组件
 Windows' search isn't running, so files are left out	Windows 搜索未运行，因此不包括文件
 Wired	有线
+Witch	女巫
 With Auto-hide off: maximised windows fill the screen	关闭自动隐藏时：最大化的窗口占满整个屏幕
 With Auto-hide on	开启自动隐藏时
 With more than one screen	有多个屏幕时

@@ -69,6 +69,9 @@ Can't be read
 Cancel
 Caps Lock
 Cast
+Cat
+Cat's colour
+Cat's hat
 Centred
 Changing…
 Chat in the island
@@ -178,6 +181,7 @@ Explain what I copied
 Extend
 Fajr
 Fetched from LRCLIB using only the song title and artist
+Fez
 File shelf
 Files
 Find an app
@@ -216,12 +220,14 @@ Get LibreOffice
 Get a key
 Getting today's pictures…
 Ghibli
+Ginger
 GitHub couldn't be asked
 Glass
 Go on: {}
 Gold (gram)
 Google Calendar, Outlook, Todoist or a CalDAV account
 Graphite
+Grey
 Half gold coin
 Hang from the edge like the notch, or float above it
 Hanging
@@ -286,6 +292,7 @@ Light
 Line on Show desktop
 Links
 Live captions
+Lives beside the clock; click it to pet it
 Loading controls…
 Location
 Lock screen
@@ -358,6 +365,7 @@ No app is playing sound
 No app matches
 No calendars were found at that address.
 No connection
+No hat
 No lyrics for this track
 No matches
 No more fit
@@ -486,6 +494,7 @@ Restart
 Right
 Rose
 Same as Windows
+Santa
 Save
 Saved as {}
 Saved just now
@@ -502,6 +511,7 @@ Search
 Search key
 Search on the dock
 Search the web for “{}”
+Seasonal
 Second screen only
 Secured
 Server address
@@ -551,6 +561,7 @@ Storage
 Sunrise
 Sunset
 Synced lyrics
+Tabby
 Tabs
 Task Manager
 Task Manager order
@@ -694,6 +705,7 @@ Which assistants the AI tab shows
 Which monitor shows the island
 Which tabs the open island has, and their keys
 While something plays
+White
 Who to ask
 Wi-Fi
 Wi-Fi is off
@@ -725,6 +737,7 @@ Windows' folder wasn't found
 Windows' picture support is missing
 Windows' search isn't running, so files are left out
 Wired
+Witch
 With Auto-hide off: maximised windows fill the screen
 With Auto-hide on
 With more than one screen

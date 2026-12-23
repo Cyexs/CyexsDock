@@ -76,6 +76,9 @@ Can't be read	Не удается прочитать
 Cancel	Отмена
 Caps Lock	Caps Lock
 Cast	Трансляция
+Cat	Кот
+Cat's colour	Цвет кота
+Cat's hat	Шапка кота
 Centred	По центру
 Changing…	Изменение…
 Chat in the island	Чат в острове
@@ -185,6 +188,7 @@ Explain what I copied	Объяснить скопированное
 Extend	Расширить
 Fajr	Фаджр
 Fetched from LRCLIB using only the song title and artist	Загружается из LRCLIB только по названию песни и исполнителю
+Fez	Феска
 File shelf	Полка файлов
 Files	Файлы
 Find an app	Найти приложение
@@ -223,12 +227,14 @@ Get LibreOffice	Скачать LibreOffice
 Get a key	Получить ключ
 Getting today's pictures…	Загрузка изображений дня…
 Ghibli	Ghibli
+Ginger	Рыжий
 GitHub couldn't be asked	Не удалось связаться с GitHub
 Glass	Стекло
 Go on: {}	Продолжить: {}
 Gold (gram)	Золото (грамм)
 Google Calendar, Outlook, Todoist or a CalDAV account	Google Календарь, Outlook, Todoist или аккаунт CalDAV
 Graphite	Графит
+Grey	Серый
 Half gold coin	Половина золотого
 Hang from the edge like the notch, or float above it	Свисать с края, как вырез, или парить над ним
 Hanging	Подвесной
@@ -293,6 +299,7 @@ Light	Светлая
 Line on Show desktop	Линия на «Показать рабочий стол»
 Links	Ссылки
 Live captions	Динамические субтитры
+Lives beside the clock; click it to pet it	Живёт рядом с часами; щёлкните, чтобы погладить
 Loading controls…	Загрузка элементов управления…
 Location	Расположение
 Lock screen	Экран блокировки
@@ -365,6 +372,7 @@ No app is playing sound	Ни одно приложение не воспроиз
 No app matches	Нет подходящих приложений
 No calendars were found at that address.	По этому адресу календарей не найдено.
 No connection	Нет соединения
+No hat	Без шапки
 No lyrics for this track	Нет текста для этой песни
 No matches	Нет совпадений
 No more fit	Больше не помещается
@@ -493,6 +501,7 @@ Restart	Перезапустить
 Right	Справа
 Rose	Роза
 Same as Windows	Как в Windows
+Santa	Санта
 Save	Сохранить
 Saved as {}	Сохранено как {}
 Saved just now	Сохранено только что
@@ -509,6 +518,7 @@ Search	Поиск
 Search key	Клавиши поиска
 Search on the dock	Поиск в доке
 Search the web for “{}”	Искать «{}» в Интернете
+Seasonal	По сезону
 Second screen only	Только второй экран
 Secured	Защищено
 Server address	Адрес сервера
@@ -558,6 +568,7 @@ Storage	Память
 Sunrise	Восход
 Sunset	Закат
 Synced lyrics	Синхронизированный текст
+Tabby	Полосатый
 Tabs	Вкладки
 Task Manager	Диспетчер задач
 Task Manager order	Порядок в диспетчере задач
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	Какие ассистенты показыв
 Which monitor shows the island	На каком мониторе показывать остров
 Which tabs the open island has, and their keys	Какие вкладки есть у открытого острова и их клавиши
 While something plays	Во время воспроизведения
+White	Белый
 Who to ask	Кого спросить
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi выключен
@@ -732,6 +744,7 @@ Windows' folder wasn't found	Папка Windows не найдена
 Windows' picture support is missing	В Windows нет поддержки изображений
 Windows' search isn't running, so files are left out	Поиск Windows не запущен, поэтому файлы не показываются
 Wired	Кабель
+Witch	Ведьма
 With Auto-hide off: maximised windows fill the screen	При выключенном автоскрытии: развернутые окна занимают весь экран
 With Auto-hide on	При включенном автоскрытии
 With more than one screen	При нескольких экранах

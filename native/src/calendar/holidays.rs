@@ -47,6 +47,11 @@ fn name_on(d: Day) -> Option<String> {
     FIXED.iter().find(|f| (f.0, f.1) == (d.month, d.day)).map(|f| f.2.to_string())
 }
 
+/// Whether `d` is one of the days of Ramazan or Kurban Bayramı.
+pub fn feast(d: Day) -> bool {
+    name_on(d).is_some_and(|n| n.ends_with(". Gün"))
+}
+
 /// The holiday on day `d`, if they are shown.
 pub fn on(d: Day) -> Option<Event> {
     if !SHOWN.load(Ordering::Relaxed) {

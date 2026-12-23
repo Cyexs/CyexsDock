@@ -76,6 +76,9 @@ Can't be read	पढ़ा नहीं जा सकता
 Cancel	रद्द करें
 Caps Lock	Caps Lock
 Cast	कास्ट करें
+Cat	बिल्ली
+Cat's colour	बिल्ली का रंग
+Cat's hat	बिल्ली की टोपी
 Centred	केंद्रित
 Changing…	बदला जा रहा है…
 Chat in the island	आइलैंड में चैट
@@ -185,6 +188,7 @@ Explain what I copied	कॉपी किया हुआ समझाएँ
 Extend	विस्तारित करें
 Fajr	फ़ज्र
 Fetched from LRCLIB using only the song title and artist	केवल गाने के शीर्षक और कलाकार से LRCLIB से लाए गए
+Fez	फ़ेज़
 File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
 Find an app	ऐप ढूँढें
@@ -223,12 +227,14 @@ Get LibreOffice	LibreOffice पाएँ
 Get a key	कुंजी पाएँ
 Getting today's pictures…	आज के चित्र लाए जा रहे हैं…
 Ghibli	Ghibli
+Ginger	नारंगी
 GitHub couldn't be asked	GitHub से पूछा नहीं जा सका
 Glass	ग्लास
 Go on: {}	जारी रखें: {}
 Gold (gram)	सोना (ग्राम)
 Google Calendar, Outlook, Todoist or a CalDAV account	Google Calendar, Outlook, Todoist या CalDAV खाता
 Graphite	ग्रेफ़ाइट
+Grey	स्लेटी
 Half gold coin	आधा स्वर्ण सिक्का
 Hang from the edge like the notch, or float above it	नॉच की तरह किनारे से लटकाएँ या उसके ऊपर तैराएँ
 Hanging	लटका हुआ
@@ -293,6 +299,7 @@ Light	हल्का
 Line on Show desktop	डेस्कटॉप दिखाएँ पर लाइन
 Links	लिंक
 Live captions	लाइव कैप्शन
+Lives beside the clock; click it to pet it	घड़ी के पास रहती है; दुलारने के लिए क्लिक करें
 Loading controls…	नियंत्रण लोड हो रहे हैं…
 Location	स्थान
 Lock screen	लॉक स्क्रीन
@@ -365,6 +372,7 @@ No app is playing sound	कोई ऐप आवाज़ नहीं चला 
 No app matches	कोई ऐप नहीं मिला
 No calendars were found at that address.	उस पते पर कोई कैलेंडर नहीं मिला।
 No connection	कनेक्शन नहीं है
+No hat	बिना टोपी
 No lyrics for this track	इस गाने के बोल नहीं हैं
 No matches	कोई मिलान नहीं
 No more fit	और जगह नहीं
@@ -493,6 +501,7 @@ Restart	पुनः प्रारंभ करें
 Right	दाएँ
 Rose	गुलाबी
 Same as Windows	Windows के समान
+Santa	सांता
 Save	सहेजें
 Saved as {}	{} के रूप में सहेजा गया
 Saved just now	अभी सहेजा गया
@@ -509,6 +518,7 @@ Search	खोज
 Search key	खोज कुंजी
 Search on the dock	डॉक पर खोज
 Search the web for “{}”	वेब पर “{}” खोजें
+Seasonal	मौसमी
 Second screen only	केवल दूसरी स्क्रीन
 Secured	सुरक्षित
 Server address	सर्वर का पता
@@ -558,6 +568,7 @@ Storage	संग्रहण
 Sunrise	सूर्योदय
 Sunset	सूर्यास्त
 Synced lyrics	सिंक किए गए बोल
+Tabby	धारीदार
 Tabs	टैब
 Task Manager	कार्य प्रबंधक
 Task Manager order	कार्य प्रबंधक क्रम
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	AI टैब कौन से असिस्�
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
 Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
 While something plays	कुछ चलने के दौरान
+White	सफ़ेद
 Who to ask	किससे पूछें
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi बंद है
@@ -732,6 +744,7 @@ Windows' folder wasn't found	Windows का फ़ोल्डर नहीं �
 Windows' picture support is missing	Windows में चित्र समर्थन नहीं है
 Windows' search isn't running, so files are left out	Windows खोज नहीं चल रही, इसलिए फ़ाइलें छोड़ दी गई हैं
 Wired	केबल
+Witch	चुड़ैल
 With Auto-hide off: maximised windows fill the screen	स्वतः छिपाएँ बंद होने पर: अधिकतम विंडो पूरी स्क्रीन भरती हैं
 With Auto-hide on	स्वतः छिपाएँ चालू होने पर
 With more than one screen	एक से अधिक स्क्रीन होने पर

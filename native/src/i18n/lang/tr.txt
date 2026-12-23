@@ -76,6 +76,9 @@ Can't be read	Okunamıyor
 Cancel	İptal
 Caps Lock	Caps Lock
 Cast	Yayınla
+Cat	Kedi
+Cat's colour	Kedinin rengi
+Cat's hat	Kedinin şapkası
 Centred	Ortada
 Changing…	Değiştiriliyor…
 Chat in the island	Çentikte sohbet
@@ -185,6 +188,7 @@ Explain what I copied	Kopyaladığımı açıkla
 Extend	Genişlet
 Fajr	İmsak
 Fetched from LRCLIB using only the song title and artist	Yalnızca şarkı adı ve sanatçı kullanılarak LRCLIB'den alındı
+Fez	Fes
 File shelf	Dosya rafı
 Files	Dosyalar
 Find an app	Uygulama bul
@@ -223,12 +227,14 @@ Get LibreOffice	LibreOffice'i edinin
 Get a key	Anahtar al
 Getting today's pictures…	Bugünün resimleri alınıyor…
 Ghibli	Ghibli
+Ginger	Sarman
 GitHub couldn't be asked	GitHub'a ulaşılamadı
 Glass	Cam
 Go on: {}	Devam et: {}
 Gold (gram)	Gram altın
 Google Calendar, Outlook, Todoist or a CalDAV account	Google Takvim, Outlook, Todoist ya da bir CalDAV hesabı
 Graphite	Grafit
+Grey	Gri
 Half gold coin	Yarım altın
 Hang from the edge like the notch, or float above it	Çentik gibi kenardan sarkar ya da kenarın üstünde yüzer
 Hanging	Sarkan
@@ -293,6 +299,7 @@ Light	Açık
 Line on Show desktop	“Masaüstünü göster” çizgisi
 Links	Bağlantılar
 Live captions	Canlı altyazılar
+Lives beside the clock; click it to pet it	Saatin yanında yaşar; sevmek için tıkla
 Loading controls…	Denetimler yükleniyor…
 Location	Konum
 Lock screen	Kilit ekranı
@@ -365,6 +372,7 @@ No app is playing sound	Ses çalan uygulama yok
 No app matches	Eşleşen uygulama yok
 No calendars were found at that address.	Bu adreste takvim bulunamadı.
 No connection	Bağlantı yok
+No hat	Şapkasız
 No lyrics for this track	Bu parça için şarkı sözü yok
 No matches	Eşleşme yok
 No more fit	Yer kalmadı
@@ -493,6 +501,7 @@ Restart	Yeniden başlat
 Right	Sağ
 Rose	Gül
 Same as Windows	Windows ile aynı
+Santa	Noel
 Save	Kaydet
 Saved as {}	{} olarak kaydedildi
 Saved just now	Az önce kaydedildi
@@ -509,6 +518,7 @@ Search	Ara
 Search key	Arama tuşu
 Search on the dock	Görev çubuğunda arama
 Search the web for “{}”	Web'de ara: “{}”
+Seasonal	Mevsimlik
 Second screen only	Yalnızca ikinci ekran
 Secured	Güvenli
 Server address	Sunucu adresi
@@ -558,6 +568,7 @@ Storage	Depolama
 Sunrise	Güneş
 Sunset	Gün batımı
 Synced lyrics	Eşitlenmiş şarkı sözleri
+Tabby	Tekir
 Tabs	Sekmeler
 Task Manager	Görev Yöneticisi
 Task Manager order	Görev Yöneticisi sırası
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	Yapay zekâ sekmesinin gösterdiği asistanlar
 Which monitor shows the island	Çentiğin gösterileceği monitör
 Which tabs the open island has, and their keys	Açık çentikteki sekmeler ve tuşları
 While something plays	Bir şey çalarken
+White	Beyaz
 Who to ask	Kime sorulsun
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi kapalı
@@ -732,6 +744,7 @@ Windows' folder wasn't found	Windows klasörü bulunamadı
 Windows' picture support is missing	Windows resim desteği eksik
 Windows' search isn't running, so files are left out	Windows Search çalışmıyor, bu yüzden dosyalar dahil edilmedi
 Wired	Kablolu
+Witch	Cadı
 With Auto-hide off: maximised windows fill the screen	Otomatik gizleme kapalıyken: ekranı kaplayan pencereler tüm ekranı doldurur
 With Auto-hide on	Otomatik gizleme açıkken
 With more than one screen	Birden fazla ekranla

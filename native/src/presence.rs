@@ -66,8 +66,8 @@ pub fn opens_on_hover(open_on: OpenOn) -> bool {
 }
 
 /// An invisible island must never take a click meant for the window below.
-pub fn closed_click_through(open_on: OpenOn, has_popup: bool, idle_hidden: bool) -> bool {
-    idle_hidden || (!has_popup && opens_on_hover(open_on))
+pub fn closed_click_through(open_on: OpenOn, wants_clicks: bool, idle_hidden: bool) -> bool {
+    idle_hidden || (!wants_clicks && opens_on_hover(open_on))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

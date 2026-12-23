@@ -93,6 +93,8 @@ const TIMER_ACCENT: usize = 15;
 const ACCENT_WAIT_MS: u32 = 300;
 /// One-shot timer for the next synced lyric line on the closed island.
 const TIMER_LYRIC: usize = 16;
+/// The cat on the closed island moves.
+const TIMER_CAT: usize = 17;
 /// The pointer moving over a scrolling tab wakes its bar this often at most (ms).
 const BAR_WAKE_MS: u64 = 500;
 const AREA_AGAIN_MS: u32 = 400;
@@ -153,6 +155,11 @@ pub struct App {
     size: SizeClass,
     presence: Presence,
     dwell: HoverDwell,
+    cat: crate::cat::Cat,
+    /// As the cat was last drawn.
+    cat_pose: Option<crate::cat::Pose>,
+    /// The pointer is on the cat: it takes the clicks, and the island stays closed.
+    on_cat: bool,
     /// Where the window currently is (physical px).
     window_rect: RectI,
     /// Where the island is heading (physical px).
@@ -399,6 +406,16 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Op
     }
 }
 
+/// How far in from the pill's round end the cat sits (DIP).
+const CAT_IN: f32 = 4.0;
+
+/// Draws the cat at the left end of the closed island: the room left beside it.
+fn draw_cat(p: &mut Painter, full: RectF, pose: &crate::cat::Pose, cfg: &crate::config::IslandCfg) -> RectF {
+    let w = cfg.cat_width();
+    crate::cat::draw(p, RectF { x: full.x + CAT_IN * cfg.clock_scale(), w, ..full }, pose, cfg.cat_colour, cfg.cat_hat.on(crate::calendar::dates::Day::today()));
+    RectF { x: full.x + w, w: full.w - w, ..full }
+}
+
 /// How the closed clock fits in `w`: the text's scale, and whether the day
 /// still shows. `tw` and `dw` are the time's and day's widths at full size.
 fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
@@ -522,6 +539,9 @@ impl App {
             size: SizeClass::Collapsed,
             presence: Presence::Normal,
             dwell: HoverDwell::default(),
+            cat: Default::default(),
+            cat_pose: None,
+            on_cat: false,
             window_rect: RectI::default(),
             target_rect: RectI::default(),
             shape_animations: 0,
@@ -1087,7 +1107,7 @@ impl App {
         } else if self.size.is_popup() {
             app_of_popup(self.popups.current(Self::now_ms())).is_none()
         } else {
-            closed_click_through(self.cfg.current.island.open_on, false, self.idle_hidden())
+            closed_click_through(self.cfg.current.island.open_on, self.on_cat, self.idle_hidden())
         };
         // Open, the part of the window that is only there for a higher tab is
         // left to what is behind it (with room for the island's spring).
@@ -1145,6 +1165,9 @@ impl App {
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
         let clock_on = self.cfg.current.music.clock;
         let clock_scale = self.cfg.current.island.clock_scale();
+        self.cat_pose = self.cat_now();
+        let cat = self.cat_pose.clone();
+        let island = self.cfg.current.island.clone();
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let mut shapes = Vec::new();
@@ -1167,7 +1190,8 @@ impl App {
                 }
                 SizeClass::Idle => {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
-                    draw_idle(p, full, &theme, dot, panels.iter().find_map(|p| p.countdown()).or_else(|| panels.iter().find_map(|p| p.soon())), clock_scale);
+                    let room = cat.as_ref().map_or(full, |pose| draw_cat(p, full, pose, &island));
+                    draw_idle(p, room, &theme, dot, panels.iter().find_map(|p| p.countdown()).or_else(|| panels.iter().find_map(|p| p.soon())), clock_scale);
                 }
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
@@ -1349,6 +1373,25 @@ impl App {
             || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && live && live_middle(self.size, self.cfg.current.music.clock) == LiveMiddle::Clock)
     }
 
+    /// How the cat looks now, where it shows.
+    fn cat_now(&mut self) -> Option<crate::cat::Pose> {
+        let shown = self.cfg.current.island.cat && self.size == SizeClass::Idle && !self.paused && self.presence != Presence::Hidden;
+        // Still over a fullscreen app.
+        let motion = !self.presence.blocks_island() && crate::ui::hover::animations_on();
+        shown.then(|| self.cat.now(Self::now_ms(), crate::screentime::watch::idle_ms(), motion))
+    }
+
+    /// Where the cat is on the screen, while it can be petted.
+    fn cat_zone(&self) -> Option<RectI> {
+        let cfg = &self.cfg.current.island;
+        if !cfg.cat || self.size != SizeClass::Idle || self.shrinking || self.idle_hidden() {
+            return None;
+        }
+        let px = |d: f32| (d * self.monitor.scale).round() as i32;
+        let left = self.target_rect.left + px(crate::layout::shoulder_dip(cfg, self.size));
+        Some(RectI { left, right: left + px(cfg.cat_width() + CAT_IN), ..self.target_rect })
+    }
+
     fn update_tick(&self) {
         let want = if self.size == SizeClass::Expanded {
             self.panels[self.active].tick_ms()
@@ -1367,6 +1410,7 @@ impl App {
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
             }
+            self.time_cat();
             let live = (self.size == SizeClass::Music && !self.paused && self.presence != Presence::Hidden)
                 .then(|| self.panels.iter().find_map(|p| p.live()))
                 .flatten();
@@ -1374,6 +1418,16 @@ impl App {
                 SetTimer(Some(self.hwnd()), TIMER_LYRIC, ms, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_LYRIC);
+            }
+        }
+    }
+
+    fn time_cat(&self) {
+        unsafe {
+            if self.cat_pose.is_some() {
+                SetTimer(Some(self.hwnd()), TIMER_CAT, self.cat.next_ms(Self::now_ms()), None);
+            } else {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_CAT);
             }
         }
     }
@@ -2024,6 +2078,14 @@ impl App {
         let inside = zone.contains(pt.x, pt.y);
         self.poll_nearby(zone, pt);
         let now = unsafe { GetTickCount64() };
+        let on_cat = self.cat_zone().is_some_and(|z| z.contains(pt.x, pt.y));
+        if on_cat != self.on_cat {
+            self.on_cat = on_cat;
+            self.sync_closed_input(!self.shrinking);
+        }
+        if self.cat.hover(on_cat, now) {
+            self.redraw();
+        }
         let delay = self.cfg.current.island.hover_delay_ms;
         if self.size == SizeClass::Expanded {
             self.dwell.update(inside, now, delay);
@@ -2035,7 +2097,7 @@ impl App {
             }
             return;
         }
-        if opens_on_hover(self.cfg.current.island.open_on) && self.dwell.update(inside, now, delay) {
+        if opens_on_hover(self.cfg.current.island.open_on) && self.dwell.update(inside && !on_cat, now, delay) {
             self.open_from_closed();
             return;
         }
@@ -2336,6 +2398,14 @@ impl App {
                 }
                 self.follow_work_area();
                 None
+            }
+            WM_TIMER if wparam.0 == TIMER_CAT => {
+                if self.cat_now() == self.cat_pose {
+                    self.time_cat();
+                } else {
+                    self.redraw();
+                }
+                Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_IDLE => {
                 // The next minute (redrawing sets the timer again).
@@ -2639,6 +2709,11 @@ impl App {
             }
             WM_LBUTTONUP if self.size != SizeClass::Expanded => {
                 let (x, y) = self.island_px(lparam);
+                if self.cat_zone().is_some_and(|z| z.contains(x + self.target_rect.left, y + self.target_rect.top)) {
+                    self.cat.click(Self::now_ms());
+                    self.redraw();
+                    return Some(LRESULT(0));
+                }
                 if !opens_on_hover(self.cfg.current.island.open_on) && !self.idle_hidden() && !self.shrinking
                     && (0..self.target_rect.width()).contains(&x) && (0..self.target_rect.height()).contains(&y)
                 {
@@ -3193,6 +3268,22 @@ mod tests {
         let near = |x, y| is_near(zone, POINT { x, y }, 200);
         assert!(near(900, 10) && near(650, 150));
         assert!(!near(900, 400) && !near(500, 10));
+    }
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn look_closed_with_the_cat() {
+        let theme = crate::config::Theme::default();
+        for (name, clock_size) in [("closed-cat", 100.0), ("closed-cat-150", 150.0)] {
+            let cfg = crate::config::IslandCfg { shape: crate::config::Shape::Floating, clock_size, ..Default::default() };
+            let (w, h) = island_size_dip(&cfg, SizeClass::Idle);
+            crate::ui::painter::shot::take(name, w as u32, h as u32, |p| {
+                let full = RectF { x: 0.0, y: 0.0, w, h };
+                p.round_rect(full, h / 2.0, crate::config::Rgba(0, 0, 0, 0xFF));
+                let room = draw_cat(p, full, &crate::cat::Pose::default(), &cfg);
+                draw_idle(p, room, &theme, None, None, cfg.clock_scale());
+            });
+        }
     }
 
     #[test]

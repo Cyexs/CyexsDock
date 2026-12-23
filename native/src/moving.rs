@@ -166,6 +166,9 @@ fn same_settings(old: &Value) -> Vec<(&'static str, &'static str, &'static str)>
     let mut put = |table, key, value: Option<&'static str>| out.extend(value.map(|v| (table, key, v)));
     put("general", "language", get("nectar-language").and_then(|l| ["en", "tr", "de", "es", "fr"].iter().position(|k| *k == l)).map(|i| ["\"en\"", "\"tr\"", "\"de\"", "\"es\"", "\"fr\""][i]));
     put("general", "follow", get("nectar-notch-monitor-mode").filter(|v| v == "primary").and_then(|v| screens(&v)));
+    put("island", "cat", get("nectar-cat-visible").and_then(|v| on(&v)));
+    put("island", "cat_colour", get("nectar-cat-color").and_then(|v| ["white", "black", "ginger", "tabby", "grey"].iter().position(|k| *k == v)).map(|i| ["\"white\"", "\"black\"", "\"ginger\"", "\"tabby\"", "\"grey\""][i]));
+    put("island", "cat_hat", get("nectar-cat-outfit").and_then(|v| ["none", "witch", "santa", "bayram"].iter().position(|k| *k == v)).map(|i| ["\"none\"", "\"witch\"", "\"santa\"", "\"bayram\""][i]));
     put("widgets", "units", match get("nectar-temp-unit").as_deref() {
         Some("celsius") => Some("\"celsius\""),
         Some("fahrenheit") => Some("\"fahrenheit\""),
@@ -187,7 +190,7 @@ fn same_settings(old: &Value) -> Vec<(&'static str, &'static str, &'static str)>
 
 fn bring_settings(old: &Value) {
     let all = same_settings(old);
-    for table in ["general", "widgets", "taskbar"] {
+    for table in ["general", "island", "widgets", "taskbar"] {
         let keys: Vec<(&str, &str)> = all.iter().filter(|(t, _, _)| *t == table).map(|(_, k, v)| (*k, *v)).collect();
         if !keys.is_empty() && let Err(e) = crate::settings::edit::save_keys(table, &keys) {
             log::debug(&e);
@@ -315,7 +318,7 @@ mod tests {
     #[test]
     fn settings_that_mean_the_same_come_along() {
         let old = serde_json::json!({
-            "nectar-language": "de", "nectar-notch-monitor-mode": "primary", "nectar-temp-unit": "fahrenheit", "nectar-dock-mode": "peek",
+            "nectar-language": "de", "nectar-cat-visible": "false", "nectar-cat-color": "tabby", "nectar-cat-outfit": "auto", "nectar-notch-monitor-mode": "primary", "nectar-temp-unit": "fahrenheit", "nectar-dock-mode": "peek",
             "nectar-dock-monitor-mode": "primary", "nectar-dock-enabled": "false", "nectar-dock-search-enabled": "false", "nectar-dock-show-desktop-corner": "true",
         });
         let text = same_settings(&old).iter().fold(String::new(), |t, (table, key, value)| crate::settings::edit::set_value(&t, table, key, value));
@@ -323,6 +326,7 @@ mod tests {
         assert_eq!((c.general.language.as_str(), c.general.follow, c.widgets.units.name()), ("de", crate::config::FollowMode::Primary, "fahrenheit"));
         assert_eq!((c.taskbar.hiding(), c.taskbar.monitors), (crate::config::BarHide::Always, crate::config::BarMonitors::Primary));
         assert!(!c.taskbar.enabled && !c.taskbar.search && c.taskbar.desktop);
+        assert_eq!((c.island.cat, c.island.cat_colour, c.island.cat_hat), (false, crate::cat::Colour::Tabby, crate::cat::Hat::Auto));
         let fixed = serde_json::json!({ "nectar-dock-mode": "fixed", "nectar-language": "ar", "nectar-dock-monitor-mode": "specific" });
         assert_eq!(same_settings(&fixed), [("taskbar", "autohide", "false")], "what isn't known here is left alone");
         assert!(same_settings(&Value::Null).is_empty());

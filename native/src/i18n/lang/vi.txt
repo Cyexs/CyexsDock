@@ -76,6 +76,9 @@ Can't be read	Không đọc được
 Cancel	Hủy
 Caps Lock	Caps Lock
 Cast	Truyền
+Cat	Mèo
+Cat's colour	Màu mèo
+Cat's hat	Mũ của mèo
 Centred	Căn giữa
 Changing…	Đang đổi…
 Chat in the island	Trò chuyện trong đảo
@@ -185,6 +188,7 @@ Explain what I copied	Giải thích nội dung đã sao chép
 Extend	Mở rộng
 Fajr	Fajr
 Fetched from LRCLIB using only the song title and artist	Lấy từ LRCLIB chỉ bằng tên bài hát và nghệ sĩ
+Fez	Mũ fez
 File shelf	Ngăn tệp
 Files	Tệp
 Find an app	Tìm ứng dụng
@@ -223,12 +227,14 @@ Get LibreOffice	Tải LibreOffice
 Get a key	Lấy khóa
 Getting today's pictures…	Đang lấy ảnh hôm nay…
 Ghibli	Ghibli
+Ginger	Vàng cam
 GitHub couldn't be asked	Không thể kết nối với GitHub
 Glass	Kính
 Go on: {}	Tiếp tục: {}
 Gold (gram)	Vàng (gam)
 Google Calendar, Outlook, Todoist or a CalDAV account	Google Lịch, Outlook, Todoist hoặc tài khoản CalDAV
 Graphite	Than chì
+Grey	Xám
 Half gold coin	Xu vàng ½
 Hang from the edge like the notch, or float above it	Treo từ cạnh như notch, hoặc nổi phía trên
 Hanging	Treo
@@ -293,6 +299,7 @@ Light	Sáng
 Line on Show desktop	Đường kẻ khi Hiện màn hình nền
 Links	Liên kết
 Live captions	Phụ đề trực tiếp
+Lives beside the clock; click it to pet it	Sống cạnh đồng hồ; nhấp để vuốt ve
 Loading controls…	Đang tải các điều khiển…
 Location	Vị trí
 Lock screen	Màn hình khóa
@@ -365,6 +372,7 @@ No app is playing sound	Không có ứng dụng nào đang phát âm thanh
 No app matches	Không có ứng dụng nào khớp
 No calendars were found at that address.	Không tìm thấy lịch nào ở địa chỉ đó.
 No connection	Không có kết nối
+No hat	Không mũ
 No lyrics for this track	Không có lời cho bài hát này
 No matches	Không có kết quả khớp
 No more fit	Không còn chỗ chứa thêm
@@ -493,6 +501,7 @@ Restart	Khởi động lại
 Right	Phải
 Rose	Hồng
 Same as Windows	Giống Windows
+Santa	Noel
 Save	Lưu
 Saved as {}	Đã lưu thành {}
 Saved just now	Vừa lưu xong
@@ -509,6 +518,7 @@ Search	Tìm kiếm
 Search key	Phím tìm kiếm
 Search on the dock	Tìm kiếm trên thanh dock
 Search the web for “{}”	Tìm “{}” trên web
+Seasonal	Theo mùa
 Second screen only	Chỉ màn hình thứ hai
 Secured	Có bảo mật
 Server address	Địa chỉ máy chủ
@@ -558,6 +568,7 @@ Storage	Lưu trữ
 Sunrise	Mặt trời mọc
 Sunset	Hoàng hôn
 Synced lyrics	Lời bài hát đồng bộ
+Tabby	Mèo vằn
 Tabs	Tab
 Task Manager	Trình quản lý tác vụ
 Task Manager order	Thứ tự Trình quản lý tác vụ
@@ -701,6 +712,7 @@ Which assistants the AI tab shows	Thẻ AI hiện những trợ lý nào
 Which monitor shows the island	Màn hình nào hiển thị island
 Which tabs the open island has, and their keys	Các tab của island khi mở và phím tắt của chúng
 While something plays	Khi đang phát nhạc
+White	Trắng
 Who to ask	Hỏi ai
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi đang tắt
@@ -732,6 +744,7 @@ Windows' folder wasn't found	Không tìm thấy thư mục của Windows
 Windows' picture support is missing	Thiếu hỗ trợ ảnh của Windows
 Windows' search isn't running, so files are left out	Tìm kiếm của Windows không chạy nên các tệp bị bỏ qua
 Wired	Có dây
+Witch	Phù thủy
 With Auto-hide off: maximised windows fill the screen	Khi tắt Tự động ẩn: cửa sổ phóng to lấp đầy màn hình
 With Auto-hide on	Khi bật Tự động ẩn
 With more than one screen	Khi có nhiều hơn một màn hình

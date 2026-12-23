@@ -395,6 +395,24 @@ impl Painter<'_> {
         self.path(pts, true, 0.0, c);
     }
 
+    /// A closed shape in `c` at `from`, clear by `to`.
+    pub fn fill_fading(&mut self, pts: &[Vector2], c: Rgba, from: Vector2, to: Vector2) {
+        if let (Some(geo), Some(brush)) = (self.geometry(pts, true), self.gradient(c, c.3, from, to)) {
+            unsafe { self.ctx.FillGeometry(&geo, &brush, None) }
+        }
+    }
+
+    /// What `f` draws, moved, turned or scaled by `by`.
+    pub fn moved(&mut self, by: Matrix3x2, f: impl FnOnce(&mut Self)) {
+        let mut was = Matrix3x2::default();
+        unsafe {
+            self.ctx.GetTransform(&mut was);
+            self.ctx.SetTransform(&(by * was));
+        }
+        f(self);
+        unsafe { self.ctx.SetTransform(&was) }
+    }
+
     /// A round-capped line (or polyline).
     pub fn stroke(&mut self, pts: &[Vector2], width: f32, c: Rgba) {
         self.path(pts, false, width, c);
