@@ -1,5 +1,6 @@
 //! The Calendar tab: a month at a glance and how far away a day is.
 
+pub mod caldav;
 pub mod dates;
 pub mod dock;
 pub mod feeds;

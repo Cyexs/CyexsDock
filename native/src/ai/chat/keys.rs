@@ -12,7 +12,7 @@ fn target(p: Provider) -> String {
     format!("{}.{SERVICE}", p.id())
 }
 
-fn read_at(target: &str) -> Option<String> {
+pub fn read_at(target: &str) -> Option<String> {
     let mut found: *mut CREDENTIALW = std::ptr::null_mut();
     unsafe {
         CredReadW(&HSTRING::from(target), CRED_TYPE_GENERIC, None, &mut found).ok()?;

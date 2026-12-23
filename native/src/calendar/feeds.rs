@@ -1,5 +1,6 @@
 //! Calendars followed by their secret link (Google Calendar, Outlook,
-//! Todoist): read only, never written to. The links are kept sealed for this
+//! Todoist) or a CalDAV account: read only, never written to. The links and
+//! logins are kept sealed for this
 //! Windows user in `data\calendars.json` (see `clipboard::secret`), and the
 //! events fetched every half hour and kept in memory only.
 
@@ -12,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
+use super::caldav::{self, Login};
 use super::dates::Day;
 use super::ics::{self, Event};
 use super::remind;
@@ -51,6 +53,9 @@ struct Kept {
     name: String,
     /// The link, sealed.
     link: String,
+    /// The login of a CalDAV account, sealed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    login: Option<String>,
     colour: usize,
 }
 
@@ -60,14 +65,16 @@ pub struct Feed {
     /// Its events are known by it, while the app runs.
     id: u64,
     pub name: String,
+    /// The calendar's, or with a `login` the server's.
     link: String,
+    login: Option<Login>,
     pub colour: Rgba,
     colour_index: usize,
     /// Events found the last time it was read; `None` before.
     pub count: Option<usize>,
 }
 
-/// Without the link: it is secret.
+/// Without the link and the login: they are secret.
 impl std::fmt::Debug for Feed {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Feed").field("id", &self.id).field("name", &self.name).field("colour_index", &self.colour_index).field("count", &self.count).finish()
@@ -95,6 +102,12 @@ pub enum Check {
     NoAnswer,
     Already,
     TooMany,
+    /// A CalDAV account without an https address, a name or a password.
+    NotAnAccount,
+    BadLogin,
+    NoServer,
+    /// The server has no calendars there.
+    NoneThere,
 }
 
 #[derive(Default)]
@@ -150,7 +163,11 @@ fn load() -> Vec<Feed> {
     kept.into_iter()
         .filter_map(|k| {
             let link = secret::unseal(&k.link)?;
-            Some(Feed { id: new_id(), name: k.name, link, colour: COLOURS[k.colour % COLOURS.len()], colour_index: k.colour, count: None })
+            let login = match k.login {
+                Some(l) => Some(Login::split(&secret::unseal(&l)?)?),
+                None => None,
+            };
+            Some(Feed { id: new_id(), name: k.name, link, login, colour: COLOURS[k.colour % COLOURS.len()], colour_index: k.colour, count: None })
         })
         .collect()
 }
@@ -164,7 +181,11 @@ fn save(feeds: &[Feed]) {
                 // Never the link itself.
                 log::debug(&format!("sealing the link of calendar {} failed: it isn't kept", f.id));
             }
-            Some(Kept { name: f.name.clone(), link: link?, colour: f.colour_index })
+            let login = match &f.login {
+                Some(l) => Some(secret::seal(&l.joined())?),
+                None => None,
+            };
+            Some(Kept { name: f.name.clone(), link: link?, login, colour: f.colour_index })
         })
         .collect();
     if let Err(e) = kept::save(&file(), &kept) {
@@ -218,8 +239,12 @@ fn local(t: chrono::DateTime<chrono::Utc>) -> chrono::NaiveDateTime {
     t.with_timezone(&chrono::Local).naive_local()
 }
 
-/// The calendar behind `link`: `Err` with why not.
-fn fetch(link: &str) -> Result<(Option<String>, Vec<Event>), Check> {
+/// The calendar behind `link`, or the account there: `Err` with why not.
+fn fetch(link: &str, login: Option<&Login>) -> Result<(Option<String>, Vec<Event>), Check> {
+    if let Some(login) = login {
+        let (from, to) = window();
+        return caldav::read(link, login, from, to, &local).map(|(name, events)| (Some(name), events));
+    }
     let net = Net::new().map_err(|_| Check::NoAnswer)?;
     let bytes = net.bytes_up_to(link, MOST_BYTES).map_err(|_| Check::NoAnswer)?.ok_or(Check::NoAnswer)?;
     let text = String::from_utf8_lossy(&bytes);
@@ -229,11 +254,11 @@ fn fetch(link: &str) -> Result<(Option<String>, Vec<Event>), Check> {
 }
 
 fn fetch_all() {
-    let feeds: Vec<(u64, String)> = state().feeds.iter().map(|f| (f.id, f.link.clone())).collect();
+    let feeds: Vec<(u64, String, Option<Login>)> = state().feeds.iter().map(|f| (f.id, f.link.clone(), f.login.clone())).collect();
     let fetched = feeds
         .into_iter()
-        .map(|(id, link)| {
-            let found = fetch(&link).map(|(_, list)| list);
+        .map(|(id, link, login)| {
+            let found = fetch(&link, login.as_ref()).map(|(_, list)| list);
             if found.is_err() {
                 // The link is secret: never in the log.
                 log::debug(&format!("calendar {id} couldn't be read"));
@@ -267,9 +292,10 @@ fn drop_feed(s: &mut State, i: usize) -> bool {
     true
 }
 
-/// Whether one more calendar, behind `link`, can be followed.
-fn room_for(feeds: &[Feed], link: &str) -> Result<(), Check> {
-    if feeds.iter().any(|f| f.link == link) {
+/// Whether one more calendar, behind `link` (and of `login`), can be followed.
+fn room_for(feeds: &[Feed], link: &str, login: Option<&Login>) -> Result<(), Check> {
+    let user = |l: Option<&Login>| l.map(|l| l.user.clone());
+    if feeds.iter().any(|f| f.link == link && user(f.login.as_ref()) == user(login)) {
         return Err(Check::Already);
     }
     if feeds.len() >= MOST_FEEDS {
@@ -316,13 +342,45 @@ pub fn add(text: &str) {
         state().check = Check::NotALink;
         return;
     };
+    follow(link, None);
+}
+
+/// An account as typed: its server's address (https, which may be left out).
+fn account(server: &str, user: &str, password: &str) -> Option<(String, Login)> {
+    let server = server.trim();
+    let link = normal_link(&if server.contains("://") { server.to_string() } else { format!("https://{server}") })?;
+    let login = Login { user: user.trim().into(), password: password.trim().into() };
+    (!login.user.is_empty() && !login.password.is_empty()).then_some((link, login))
+}
+
+/// Follows all the calendars of a CalDAV account, checked first like a link.
+pub fn connect(server: &str, user: &str, password: &str) {
+    match account(server, user, password) {
+        Some((link, login)) => follow(link, Some(login)),
+        None => state().check = Check::NotAnAccount,
+    }
+}
+
+/// Follows the account 1.x had, unchecked: there may be no internet now.
+pub fn bring_account(server: &str, user: &str, password: &str) {
+    let Some((link, login)) = account(server, user, password) else { return };
+    let mut s = state();
+    if room_for(&s.feeds, &link, Some(&login)).is_ok() {
+        let colour_index = free_colour(&s.feeds);
+        let name = caldav::host(&link).unwrap_or_else(|| name_from_link(&link));
+        s.feeds.push(Feed { id: new_id(), name, link, login: Some(login), colour: COLOURS[colour_index], colour_index, count: None });
+        save(&s.feeds);
+    }
+}
+
+fn follow(link: String, login: Option<Login>) {
     {
         let mut s = state();
         if s.check == Check::Checking {
             // One at a time.
             return;
         }
-        s.check = match room_for(&s.feeds, &link) {
+        s.check = match room_for(&s.feeds, &link, login.as_ref()) {
             Ok(()) => Check::Checking,
             Err(why) => why,
         };
@@ -331,16 +389,16 @@ pub fn add(text: &str) {
         }
     }
     net::spawn("calendar check", move || {
-        let found = fetch(&link);
+        let found = fetch(&link, login.as_ref());
         let mut s = state();
         // Asked again: the list may have changed while it was read.
-        s.check = match found.and_then(|f| room_for(&s.feeds, &link).map(|()| f)) {
+        s.check = match found.and_then(|f| room_for(&s.feeds, &link, login.as_ref()).map(|()| f)) {
             Ok((name, events)) => {
                 let name = name.unwrap_or_else(|| name_from_link(&link));
                 let colour_index = free_colour(&s.feeds);
                 let count = events.len();
                 let id = new_id();
-                s.feeds.push(Feed { id, name: name.clone(), link, colour: COLOURS[colour_index], colour_index, count: Some(count) });
+                s.feeds.push(Feed { id, name: name.clone(), link, login, colour: COLOURS[colour_index], colour_index, count: Some(count) });
                 s.events.extend(events.into_iter().map(|e| (id, e)));
                 save(&s.feeds);
                 Check::Found { name, events: count }
@@ -400,7 +458,7 @@ pub fn colours_on(d: Day) -> Vec<Rgba> {
 pub fn pretend(names: &[&str], events: Vec<(usize, Event)>) {
     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
     s.loaded = true;
-    s.feeds = names.iter().enumerate().map(|(i, n)| Feed { id: i as u64, name: (*n).into(), link: String::new(), colour: COLOURS[i], colour_index: i, count: Some(events.iter().filter(|(f, _)| *f == i).count()) }).collect();
+    s.feeds = names.iter().enumerate().map(|(i, n)| Feed { id: i as u64, name: (*n).into(), link: String::new(), login: None, colour: COLOURS[i], colour_index: i, count: Some(events.iter().filter(|(f, _)| *f == i).count()) }).collect();
     s.events = events.into_iter().map(|(i, e)| (i as u64, e)).collect();
 }
 
@@ -413,10 +471,10 @@ mod tests {
     fn live_a_public_google_calendar_reads() {
         let link = normal_link("https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics").unwrap();
         let t = Instant::now();
-        let (name, events) = fetch(&link).expect("read");
+        let (name, events) = fetch(&link, None).expect("read");
         println!("name given: {}, events: {}, all day: {}, took {} ms", name.is_some(), events.len(), events.iter().filter(|e| e.all_day).count(), t.elapsed().as_millis());
         assert!(!events.is_empty() && events.iter().all(|e| e.all_day && e.end > e.start));
-        assert!(matches!(fetch("https://calendar.google.com/"), Err(Check::NotCalendar | Check::NoAnswer)));
+        assert!(matches!(fetch("https://calendar.google.com/", None), Err(Check::NotCalendar | Check::NoAnswer)));
     }
 
     #[test]
@@ -467,7 +525,7 @@ mod tests {
     }
 
     fn followed(id: u64, link: &str) -> Feed {
-        Feed { id, name: format!("f{id}"), link: link.into(), colour: COLOURS[id as usize % COLOURS.len()], colour_index: id as usize, count: None }
+        Feed { id, name: format!("f{id}"), link: link.into(), login: None, colour: COLOURS[id as usize % COLOURS.len()], colour_index: id as usize, count: None }
     }
 
     fn three() -> State {
@@ -510,22 +568,38 @@ mod tests {
     #[test]
     fn the_same_link_twice_or_one_too_many_is_refused() {
         let s = three();
-        assert_eq!(room_for(&s.feeds, "https://a.com/2"), Err(Check::Already));
-        assert_eq!(room_for(&s.feeds, "https://a.com/4"), Ok(()));
+        assert_eq!(room_for(&s.feeds, "https://a.com/2", None), Err(Check::Already));
+        assert_eq!(room_for(&s.feeds, "https://a.com/4", None), Ok(()));
         let full: Vec<Feed> = (0..MOST_FEEDS as u64).map(|i| followed(i, &format!("https://b.com/{i}"))).collect();
-        assert_eq!(room_for(&full, "https://a.com/4"), Err(Check::TooMany));
+        assert_eq!(room_for(&full, "https://a.com/4", None), Err(Check::TooMany));
+    }
+
+    #[test]
+    fn an_account_needs_https_a_name_and_a_password() {
+        let ok = |s, u, p| account(s, u, p).map(|(link, l)| (link, l.user, l.password));
+        assert_eq!(ok(" cloud.example.com ", "me ", " pw "), Some(("https://cloud.example.com".into(), "me".into(), "pw".into())));
+        assert_eq!(ok("https://a.com/dav/", "me", "p").map(|a| a.0).as_deref(), Some("https://a.com/dav/"));
+        for (s, u, p) in [("http://a.com", "me", "p"), ("", "me", "p"), ("a.com", " ", "p"), ("a.com", "me", "")] {
+            assert_eq!(ok(s, u, p), None, "{s}");
+        }
+        // Another person's account on the same server is another one.
+        let me = |u: &str| Login { user: u.into(), password: "p".into() };
+        let mut one = followed(1, "https://a.com");
+        one.login = Some(me("me"));
+        assert_eq!(room_for(&[one.clone()], "https://a.com", Some(&me("me"))), Err(Check::Already));
+        assert_eq!(room_for(&[one], "https://a.com", Some(&me("you"))), Ok(()));
     }
 
     #[test]
     fn a_calendars_secret_link_is_never_printed() {
-        let f = followed(1, "https://calendar.google.com/private-secret123/basic.ics");
+        let f = Feed { login: Some(Login { user: "me".into(), password: "secret123".into() }), ..followed(1, "https://calendar.google.com/private-secret123/basic.ics") };
         let shown = format!("{f:?}");
         assert!(!shown.contains("secret123") && shown.contains("f1"), "{shown}");
     }
 
     #[test]
     fn each_calendar_gets_a_colour_of_its_own() {
-        let feed = |c: usize| Feed { id: c as u64, name: String::new(), link: String::new(), colour: COLOURS[c], colour_index: c, count: None };
+        let feed = |c: usize| Feed { id: c as u64, name: String::new(), link: String::new(), login: None, colour: COLOURS[c], colour_index: c, count: None };
         assert_eq!(free_colour(&[]), 0);
         assert_eq!(free_colour(&[feed(0), feed(2)]), 1);
         let all: Vec<Feed> = (0..COLOURS.len()).map(feed).collect();

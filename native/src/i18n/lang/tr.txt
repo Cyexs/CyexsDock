@@ -35,6 +35,7 @@ Animation speed	Animasyon hızı
 Anime	Anime
 Answering…	Yanıtlıyor…
 App	Uygulama
+App password	Uygulama parolası
 Appearance	Görünüm
 Apps listed in the Task Manager tab	Görev Yöneticisi sekmesinde listelenen uygulamalar
 Apps not kept	Hariç tutulan uygulamalar
@@ -174,6 +175,7 @@ Empty pill	Boş kapsül
 End	Sonlandır
 End task	Görevi sonlandır
 Energy saver	Enerji tasarrufu
+Enter an https:// address, your username and the app password.	https:// ile başlayan adresi, kullanıcı adını ve uygulama parolasını gir.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter açar  ·  Ctrl+Enter klasörü gösterir  ·  Esc kapatır
 Euro	Euro
 Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
@@ -225,7 +227,7 @@ GitHub couldn't be asked	GitHub'a ulaşılamadı
 Glass	Cam
 Go on: {}	Devam et: {}
 Gold (gram)	Gram altın
-Google Calendar, Outlook or Todoist, by their secret link	Gizli bağlantılarıyla Google Takvim, Outlook veya Todoist
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Takvim, Outlook, Todoist ya da bir CalDAV hesabı
 Graphite	Grafit
 Half gold coin	Yarım altın
 Hang from the edge like the notch, or float above it	Çentik gibi kenardan sarkar ya da kenarın üstünde yüzer
@@ -305,6 +307,7 @@ Lyrics on closed island	Kapalı çentikte şarkı sözleri
 Maghrib	Akşam
 Magnifier	Büyüteç
 Main screen	Ana ekran
+Make an app password in your account's security settings there.	Oradaki hesabının güvenlik ayarlarından bir uygulama parolası oluştur.
 Make it…	Dönüştür…
 Make them… (one PDF for all)	Dönüştür… (hepsi tek PDF)
 Maximised and snapped windows stop below it	Büyütülmüş ve kenara yaslanmış pencereler çentiğin altında başlar
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Wi-Fi bağdaştırıcısı yok
 No answer came	Yanıt gelmedi
 No app is playing sound	Ses çalan uygulama yok
 No app matches	Eşleşen uygulama yok
+No calendars were found at that address.	Bu adreste takvim bulunamadı.
 No connection	Bağlantı yok
 No lyrics for this track	Bu parça için şarkı sözü yok
 No matches	Eşleşme yok
@@ -507,6 +511,7 @@ Search on the dock	Görev çubuğunda arama
 Search the web for “{}”	Web'de ara: “{}”
 Second screen only	Yalnızca ikinci ekran
 Secured	Güvenli
+Server address	Sunucu adresi
 Set up	Ayarla
 Settings	Ayarlar
 Settings and clipboard history live here	Ayarlar ve pano geçmişi burada durur
@@ -590,6 +595,8 @@ The one playing	Çalan
 The picture service didn't answer	Resim hizmeti yanıt vermedi
 The prayer times couldn't be fetched	Namaz vakitleri alınamadı
 The prices couldn't be fetched	Fiyatlar alınamadı
+The server didn't answer: check the address and the internet connection.	Sunucu yanıt vermedi: adresi ve internet bağlantısını kontrol et.
+The server refused the username or password. Many servers need an app password here.	Sunucu kullanıcı adını ya da parolayı kabul etmedi. Çoğu sunucu burada uygulama parolası ister.
 The service is busy. Try again in a moment.	Hizmet yoğun. Biraz sonra yeniden deneyin.
 The shelf is full	Raf dolu
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
@@ -666,6 +673,7 @@ Updated	Güncellendi
 Updates	Güncellemeler
 Updates come from the Microsoft Store	Güncellemeler Microsoft Store'dan gelir
 Use CyexsDock's taskbar	CyexsDock görev çubuğunu kullan
+Username	Kullanıcı adı
 VPN	VPN
 Version {}	Sürüm {}
 Violet	Mor
@@ -730,6 +738,7 @@ With more than one screen	Birden fazla ekranla
 Without it, right-click the island for Settings and Quit	Kapalıyken Ayarlar ve Çıkış için çentiğe sağ tıklayın
 Without it, the strip lights up only under the pointer	Bu kapalıyken şerit yalnızca işaretçinin altında yanar
 Working on it…	Üzerinde çalışılıyor…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Nextcloud, iCloud, Fastmail ve diğer CalDAV sunucularıyla çalışır.
 Write something down…	Bir şeyler yazın…
 W{}	H{}
 Yesterday	Dün

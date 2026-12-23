@@ -35,6 +35,7 @@ Animation speed	动画速度
 Anime	动漫
 Answering…	正在回答…
 App	应用
+App password	应用专用密码
 Appearance	外观
 Apps listed in the Task Manager tab	任务管理器标签页中显示的应用数
 Apps not kept	已排除的应用
@@ -174,6 +175,7 @@ Empty pill	空胶囊
 End	结束
 End task	结束任务
 Energy saver	节能模式
+Enter an https:// address, your username and the app password.	请输入 https:// 地址、用户名和应用专用密码。
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter 打开  ·  Ctrl+Enter 显示所在文件夹  ·  Esc 关闭
 Euro	欧元
 Events from the calendars you use	来自你所用日历的日程
@@ -225,7 +227,7 @@ GitHub couldn't be asked	无法连接 GitHub
 Glass	玻璃
 Go on: {}	继续：{}
 Gold (gram)	黄金（克）
-Google Calendar, Outlook or Todoist, by their secret link	通过私密链接添加 Google 日历、Outlook 或 Todoist
+Google Calendar, Outlook, Todoist or a CalDAV account	Google 日历、Outlook、Todoist 或 CalDAV 账户
 Graphite	石墨
 Half gold coin	半枚金币
 Hang from the edge like the notch, or float above it	像刘海一样贴住边缘，或悬浮在边缘上方
@@ -305,6 +307,7 @@ Lyrics on closed island	关闭状态的灵动岛显示歌词
 Maghrib	昏礼
 Magnifier	放大镜
 Main screen	主屏幕
+Make an app password in your account's security settings there.	在该账户的安全设置中创建应用专用密码。
 Make it…	转换为…
 Make them… (one PDF for all)	转换为…（全部合成一个 PDF）
 Maximised and snapped windows stop below it	最大化和贴靠的窗口停在它下方
@@ -360,6 +363,7 @@ No Wi-Fi adapter	没有 WLAN 适配器
 No answer came	没有收到回答
 No app is playing sound	没有应用在播放声音
 No app matches	没有匹配的应用
+No calendars were found at that address.	在该地址未找到日历。
 No connection	没有连接
 No lyrics for this track	此曲目没有歌词
 No matches	无匹配项
@@ -507,6 +511,7 @@ Search on the dock	程序坞上的搜索
 Search the web for “{}”	在网上搜索“{}”
 Second screen only	仅第二屏幕
 Secured	安全
+Server address	服务器地址
 Set up	设置
 Settings	设置
 Settings and clipboard history live here	设置和剪贴板历史记录保存在这里
@@ -590,6 +595,8 @@ The one playing	正在播放的应用
 The picture service didn't answer	图片服务无响应
 The prayer times couldn't be fetched	无法获取礼拜时间
 The prices couldn't be fetched	无法获取价格
+The server didn't answer: check the address and the internet connection.	服务器没有响应：请检查地址和网络连接。
+The server refused the username or password. Many servers need an app password here.	服务器拒绝了用户名或密码。许多服务器在此需要应用专用密码。
 The service is busy. Try again in a moment.	服务繁忙，请稍后再试。
 The shelf is full	文件架已满
 The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。
@@ -666,6 +673,7 @@ Updated	已更新
 Updates	更新
 Updates come from the Microsoft Store	更新来自 Microsoft Store
 Use CyexsDock's taskbar	使用 CyexsDock 的任务栏
+Username	用户名
 VPN	VPN
 Version {}	版本 {}
 Violet	紫罗兰
@@ -730,6 +738,7 @@ With more than one screen	有多个屏幕时
 Without it, right-click the island for Settings and Quit	关闭后，右键单击岛以打开设置和退出
 Without it, the strip lights up only under the pointer	关闭后，该区域仅在指针经过时亮起
 Working on it…	正在处理…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	支持 Nextcloud、iCloud、Fastmail 和其他 CalDAV 服务器。
 Write something down…	写点什么…
 W{}	第 {} 周
 Yesterday	昨天

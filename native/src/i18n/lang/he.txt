@@ -36,6 +36,7 @@ Animation speed	מהירות הנפשה
 Anime	אנימה
 Answering…	עונה…
 App	יישום
+App password	סיסמת אפליקציה
 Appearance	מראה
 Apps listed in the Task Manager tab	היישומים שמוצגים בכרטיסיית מנהל המשימות
 Apps not kept	יישומים שלא נשמרים
@@ -175,6 +176,7 @@ Empty pill	גלולה ריקה
 End	סיים
 End task	סיים משימה
 Energy saver	חיסכון באנרגיה
+Enter an https:// address, your username and the app password.	הזן כתובת https://, שם משתמש וסיסמת אפליקציה.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter פותח  ·  Ctrl+Enter מציג את התיקייה  ·  Esc סוגר
 Euro	אירו
 Events from the calendars you use	אירועים מלוחות השנה שבהם אתה משתמש
@@ -226,7 +228,7 @@ GitHub couldn't be asked	לא ניתן היה לפנות ל-GitHub
 Glass	זכוכית
 Go on: {}	המשך: {}
 Gold (gram)	זהב (גרם)
-Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, ‏Outlook או Todoist, לפי הקישור הסודי שלהם
+Google Calendar, Outlook, Todoist or a CalDAV account	יומן Google,‏ Outlook,‏ Todoist או חשבון CalDAV
 Graphite	גרפיט
 Half gold coin	חצי מטבע זהב
 Hang from the edge like the notch, or float above it	תלויה מהקצה כמו האי, או צפה מעליו
@@ -306,6 +308,7 @@ Lyrics on closed island	מילים באי הסגורה
 Maghrib	מע'רב
 Magnifier	זכוכית מגדלת
 Main screen	המסך הראשי
+Make an app password in your account's security settings there.	צור שם סיסמת אפליקציה בהגדרות האבטחה של החשבון.
 Make it…	המר ל…
 Make them… (one PDF for all)	המר ל… (PDF אחד לכולם)
 Maximised and snapped windows stop below it	חלונות מוגדלים ומוצמדים נעצרים מתחתיו
@@ -361,6 +364,7 @@ No Wi-Fi adapter	אין מתאם Wi-Fi
 No answer came	לא הגיעה תשובה
 No app is playing sound	אף יישום לא משמיע קול
 No app matches	אין יישום מתאים
+No calendars were found at that address.	לא נמצאו לוחות שנה בכתובת הזו.
 No connection	אין חיבור
 No lyrics for this track	אין מילים לשיר הזה
 No matches	אין תוצאות
@@ -508,6 +512,7 @@ Search on the dock	חיפוש בתחנת העגינה
 Search the web for “{}”	חפש באינטרנט את "{}"
 Second screen only	מסך שני בלבד
 Secured	מאובטח
+Server address	כתובת השרת
 Set up	הגדר
 Settings	הגדרות
 Settings and clipboard history live here	ההגדרות והיסטוריית לוח ההעתקה נשמרות כאן
@@ -591,6 +596,8 @@ The one playing	זה שמתנגן
 The picture service didn't answer	שירות התמונות לא הגיב
 The prayer times couldn't be fetched	לא ניתן היה לקבל את זמני התפילה
 The prices couldn't be fetched	לא ניתן היה לקבל את המחירים
+The server didn't answer: check the address and the internet connection.	השרת לא ענה: בדוק את הכתובת ואת החיבור לאינטרנט.
+The server refused the username or password. Many servers need an app password here.	השרת דחה את שם המשתמש או הסיסמה. שרתים רבים דורשים כאן סיסמת אפליקציה.
 The service is busy. Try again in a moment.	השירות עמוס. נסה שוב בעוד רגע.
 The shelf is full	המדף מלא
 The update couldn't be put in place. Nothing has changed.	לא ניתן היה להתקין את העדכון. לא שונה דבר.
@@ -667,6 +674,7 @@ Updated	עודכן
 Updates	עדכונים
 Updates come from the Microsoft Store	העדכונים מגיעים מ-Microsoft Store
 Use CyexsDock's taskbar	השתמש בשורת המשימות של CyexsDock
+Username	שם משתמש
 VPN	VPN
 Version {}	גרסה {}
 Violet	סגול
@@ -731,6 +739,7 @@ With more than one screen	עם יותר ממסך אחד
 Without it, right-click the island for Settings and Quit	בלעדיו, לחץ לחיצה ימנית על האי עבור הגדרות ויציאה
 Without it, the strip lights up only under the pointer	בלעדיו, הפס מואר רק מתחת למצביע
 Working on it…	עובד על זה…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	עובד עם Nextcloud,‏ iCloud,‏ Fastmail ושרתי CalDAV אחרים.
 Write something down…	רשום משהו…
 W{}	שבוע {}
 Yesterday	אתמול

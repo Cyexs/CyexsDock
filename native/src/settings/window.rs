@@ -21,20 +21,20 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
-use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent};
+use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VK_SHIFT};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, KillTimer, SetTimer, WM_TIMER, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetClientRect,
     GetSystemMetrics, GetWindowLongPtrW, HICON, IDC_ARROW, IMAGE_ICON, IsIconic, LR_DEFAULTCOLOR, LoadCursorW, LoadIconW, LoadImageW, MINMAXINFO,
     SM_CXSMICON, SM_CYSMICON, RegisterClassExW, SW_RESTORE, SW_SHOWNORMAL,
     SWP_NOACTIVATE, SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, ShowWindow, WM_ACTIVATE, WM_CAPTURECHANGED,
-    WM_CLOSE, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY,
+    WM_CHAR, WM_CLOSE, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY,
     WM_SIZE, WNDCLASSEXW, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW,
 };
 use windows::core::{BOOL, HSTRING, Interface, PCWSTR, Result, w};
 
 use super::apps::{self, AppsHit};
-use super::calendars::{self, CalHit, PROVIDERS};
+use super::calendars::{self, Account, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
@@ -46,6 +46,7 @@ use crate::log;
 use crate::render::device::RenderDevice;
 use crate::update::Status;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
+use crate::ui::textbox::held;
 use crate::ui::touch;
 
 const CLASS: PCWSTR = w!("CyexsDockSettings");
@@ -120,6 +121,8 @@ const CHECK_MS: u32 = 250;
 /// Redraws a switch while it slides.
 const TIMER_SLIDE: usize = 3;
 const SLIDE_FRAME_MS: u32 = 15;
+/// What Windows types for Ctrl+V.
+const CTRL_V: char = '\u{16}';
 
 struct Win {
     hwnd: HWND,
@@ -147,6 +150,7 @@ struct View {
     drag: Option<(usize, RectF, f32)>,
     /// Whose steps "Your calendars" shows.
     provider: usize,
+    account: Account,
     /// What the last Paste link found wrong.
     apps_said: Option<&'static str>,
     /// The mouse, for what lights up under it.
@@ -319,7 +323,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, account: Account::default(), apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -428,12 +432,17 @@ impl Win {
             }
             WM_TIMER if wparam.0 == TIMER_CHECK => {
                 if feeds::check() != Check::Checking {
+                    if matches!(feeds::check(), Check::Found { .. }) {
+                        // Followed: what was typed isn't needed any more.
+                        self.view.account = Account::default();
+                    }
                     unsafe {
                         let _ = KillTimer(Some(self.hwnd), TIMER_CHECK);
                     }
                 }
                 self.redraw();
             }
+            WM_CHAR => return char::from_u32(wparam.0 as u32).is_some_and(|c| self.on_char(c)).then_some(LRESULT(0)),
             WM_CLOSE => unsafe {
                 let _ = DestroyWindow(self.hwnd);
             },
@@ -543,6 +552,7 @@ impl Win {
             Hit::Nav(i) => {
                 self.view.page = i;
                 self.view.scroll = 0.0;
+                self.view.account.let_go();
                 self.view.apps_said = None;
                 if self.view.pages[i].rows.iter().any(|r| matches!(r.control, Control::AiAdd)) {
                     // What was installed since is found too.
@@ -629,9 +639,42 @@ impl Win {
         }
     }
 
+    fn connect(&mut self) {
+        let [server, user, password] = &self.view.account.0;
+        feeds::connect(&server.text, &user.text, &password.text);
+        unsafe {
+            SetTimer(Some(self.hwnd), TIMER_CHECK, CHECK_MS, None);
+        }
+    }
+
+    /// Typing into the calendar account's fields. False: none is typed into.
+    fn on_char(&mut self, c: char) -> bool {
+        let Some(at) = self.view.account.at() else { return false };
+        match c {
+            '\r' => self.connect(),
+            '\t' => {
+                let n = self.view.account.0.len();
+                let next = if held(VK_SHIFT) { at + n - 1 } else { at + 1 };
+                self.view.account.focus(next % n, self.hwnd);
+            }
+            CTRL_V => {
+                let text = crate::clipboard::watch::read_text(self.hwnd).unwrap_or_default();
+                self.view.account.0[at].paste(&text);
+            }
+            c => self.view.account.0[at].type_char(c),
+        }
+        self.redraw();
+        true
+    }
+
     fn on_calendar(&mut self, h: CalHit) {
         match h {
-            CalHit::Provider(i) => self.view.provider = i,
+            CalHit::Provider(i) => {
+                self.view.provider = i;
+                self.view.account.let_go();
+            }
+            CalHit::Field(i) => self.view.account.focus(i, self.hwnd),
+            CalHit::Connect => self.connect(),
             CalHit::Open(i) => shell_open(PROVIDERS[i.min(PROVIDERS.len() - 1)].page),
             CalHit::Paste => {
                 // Only on a press: the clipboard is read once and not kept.
@@ -875,7 +918,7 @@ impl View {
             Control::Language => self.draw_languages(p, r, hits),
             Control::Calendars => {
                 let mut cal = Vec::new();
-                calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
+                calendars::draw(p, &self.ptr, r, self.provider, &self.account, &mut cal);
                 hits.extend(cal.into_iter().map(|(r, h)| (r, Hit::Cal(h))));
             }
             Control::AiAssistants | Control::AiAdd | Control::Player => {
@@ -1228,7 +1271,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, account: Account::default(), apps_said: None, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }

@@ -35,6 +35,7 @@ Animation speed	Скорость анимации
 Anime	Аниме
 Answering…	Отвечает…
 App	Приложение
+App password	Пароль приложения
 Appearance	Внешний вид
 Apps listed in the Task Manager tab	Приложения на вкладке «Диспетчер задач»
 Apps not kept	Исключённые приложения
@@ -174,6 +175,7 @@ Empty pill	Пустая капсула
 End	Завершить
 End task	Снять задачу
 Energy saver	Экономия энергии
+Enter an https:// address, your username and the app password.	Введите адрес https://, имя пользователя и пароль приложения.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter — открыть  ·  Ctrl+Enter — показать папку  ·  Esc — закрыть
 Euro	Евро
 Events from the calendars you use	События из ваших календарей
@@ -225,7 +227,7 @@ GitHub couldn't be asked	Не удалось связаться с GitHub
 Glass	Стекло
 Go on: {}	Продолжить: {}
 Gold (gram)	Золото (грамм)
-Google Calendar, Outlook or Todoist, by their secret link	Google Календарь, Outlook или Todoist по секретной ссылке
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Календарь, Outlook, Todoist или аккаунт CalDAV
 Graphite	Графит
 Half gold coin	Половина золотого
 Hang from the edge like the notch, or float above it	Свисать с края, как вырез, или парить над ним
@@ -305,6 +307,7 @@ Lyrics on closed island	Текст песни на закрытом остров
 Maghrib	Магриб
 Magnifier	Экранная лупа
 Main screen	Основной экран
+Make an app password in your account's security settings there.	Создайте там пароль приложения в настройках безопасности аккаунта.
 Make it…	Преобразовать в…
 Make them… (one PDF for all)	Преобразовать в… (один PDF для всех)
 Maximised and snapped windows stop below it	Развёрнутые и прикреплённые окна начинаются под ним
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Нет адаптера Wi-Fi
 No answer came	Ответ не пришёл
 No app is playing sound	Ни одно приложение не воспроизводит звук
 No app matches	Нет подходящих приложений
+No calendars were found at that address.	По этому адресу календарей не найдено.
 No connection	Нет соединения
 No lyrics for this track	Нет текста для этой песни
 No matches	Нет совпадений
@@ -507,6 +511,7 @@ Search on the dock	Поиск в доке
 Search the web for “{}”	Искать «{}» в Интернете
 Second screen only	Только второй экран
 Secured	Защищено
+Server address	Адрес сервера
 Set up	Настроить
 Settings	Параметры
 Settings and clipboard history live here	Здесь хранятся параметры и журнал буфера обмена
@@ -590,6 +595,8 @@ The one playing	Активный плеер
 The picture service didn't answer	Сервис изображений не ответил
 The prayer times couldn't be fetched	Не удалось получить время намаза
 The prices couldn't be fetched	Не удалось получить цены
+The server didn't answer: check the address and the internet connection.	Сервер не ответил: проверьте адрес и подключение к интернету.
+The server refused the username or password. Many servers need an app password here.	Сервер отклонил имя или пароль. Часто здесь нужен пароль приложения.
 The service is busy. Try again in a moment.	Служба перегружена. Попробуйте чуть позже.
 The shelf is full	Полка заполнена
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
@@ -666,6 +673,7 @@ Updated	Обновлено
 Updates	Обновления
 Updates come from the Microsoft Store	Обновления приходят из Microsoft Store
 Use CyexsDock's taskbar	Использовать панель задач CyexsDock
+Username	Имя пользователя
 VPN	VPN
 Version {}	Версия {}
 Violet	Фиалка
@@ -730,6 +738,7 @@ With more than one screen	При нескольких экранах
 Without it, right-click the island for Settings and Quit	Без него щёлкните остров правой кнопкой для настроек и выхода
 Without it, the strip lights up only under the pointer	Без неё полоса подсвечивается только под указателем
 Working on it…	Выполняется…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Работает с Nextcloud, iCloud, Fastmail и другими серверами CalDAV.
 Write something down…	Запишите что-нибудь…
 W{}	Нед. {}
 Yesterday	Вчера

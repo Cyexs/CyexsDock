@@ -579,7 +579,7 @@ pub fn pages() -> Vec<Page> {
             subtitle: k!("Events from the calendars you use"),
             colour: Rgba(0xE8, 0x45, 0x45, 0xFF),
             rows: vec![
-                row(k!("Your calendars"), k!("Google Calendar, Outlook or Todoist, by their secret link"), Control::Calendars),
+                row(k!("Your calendars"), k!("Google Calendar, Outlook, Todoist or a CalDAV account"), Control::Calendars),
                 row(k!("A note before events"), k!("On the island, 10 minutes before each one starts"), toggle("calendar", "notes", |c| c.calendar.notes)),
                 row(k!("Public holidays"), k!("Türkiye's, in the calendar"), toggle("calendar", "holidays", |c| c.calendar.holidays)),
                 row(k!("Call at prayer times"), k!("On the island, when one comes"), toggle("prayer", "alert", |c| c.prayer.alert)),

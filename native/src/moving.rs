@@ -1,7 +1,7 @@
 //! Brings over what CyexsDock 1.x kept: notes, tasks, coming calendar entries,
-//! the weather's town, the dock's pins and folders, starting with Windows and
-//! the settings that mean the same here. Once, at the first start. The old file is only
-//! read, and nothing that is already here is written over.
+//! the weather's town, the CalDAV account, the dock's pins and folders,
+//! starting with Windows and the settings that mean the same here. Once, at
+//! the first start. The old file is only read, and nothing that is already here is written over.
 
 use std::path::Path;
 
@@ -136,6 +136,18 @@ fn stacks(settings: &Value) -> Vec<String> {
     list(settings, "nectar-dock-stacks").iter().filter_map(|s| words(s, "path")).filter(|p| Path::new(p).is_dir()).collect()
 }
 
+/// The CalDAV account 1.x followed; its password is in Windows' Credential
+/// Manager.
+fn bring_account(settings: &Value) {
+    if words(settings, "nectar-caldav-enabled").as_deref() != Some("true") {
+        return;
+    }
+    let (Some(server), Some(user)) = (words(settings, "nectar-caldav-url"), words(settings, "nectar-caldav-username")) else { return };
+    if let Some(password) = crate::ai::chat::keys::read_at(&format!("{user}.Cyexs CalDAV")) {
+        crate::calendar::feeds::bring_account(&server, &user, &password);
+    }
+}
+
 /// The settings with the same meaning here: table, key and TOML value. What
 /// 1.x never wrote, or this version doesn't know, stays as it is here.
 fn same_settings(old: &Value) -> Vec<(&'static str, &'static str, &'static str)> {
@@ -236,6 +248,7 @@ fn move_all() {
     if !dir.join(DONE).exists() && old.exists() {
         let settings = json(&old);
         bring_settings(&settings);
+        bring_account(&settings);
         bring_pins(&old.with_file_name("pinned_apps.json"), &settings);
         take_over_start();
     }

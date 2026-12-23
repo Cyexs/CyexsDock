@@ -35,6 +35,7 @@ Animation speed	アニメーションの速度
 Anime	アニメ
 Answering…	回答中…
 App	アプリ
+App password	アプリ パスワード
 Appearance	外観
 Apps listed in the Task Manager tab	タスク マネージャー タブに表示するアプリの数
 Apps not kept	除外するアプリ
@@ -174,6 +175,7 @@ Empty pill	空のピル
 End	終了
 End task	タスクの終了
 Energy saver	省エネ機能
+Enter an https:// address, your username and the app password.	https:// のアドレス、ユーザー名、アプリ パスワードを入力してください。
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter で開く  ·  Ctrl+Enter でフォルダーを表示  ·  Esc で閉じる
 Euro	ユーロ
 Events from the calendars you use	使っているカレンダーの予定
@@ -225,7 +227,7 @@ GitHub couldn't be asked	GitHub に問い合わせできませんでした
 Glass	ガラス
 Go on: {}	続ける：{}
 Gold (gram)	金(グラム)
-Google Calendar, Outlook or Todoist, by their secret link	Google カレンダー、Outlook、Todoist を非公開リンクで追加
+Google Calendar, Outlook, Todoist or a CalDAV account	Google カレンダー、Outlook、Todoist、または CalDAV アカウント
 Graphite	グラファイト
 Half gold coin	1/2金貨
 Hang from the edge like the notch, or float above it	ノッチのように端に付けるか、端から浮かせるか
@@ -305,6 +307,7 @@ Lyrics on closed island	閉じたアイランドに歌詞を表示
 Maghrib	マグリブ
 Magnifier	拡大鏡
 Main screen	メイン画面
+Make an app password in your account's security settings there.	サーバー側のアカウントのセキュリティ設定でアプリ パスワードを作成します。
 Make it…	変換先…
 Make them… (one PDF for all)	変換先…（PDF は 1 つにまとめます）
 Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Wi-Fi アダプターがありません
 No answer came	回答がありませんでした
 No app is playing sound	音を再生しているアプリはありません
 No app matches	一致するアプリはありません
+No calendars were found at that address.	そのアドレスにカレンダーが見つかりませんでした。
 No connection	接続がありません
 No lyrics for this track	この曲の歌詞はありません
 No matches	一致する項目はありません
@@ -507,6 +511,7 @@ Search on the dock	ドックの検索
 Search the web for “{}”	「{}」を Web で検索
 Second screen only	セカンド スクリーンのみ
 Secured	セキュリティ保護あり
+Server address	サーバーのアドレス
 Set up	設定
 Settings	設定
 Settings and clipboard history live here	設定とクリップボードの履歴がここに保存されます
@@ -590,6 +595,8 @@ The one playing	再生中のアプリ
 The picture service didn't answer	画像サービスから応答がありません
 The prayer times couldn't be fetched	礼拝時刻を取得できませんでした
 The prices couldn't be fetched	価格を取得できませんでした
+The server didn't answer: check the address and the internet connection.	サーバーから応答がありません。アドレスとインターネット接続を確認してください。
+The server refused the username or password. Many servers need an app password here.	ユーザー名またはパスワードが拒否されました。多くのサーバーではアプリ パスワードが必要です。
 The service is busy. Try again in a moment.	サービスが混み合っています。少し待ってからもう一度お試しください。
 The shelf is full	シェルフがいっぱいです
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
@@ -666,6 +673,7 @@ Updated	更新しました
 Updates	更新
 Updates come from the Microsoft Store	更新は Microsoft Store から配信されます
 Use CyexsDock's taskbar	CyexsDock のタスクバーを使う
+Username	ユーザー名
 VPN	VPN
 Version {}	バージョン {}
 Violet	バイオレット
@@ -730,6 +738,7 @@ With more than one screen	複数の画面があるとき
 Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
 Without it, the strip lights up only under the pointer	オフにすると、ポインターを合わせたときだけ光ります
 Working on it…	処理中…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Nextcloud、iCloud、Fastmail などの CalDAV サーバーで使えます。
 Write something down…	何か書き留めましょう…
 W{}	第 {} 週
 Yesterday	昨日

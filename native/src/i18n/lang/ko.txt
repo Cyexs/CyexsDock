@@ -35,6 +35,7 @@ Animation speed	애니메이션 속도
 Anime	애니
 Answering…	답변 중…
 App	앱
+App password	앱 비밀번호
 Appearance	외관
 Apps listed in the Task Manager tab	작업 관리자 탭에 표시되는 앱
 Apps not kept	제외된 앱
@@ -174,6 +175,7 @@ Empty pill	빈 캡슐
 End	끝내기
 End task	작업 끝내기
 Energy saver	에너지 절약
+Enter an https:// address, your username and the app password.	https:// 주소, 사용자 이름, 앱 비밀번호를 입력하세요.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: 열기  ·  Ctrl+Enter: 폴더 표시  ·  Esc: 닫기
 Euro	유로
 Events from the calendars you use	사용하는 캘린더의 일정
@@ -225,7 +227,7 @@ GitHub couldn't be asked	GitHub에 확인할 수 없습니다
 Glass	유리
 Go on: {}	계속: {}
 Gold (gram)	금 (그램)
-Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook, Todoist의 비공개 링크로
+Google Calendar, Outlook, Todoist or a CalDAV account	Google 캘린더, Outlook, Todoist 또는 CalDAV 계정
 Graphite	그래파이트
 Half gold coin	1/2 금화
 Hang from the edge like the notch, or float above it	노치처럼 가장자리에 붙이거나 위에 띄웁니다
@@ -305,6 +307,7 @@ Lyrics on closed island	닫힌 아일랜드에 가사 표시
 Maghrib	마그리브
 Magnifier	돋보기
 Main screen	기본 화면
+Make an app password in your account's security settings there.	해당 계정의 보안 설정에서 앱 비밀번호를 만드세요.
 Make it…	변환 형식…
 Make them… (one PDF for all)	변환 형식… (모두 PDF 하나로)
 Maximised and snapped windows stop below it	최대화하거나 스냅한 창은 그 아래에서 멈춥니다
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Wi-Fi 어댑터 없음
 No answer came	답변이 오지 않았습니다
 No app is playing sound	소리를 내는 앱이 없습니다
 No app matches	일치하는 앱 없음
+No calendars were found at that address.	해당 주소에서 캘린더를 찾을 수 없습니다.
 No connection	연결 없음
 No lyrics for this track	이 곡의 가사가 없습니다
 No matches	일치 항목 없음
@@ -507,6 +511,7 @@ Search on the dock	독에 검색 표시
 Search the web for “{}”	웹에서 “{}” 검색
 Second screen only	두 번째 화면만
 Secured	보안
+Server address	서버 주소
 Set up	설정
 Settings	설정
 Settings and clipboard history live here	설정과 클립보드 기록이 여기에 저장됩니다
@@ -590,6 +595,8 @@ The one playing	재생 중인 앱
 The picture service didn't answer	사진 서비스가 응답하지 않습니다
 The prayer times couldn't be fetched	기도 시간을 가져오지 못했습니다
 The prices couldn't be fetched	가격을 가져오지 못했습니다
+The server didn't answer: check the address and the internet connection.	서버가 응답하지 않습니다. 주소와 인터넷 연결을 확인하세요.
+The server refused the username or password. Many servers need an app password here.	서버가 사용자 이름이나 비밀번호를 거부했습니다. 앱 비밀번호가 필요한 서버가 많습니다.
 The service is busy. Try again in a moment.	서비스가 혼잡합니다. 잠시 후 다시 시도하세요.
 The shelf is full	선반이 가득 찼습니다
 The update couldn't be put in place. Nothing has changed.	업데이트를 적용할 수 없습니다. 변경된 내용은 없습니다.
@@ -666,6 +673,7 @@ Updated	업데이트됨
 Updates	업데이트
 Updates come from the Microsoft Store	업데이트는 Microsoft Store에서 제공됩니다
 Use CyexsDock's taskbar	CyexsDock 작업 표시줄 사용
+Username	사용자 이름
 VPN	VPN
 Version {}	버전 {}
 Violet	바이올렛
@@ -730,6 +738,7 @@ With more than one screen	화면이 두 개 이상일 때
 Without it, right-click the island for Settings and Quit	없으면 아일랜드를 마우스 오른쪽 단추로 클릭해 설정과 종료
 Without it, the strip lights up only under the pointer	끄면 포인터를 올렸을 때만 표시됩니다
 Working on it…	처리 중…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Nextcloud, iCloud, Fastmail 및 기타 CalDAV 서버에서 작동합니다.
 Write something down…	메모를 입력하세요…
 W{}	{}주차
 Yesterday	어제

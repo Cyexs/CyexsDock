@@ -35,6 +35,7 @@ Animation speed	Vitesse d'animation
 Anime	Anime
 Answering…	Répond…
 App	Application
+App password	Mot de passe d’application
 Appearance	Apparence
 Apps listed in the Task Manager tab	Applications de l'onglet Gestionnaire des tâches
 Apps not kept	Applications exclues
@@ -174,6 +175,7 @@ Empty pill	Pilule vide
 End	Terminer
 End task	Fin de tâche
 Energy saver	Économiseur d'énergie
+Enter an https:// address, your username and the app password.	Saisissez une adresse https://, votre nom d’utilisateur et le mot de passe d’application.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Entrée ouvre  ·  Ctrl+Entrée affiche le dossier  ·  Échap ferme
 Euro	Euro
 Events from the calendars you use	Événements de vos calendriers
@@ -225,7 +227,7 @@ GitHub couldn't be asked	Impossible de contacter GitHub
 Glass	Verre
 Go on: {}	Continuer : {}
 Gold (gram)	Or (gramme)
-Google Calendar, Outlook or Todoist, by their secret link	Google Agenda, Outlook ou Todoist, via leur lien secret
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Agenda, Outlook, Todoist ou un compte CalDAV
 Graphite	Graphite
 Half gold coin	Demi d'or
 Hang from the edge like the notch, or float above it	Accroché au bord comme l'encoche, ou flottant au-dessus
@@ -305,6 +307,7 @@ Lyrics on closed island	Paroles sur l'îlot fermé
 Maghrib	Maghreb
 Magnifier	Loupe
 Main screen	Écran principal
+Make an app password in your account's security settings there.	Créez-y un mot de passe d’application dans la sécurité de votre compte.
 Make it…	Convertir en…
 Make them… (one PDF for all)	Convertir en… (un seul PDF)
 Maximised and snapped windows stop below it	Les fenêtres agrandies et ancrées s'arrêtent en dessous
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Aucune carte Wi-Fi
 No answer came	Aucune réponse n'est arrivée
 No app is playing sound	Aucune application ne joue de son
 No app matches	Aucune app ne correspond
+No calendars were found at that address.	Aucun calendrier trouvé à cette adresse.
 No connection	Pas de connexion
 No lyrics for this track	Pas de paroles pour ce titre
 No matches	Aucun résultat
@@ -507,6 +511,7 @@ Search on the dock	Recherche sur le dock
 Search the web for “{}”	Rechercher « {} » sur le web
 Second screen only	Deuxième écran uniquement
 Secured	Sécurisé
+Server address	Adresse du serveur
 Set up	Configurer
 Settings	Paramètres
 Settings and clipboard history live here	Les paramètres et l'historique du Presse-papiers sont stockés ici
@@ -590,6 +595,8 @@ The one playing	Lecteur actif
 The picture service didn't answer	Le service d'images ne répond pas
 The prayer times couldn't be fetched	Impossible de récupérer les heures de prière
 The prices couldn't be fetched	Impossible de récupérer les prix
+The server didn't answer: check the address and the internet connection.	Le serveur n’a pas répondu : vérifiez l’adresse et la connexion Internet.
+The server refused the username or password. Many servers need an app password here.	Le serveur a refusé l’identifiant ou le mot de passe. Il faut souvent un mot de passe d’application.
 The service is busy. Try again in a moment.	Le service est occupé. Réessayez dans un instant.
 The shelf is full	L'étagère est pleine
 The update couldn't be put in place. Nothing has changed.	Impossible d'installer la mise à jour. Rien n'a changé.
@@ -666,6 +673,7 @@ Updated	Mis à jour
 Updates	Mises à jour
 Updates come from the Microsoft Store	Les mises à jour viennent du Microsoft Store
 Use CyexsDock's taskbar	Utiliser la barre des tâches de CyexsDock
+Username	Nom d’utilisateur
 VPN	VPN
 Version {}	Version {}
 Violet	Violet
@@ -730,6 +738,7 @@ With more than one screen	Avec plusieurs écrans
 Without it, right-click the island for Settings and Quit	Sans elle, clic droit sur l'île pour Paramètres et Quitter
 Without it, the strip lights up only under the pointer	Sans elle, la bande ne s'allume que sous le pointeur
 Working on it…	En cours…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Fonctionne avec Nextcloud, iCloud, Fastmail et d’autres serveurs CalDAV.
 Write something down…	Notez quelque chose…
 W{}	S{}
 Yesterday	Hier

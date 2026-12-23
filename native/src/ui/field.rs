@@ -75,6 +75,8 @@ pub struct Field {
     selected: bool,
     /// The most characters it takes.
     most: usize,
+    /// A password: dots stand for its letters.
+    secret: bool,
 }
 
 impl Default for Field {
@@ -86,7 +88,12 @@ impl Default for Field {
 impl Field {
     /// A field for longer texts than usual.
     pub fn with_room(most: usize) -> Field {
-        Field { text: String::new(), keys: Keyboard::default(), selected: false, most }
+        Field { text: String::new(), keys: Keyboard::default(), selected: false, most, secret: false }
+    }
+
+    /// A field for a password.
+    pub fn secret(most: usize) -> Field {
+        Field { secret: true, ..Field::with_room(most) }
     }
 
     /// Being typed into, for a picture: without a window.
@@ -151,7 +158,9 @@ impl Field {
     /// The text (or `hint` while empty and unused) in `r`, with a caret.
     pub fn draw(&self, p: &mut Painter, r: RectF, hint: &str, size: f32) {
         let hinting = self.text.is_empty() && !self.active();
-        let (text, color) = if hinting { (hint, p.theme.subtext) } else { (self.text.as_str(), p.theme.text) };
+        let dots = if self.secret { "\u{2022}".repeat(self.text.chars().count()) } else { String::new() };
+        let shown = if self.secret { dots.as_str() } else { self.text.as_str() };
+        let (text, color) = if hinting { (hint, p.theme.subtext) } else { (shown, p.theme.text) };
         let st = TextStyle { size, color, ..TextStyle::default() };
         let tw = p.text_width(text, &st).ceil();
         // Too long while typing: its end shows, where the typing is.

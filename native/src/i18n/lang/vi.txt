@@ -35,6 +35,7 @@ Animation speed	Tốc độ hoạt ảnh
 Anime	Anime
 Answering…	Đang trả lời…
 App	Ứng dụng
+App password	Mật khẩu ứng dụng
 Appearance	Giao diện
 Apps listed in the Task Manager tab	Ứng dụng hiển thị trong tab Trình quản lý tác vụ
 Apps not kept	Ứng dụng bị loại trừ
@@ -174,6 +175,7 @@ Empty pill	Dạng con nhộng trống
 End	Kết thúc
 End task	Kết thúc tác vụ
 Energy saver	Trình tiết kiệm năng lượng
+Enter an https:// address, your username and the app password.	Nhập địa chỉ https://, tên người dùng và mật khẩu ứng dụng.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter để mở  ·  Ctrl+Enter hiện thư mục  ·  Esc để đóng
 Euro	Euro
 Events from the calendars you use	Sự kiện từ các lịch bạn dùng
@@ -225,7 +227,7 @@ GitHub couldn't be asked	Không thể kết nối với GitHub
 Glass	Kính
 Go on: {}	Tiếp tục: {}
 Gold (gram)	Vàng (gam)
-Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook hoặc Todoist, qua liên kết bí mật của chúng
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Lịch, Outlook, Todoist hoặc tài khoản CalDAV
 Graphite	Than chì
 Half gold coin	Xu vàng ½
 Hang from the edge like the notch, or float above it	Treo từ cạnh như notch, hoặc nổi phía trên
@@ -305,6 +307,7 @@ Lyrics on closed island	Lời bài hát trên đảo đóng
 Maghrib	Maghrib
 Magnifier	Kính lúp
 Main screen	Màn hình chính
+Make an app password in your account's security settings there.	Tạo mật khẩu ứng dụng trong cài đặt bảo mật của tài khoản ở đó.
 Make it…	Chuyển sang…
 Make them… (one PDF for all)	Chuyển sang… (gộp thành một tệp PDF)
 Maximised and snapped windows stop below it	Cửa sổ phóng to và cửa sổ gắn cạnh sẽ dừng bên dưới nó
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Không có bộ điều hợp Wi-Fi
 No answer came	Không có câu trả lời
 No app is playing sound	Không có ứng dụng nào đang phát âm thanh
 No app matches	Không có ứng dụng nào khớp
+No calendars were found at that address.	Không tìm thấy lịch nào ở địa chỉ đó.
 No connection	Không có kết nối
 No lyrics for this track	Không có lời cho bài hát này
 No matches	Không có kết quả khớp
@@ -507,6 +511,7 @@ Search on the dock	Tìm kiếm trên thanh dock
 Search the web for “{}”	Tìm “{}” trên web
 Second screen only	Chỉ màn hình thứ hai
 Secured	Có bảo mật
+Server address	Địa chỉ máy chủ
 Set up	Thiết lập
 Settings	Cài đặt
 Settings and clipboard history live here	Cài đặt và lịch sử bảng nhớ tạm được lưu ở đây
@@ -590,6 +595,8 @@ The one playing	Ứng dụng đang phát nhạc
 The picture service didn't answer	Dịch vụ ảnh không phản hồi
 The prayer times couldn't be fetched	Không lấy được giờ cầu nguyện
 The prices couldn't be fetched	Không lấy được giá
+The server didn't answer: check the address and the internet connection.	Máy chủ không trả lời: hãy kiểm tra địa chỉ và kết nối internet.
+The server refused the username or password. Many servers need an app password here.	Máy chủ từ chối tên người dùng hoặc mật khẩu. Nhiều máy chủ cần mật khẩu ứng dụng.
 The service is busy. Try again in a moment.	Dịch vụ đang bận. Hãy thử lại sau giây lát.
 The shelf is full	Ngăn tệp đã đầy
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
@@ -666,6 +673,7 @@ Updated	Đã cập nhật
 Updates	Cập nhật
 Updates come from the Microsoft Store	Bản cập nhật đến từ Microsoft Store
 Use CyexsDock's taskbar	Dùng thanh tác vụ của CyexsDock
+Username	Tên người dùng
 VPN	VPN
 Version {}	Phiên bản {}
 Violet	Tím
@@ -730,6 +738,7 @@ With more than one screen	Khi có nhiều hơn một màn hình
 Without it, right-click the island for Settings and Quit	Khi tắt, nhấp chuột phải vào đảo để mở Cài đặt và Thoát
 Without it, the strip lights up only under the pointer	Nếu không bật, dải chỉ sáng lên dưới con trỏ
 Working on it…	Đang xử lý…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Dùng được với Nextcloud, iCloud, Fastmail và các máy chủ CalDAV khác.
 Write something down…	Ghi gì đó xuống…
 W{}	Tuần {}
 Yesterday	Hôm qua

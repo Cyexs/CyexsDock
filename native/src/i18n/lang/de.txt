@@ -35,6 +35,7 @@ Animation speed	Animationstempo
 Anime	Anime
 Answering…	Antwortet…
 App	App
+App password	App-Passwort
 Appearance	Darstellung
 Apps listed in the Task Manager tab	Apps im Tab „Task-Manager“
 Apps not kept	Ausgeschlossene Apps
@@ -174,6 +175,7 @@ Empty pill	Leere Pille
 End	Beenden
 End task	Task beenden
 Energy saver	Energiesparmodus
+Enter an https:// address, your username and the app password.	Gib eine https://-Adresse, deinen Benutzernamen und das App-Passwort ein.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Eingabe öffnet  ·  Strg+Eingabe zeigt den Ordner  ·  Esc schließt
 Euro	Euro
 Events from the calendars you use	Termine aus Ihren Kalendern
@@ -225,7 +227,7 @@ GitHub couldn't be asked	GitHub ist nicht erreichbar
 Glass	Glas
 Go on: {}	Weiter: {}
 Gold (gram)	Gold (Gramm)
-Google Calendar, Outlook or Todoist, by their secret link	Google Kalender, Outlook oder Todoist über ihren geheimen Link
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Kalender, Outlook, Todoist oder ein CalDAV-Konto
 Graphite	Graphit
 Half gold coin	Halbe Goldmünze
 Hang from the edge like the notch, or float above it	Am Rand hängend wie die Notch oder darüber schwebend
@@ -305,6 +307,7 @@ Lyrics on closed island	Songtexte auf geschlossener Insel
 Maghrib	Maghrib
 Magnifier	Bildschirmlupe
 Main screen	Hauptbildschirm
+Make an app password in your account's security settings there.	Erstelle dort in den Sicherheitseinstellungen deines Kontos ein App-Passwort.
 Make it…	Umwandeln in…
 Make them… (one PDF for all)	Umwandeln in… (ein PDF für alle)
 Maximised and snapped windows stop below it	Maximierte und angedockte Fenster enden darunter
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Kein WLAN-Adapter
 No answer came	Es kam keine Antwort
 No app is playing sound	Keine App gibt Ton aus
 No app matches	Keine App passt
+No calendars were found at that address.	Unter dieser Adresse wurden keine Kalender gefunden.
 No connection	Keine Verbindung
 No lyrics for this track	Kein Songtext für diesen Titel
 No matches	Keine Treffer
@@ -507,6 +511,7 @@ Search on the dock	Suche im Dock
 Search the web for “{}”	Im Web nach „{}“ suchen
 Second screen only	Nur zweiter Bildschirm
 Secured	Gesichert
+Server address	Serveradresse
 Set up	Einrichten
 Settings	Einstellungen
 Settings and clipboard history live here	Hier liegen Einstellungen und Zwischenablageverlauf
@@ -590,6 +595,8 @@ The one playing	Aktiver Player
 The picture service didn't answer	Der Bilderdienst antwortet nicht
 The prayer times couldn't be fetched	Die Gebetszeiten konnten nicht geladen werden
 The prices couldn't be fetched	Die Preise konnten nicht geladen werden
+The server didn't answer: check the address and the internet connection.	Der Server hat nicht geantwortet: Prüfe Adresse und Internetverbindung.
+The server refused the username or password. Many servers need an app password here.	Der Server hat Benutzername oder Passwort abgelehnt. Oft ist hier ein App-Passwort nötig.
 The service is busy. Try again in a moment.	Der Dienst ist ausgelastet. Versuchen Sie es gleich noch einmal.
 The shelf is full	Die Ablage ist voll
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.
@@ -666,6 +673,7 @@ Updated	Aktualisiert
 Updates	Updates
 Updates come from the Microsoft Store	Updates kommen aus dem Microsoft Store
 Use CyexsDock's taskbar	Taskleiste von CyexsDock verwenden
+Username	Benutzername
 VPN	VPN
 Version {}	Version {}
 Violet	Violett
@@ -730,6 +738,7 @@ With more than one screen	Mit mehreren Bildschirmen
 Without it, right-click the island for Settings and Quit	Ohne es: Rechtsklick auf die Insel für Einstellungen und Beenden
 Without it, the strip lights up only under the pointer	Ohne sie leuchtet der Streifen nur unter dem Zeiger auf
 Working on it…	Wird ausgeführt…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Funktioniert mit Nextcloud, iCloud, Fastmail und anderen CalDAV-Servern.
 Write something down…	Etwas notieren…
 W{}	KW {}
 Yesterday	Gestern

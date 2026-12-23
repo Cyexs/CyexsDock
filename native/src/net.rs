@@ -14,6 +14,7 @@ use windows::Win32::Foundation::E_ABORT;
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::core::{Error, HSTRING, Result, h};
 
+use crate::calendar::caldav::Answer;
 use crate::log;
 
 const USER_AGENT: &str = "CyexsDock";
@@ -45,7 +46,18 @@ pub struct Net(HttpClient);
 
 impl Net {
     pub fn new() -> Result<Net> {
+        Self::with(true)
+    }
+
+    /// One that is told of a redirect instead of following it: what it sends
+    /// along is for one server only.
+    pub fn staying() -> Result<Net> {
+        Self::with(false)
+    }
+
+    fn with(redirects: bool) -> Result<Net> {
         let filter = HttpBaseProtocolFilter::new()?;
+        filter.SetAllowAutoRedirect(redirects)?;
         filter.SetAllowUI(false)?;
         // Windows' own unpacking fails on the weather service's compressed
         // answers (0x80072F8F: decoding failed), so plain ones are asked for.
@@ -98,6 +110,28 @@ impl Net {
             reader.ReadBytes(&mut bytes)?;
             piece(ok, &bytes);
         }
+    }
+
+    /// A question to a calendar server; an answer longer than `most` is an error.
+    pub fn dav(&self, method: &str, url: &str, headers: &[(&str, String)], xml: &str, most: usize) -> Result<Answer> {
+        let go_on = || false;
+        let req = self.ask(HttpMethod::Create(&HSTRING::from(method))?, url, headers)?;
+        req.SetContent(&HttpStringContent::CreateFromStringWithEncodingAndMediaType(&HSTRING::from(xml), UnicodeEncoding::Utf8, h!("application/xml"))?)?;
+        let resp = wait!(self.0.SendRequestWithOptionAsync(&req, HttpCompletionOption::ResponseHeadersRead)?, go_on, FIRST_SIGN);
+        let to = resp.Headers()?.Location().and_then(|u| u.AbsoluteUri()).ok().map(|u| u.to_string_lossy());
+        let reader = DataReader::CreateDataReader(&resp.Content()?.ReadAsInputStreamAsync()?.join()?)?;
+        reader.SetInputStreamOptions(InputStreamOptions::Partial)?;
+        let body = read_capped(
+            || {
+                let n = wait!(reader.LoadAsync(PIECE)?, go_on, FIRST_SIGN);
+                let mut piece = vec![0u8; n as usize];
+                reader.ReadBytes(&mut piece)?;
+                Ok(piece)
+            },
+            most as u32,
+        )?;
+        let body = body.ok_or_else(|| Error::from_hresult(E_ABORT))?;
+        Ok(Answer { status: resp.StatusCode()?.0 as u32, to, body: String::from_utf8_lossy(&body).into_owned() })
     }
 
     pub fn json(&self, url: &str) -> Result<Option<serde_json::Value>> {
@@ -218,6 +252,31 @@ mod tests {
         assert_eq!(asked, 3, "stopped at the chunk that went over");
         let mut parts = vec![vec![1u8, 2], vec![3], vec![]].into_iter();
         assert_eq!(read_capped(|| Ok(parts.next().unwrap_or_default()), 3).unwrap(), Some(vec![1, 2, 3]), "exactly the most is fine");
+    }
+
+    #[test]
+    fn a_calendar_server_is_asked_as_told_and_a_redirect_is_not_followed() {
+        use std::io::{Read, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/dav/", server.local_addr().unwrap());
+        let heard = std::thread::spawn(move || {
+            let (mut s, _) = server.accept().unwrap();
+            let mut got = Vec::new();
+            let mut piece = [0u8; 4096];
+            while !String::from_utf8_lossy(&got).ends_with("<ask/>") {
+                let n = s.read(&mut piece).unwrap();
+                assert!(n > 0, "closed early: {}", String::from_utf8_lossy(&got));
+                got.extend_from_slice(&piece[..n]);
+            }
+            s.write_all(b"HTTP/1.1 301 Moved\r\nLocation: /other/\r\nContent-Length: 5\r\nConnection: close\r\n\r\nmoved").unwrap();
+            String::from_utf8(got).unwrap()
+        });
+        let headers = [("Authorization", "Basic YTpi".to_string()), ("Depth", "0".to_string())];
+        let a = Net::staying().unwrap().dav("PROPFIND", &url, &headers, "<ask/>", 1000).unwrap();
+        assert_eq!((a.status, a.body.as_str()), (301, "moved"));
+        assert!(a.to.is_some_and(|t| t.ends_with("/other/")));
+        let heard = heard.join().unwrap();
+        assert!(heard.starts_with("PROPFIND /dav/ HTTP/1.1") && heard.contains("Authorization: Basic YTpi") && heard.contains("Depth: 0"), "{heard}");
     }
 
     #[test]

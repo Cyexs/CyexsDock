@@ -28,6 +28,7 @@ Animation speed
 Anime
 Answering…
 App
+App password
 Appearance
 Apps listed in the Task Manager tab
 Apps not kept
@@ -167,6 +168,7 @@ Empty pill
 End
 End task
 Energy saver
+Enter an https:// address, your username and the app password.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Euro
 Events from the calendars you use
@@ -218,7 +220,7 @@ GitHub couldn't be asked
 Glass
 Go on: {}
 Gold (gram)
-Google Calendar, Outlook or Todoist, by their secret link
+Google Calendar, Outlook, Todoist or a CalDAV account
 Graphite
 Half gold coin
 Hang from the edge like the notch, or float above it
@@ -298,6 +300,7 @@ Lyrics on closed island
 Maghrib
 Magnifier
 Main screen
+Make an app password in your account's security settings there.
 Make it…
 Make them… (one PDF for all)
 Maximised and snapped windows stop below it
@@ -353,6 +356,7 @@ No Wi-Fi adapter
 No answer came
 No app is playing sound
 No app matches
+No calendars were found at that address.
 No connection
 No lyrics for this track
 No matches
@@ -500,6 +504,7 @@ Search on the dock
 Search the web for “{}”
 Second screen only
 Secured
+Server address
 Set up
 Settings
 Settings and clipboard history live here
@@ -583,6 +588,8 @@ The one playing
 The picture service didn't answer
 The prayer times couldn't be fetched
 The prices couldn't be fetched
+The server didn't answer: check the address and the internet connection.
+The server refused the username or password. Many servers need an app password here.
 The service is busy. Try again in a moment.
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
@@ -659,6 +666,7 @@ Updated
 Updates
 Updates come from the Microsoft Store
 Use CyexsDock's taskbar
+Username
 VPN
 Version {}
 Violet
@@ -723,6 +731,7 @@ With more than one screen
 Without it, right-click the island for Settings and Quit
 Without it, the strip lights up only under the pointer
 Working on it…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.
 Write something down…
 W{}
 Yesterday

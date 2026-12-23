@@ -35,6 +35,7 @@ Animation speed	Velocidad de animación
 Anime	Anime
 Answering…	Respondiendo…
 App	Aplicación
+App password	Contraseña de aplicación
 Appearance	Apariencia
 Apps listed in the Task Manager tab	Aplicaciones de la pestaña Administrador de tareas
 Apps not kept	Apps excluidas
@@ -174,6 +175,7 @@ Empty pill	Píldora vacía
 End	Finalizar
 End task	Finalizar tarea
 Energy saver	Ahorro de energía
+Enter an https:// address, your username and the app password.	Escribe una dirección https://, tu usuario y la contraseña de aplicación.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Entrar abre  ·  Ctrl+Entrar muestra la carpeta  ·  Esc cierra
 Euro	Euro
 Events from the calendars you use	Eventos de los calendarios que usas
@@ -225,7 +227,7 @@ GitHub couldn't be asked	No se pudo consultar GitHub
 Glass	Cristal
 Go on: {}	Continuar: {}
 Gold (gram)	Oro (gramo)
-Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook o Todoist, con su vínculo secreto
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Calendar, Outlook, Todoist o una cuenta CalDAV
 Graphite	Grafito
 Half gold coin	Medio de oro
 Hang from the edge like the notch, or float above it	Pegado al borde como la muesca, o flotando sobre él
@@ -305,6 +307,7 @@ Lyrics on closed island	Letras en la isla cerrada
 Maghrib	Magrib
 Magnifier	Lupa
 Main screen	Pantalla principal
+Make an app password in your account's security settings there.	Crea allí una contraseña de aplicación en la seguridad de tu cuenta.
 Make it…	Convertir en…
 Make them… (one PDF for all)	Convertir en… (un PDF para todas)
 Maximised and snapped windows stop below it	Las ventanas maximizadas y acopladas quedan debajo
@@ -360,6 +363,7 @@ No Wi-Fi adapter	No hay adaptador Wi-Fi
 No answer came	No llegó ninguna respuesta
 No app is playing sound	Ninguna aplicación está reproduciendo sonido
 No app matches	Ninguna app coincide
+No calendars were found at that address.	No se encontraron calendarios en esa dirección.
 No connection	Sin conexión
 No lyrics for this track	No hay letra para esta canción
 No matches	Sin resultados
@@ -507,6 +511,7 @@ Search on the dock	Búsqueda en el dock
 Search the web for “{}”	Buscar “{}” en la web
 Second screen only	Solo segunda pantalla
 Secured	Segura
+Server address	Dirección del servidor
 Set up	Configurar
 Settings	Configuración
 Settings and clipboard history live here	La configuración y el historial del portapapeles se guardan aquí
@@ -590,6 +595,8 @@ The one playing	En reproducción
 The picture service didn't answer	El servicio de imágenes no respondió
 The prayer times couldn't be fetched	No se pudieron obtener las horas de oración
 The prices couldn't be fetched	No se pudieron obtener los precios
+The server didn't answer: check the address and the internet connection.	El servidor no respondió: comprueba la dirección y la conexión a internet.
+The server refused the username or password. Many servers need an app password here.	El servidor rechazó el usuario o la contraseña. Muchos piden una contraseña de aplicación.
 The service is busy. Try again in a moment.	El servicio está ocupado. Inténtalo de nuevo en un momento.
 The shelf is full	El estante está lleno
 The update couldn't be put in place. Nothing has changed.	No se pudo aplicar la actualización. No ha cambiado nada.
@@ -666,6 +673,7 @@ Updated	Actualizado
 Updates	Actualizaciones
 Updates come from the Microsoft Store	Las actualizaciones llegan desde Microsoft Store
 Use CyexsDock's taskbar	Usar la barra de tareas de CyexsDock
+Username	Nombre de usuario
 VPN	VPN
 Version {}	Versión {}
 Violet	Violeta
@@ -730,6 +738,7 @@ With more than one screen	Con más de una pantalla
 Without it, right-click the island for Settings and Quit	Sin él, haz clic derecho en la isla para Configuración y Salir
 Without it, the strip lights up only under the pointer	Sin ella, la franja solo se ilumina bajo el puntero
 Working on it…	Trabajando en ello…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Funciona con Nextcloud, iCloud, Fastmail y otros servidores CalDAV.
 Write something down…	Escribe algo…
 W{}	S{}
 Yesterday	Ayer

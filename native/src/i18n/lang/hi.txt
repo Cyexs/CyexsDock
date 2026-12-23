@@ -35,6 +35,7 @@ Animation speed	एनिमेशन गति
 Anime	एनीमे
 Answering…	जवाब आ रहा है…
 App	ऐप
+App password	ऐप पासवर्ड
 Appearance	रूप
 Apps listed in the Task Manager tab	कार्य प्रबंधक टैब में दिखने वाले ऐप्स
 Apps not kept	बाहर रखे गए ऐप
@@ -174,6 +175,7 @@ Empty pill	खाली कैप्सूल
 End	समाप्त करें
 End task	कार्य समाप्त करें
 Energy saver	ऊर्जा बचतकर्ता
+Enter an https:// address, your username and the app password.	https:// पता, अपना उपयोगकर्ता नाम और ऐप पासवर्ड डालें।
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: खोलें  ·  Ctrl+Enter: फ़ोल्डर दिखाएँ  ·  Esc: बंद करें
 Euro	यूरो
 Events from the calendars you use	आपके कैलेंडर के इवेंट
@@ -225,7 +227,7 @@ GitHub couldn't be asked	GitHub से पूछा नहीं जा सक�
 Glass	ग्लास
 Go on: {}	जारी रखें: {}
 Gold (gram)	सोना (ग्राम)
-Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook या Todoist, उनके गुप्त लिंक से
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Calendar, Outlook, Todoist या CalDAV खाता
 Graphite	ग्रेफ़ाइट
 Half gold coin	आधा स्वर्ण सिक्का
 Hang from the edge like the notch, or float above it	नॉच की तरह किनारे से लटकाएँ या उसके ऊपर तैराएँ
@@ -305,6 +307,7 @@ Lyrics on closed island	बंद आइलैंड पर लिरिक्�
 Maghrib	मग़रिब
 Magnifier	आवर्धक
 Main screen	मुख्य स्क्रीन
+Make an app password in your account's security settings there.	वहाँ अपने खाते की सुरक्षा सेटिंग में ऐप पासवर्ड बनाएँ।
 Make it…	इसे बनाएँ…
 Make them… (one PDF for all)	इन्हें बनाएँ… (सभी का एक PDF)
 Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
@@ -360,6 +363,7 @@ No Wi-Fi adapter	कोई Wi-Fi एडैप्टर नहीं
 No answer came	कोई जवाब नहीं आया
 No app is playing sound	कोई ऐप आवाज़ नहीं चला रहा
 No app matches	कोई ऐप नहीं मिला
+No calendars were found at that address.	उस पते पर कोई कैलेंडर नहीं मिला।
 No connection	कनेक्शन नहीं है
 No lyrics for this track	इस गाने के बोल नहीं हैं
 No matches	कोई मिलान नहीं
@@ -507,6 +511,7 @@ Search on the dock	डॉक पर खोज
 Search the web for “{}”	वेब पर “{}” खोजें
 Second screen only	केवल दूसरी स्क्रीन
 Secured	सुरक्षित
+Server address	सर्वर का पता
 Set up	सेट करें
 Settings	सेटिंग्स
 Settings and clipboard history live here	सेटिंग्स और क्लिपबोर्ड इतिहास यहाँ रहते हैं
@@ -590,6 +595,8 @@ The one playing	सक्रिय प्लेयर
 The picture service didn't answer	चित्र सेवा ने जवाब नहीं दिया
 The prayer times couldn't be fetched	नमाज़ का समय नहीं मिल सका
 The prices couldn't be fetched	कीमतें नहीं मिल सकीं
+The server didn't answer: check the address and the internet connection.	सर्वर ने जवाब नहीं दिया: पता और इंटरनेट कनेक्शन जाँचें।
+The server refused the username or password. Many servers need an app password here.	सर्वर ने उपयोगकर्ता नाम या पासवर्ड नहीं माना। कई सर्वर यहाँ ऐप पासवर्ड माँगते हैं।
 The service is busy. Try again in a moment.	सेवा व्यस्त है। थोड़ी देर में फिर कोशिश करें।
 The shelf is full	शेल्फ़ भर गया है
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
@@ -666,6 +673,7 @@ Updated	अपडेट हो गया
 Updates	अपडेट
 Updates come from the Microsoft Store	अपडेट Microsoft Store से आते हैं
 Use CyexsDock's taskbar	CyexsDock का टास्कबार उपयोग करें
+Username	उपयोगकर्ता नाम
 VPN	VPN
 Version {}	संस्करण {}
 Violet	बैंगनी
@@ -730,6 +738,7 @@ With more than one screen	एक से अधिक स्क्रीन ह�
 Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
 Without it, the strip lights up only under the pointer	इसके बिना पट्टी सिर्फ़ पॉइंटर के नीचे चमकती है
 Working on it…	काम चल रहा है…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Nextcloud, iCloud, Fastmail और अन्य CalDAV सर्वर के साथ काम करता है।
 Write something down…	कुछ लिखें…
 W{}	सप्ताह {}
 Yesterday	बीता कल

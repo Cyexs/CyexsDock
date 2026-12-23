@@ -35,6 +35,7 @@ Animation speed	Velocidade da animação
 Anime	Anime
 Answering…	Respondendo…
 App	Aplicativo
+App password	Senha de app
 Appearance	Aparência
 Apps listed in the Task Manager tab	Aplicativos listados na guia Gerenciador de Tarefas
 Apps not kept	Apps excluídos do histórico
@@ -174,6 +175,7 @@ Empty pill	Pílula vazia
 End	Finalizar
 End task	Finalizar tarefa
 Energy saver	Economia de energia
+Enter an https:// address, your username and the app password.	Digite um endereço https://, seu usuário e a senha de app.
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter abre  ·  Ctrl+Enter mostra a pasta  ·  Esc fecha
 Euro	Euro
 Events from the calendars you use	Eventos dos calendários que você usa
@@ -225,7 +227,7 @@ GitHub couldn't be asked	Não foi possível consultar o GitHub
 Glass	Vidro
 Go on: {}	Continuar: {}
 Gold (gram)	Ouro (grama)
-Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook ou Todoist, pelo link secreto
+Google Calendar, Outlook, Todoist or a CalDAV account	Google Agenda, Outlook, Todoist ou uma conta CalDAV
 Graphite	Grafite
 Half gold coin	Moeda de ouro ½
 Hang from the edge like the notch, or float above it	Preso à borda como o notch, ou flutuando acima dela
@@ -305,6 +307,7 @@ Lyrics on closed island	Letras na ilha fechada
 Maghrib	Maghrib
 Magnifier	Lupa
 Main screen	Tela principal
+Make an app password in your account's security settings there.	Crie lá uma senha de app nas configurações de segurança da sua conta.
 Make it…	Converter em…
 Make them… (one PDF for all)	Converter em… (um PDF para todas)
 Maximised and snapped windows stop below it	Janelas maximizadas e encaixadas ficam abaixo dela
@@ -360,6 +363,7 @@ No Wi-Fi adapter	Sem adaptador Wi-Fi
 No answer came	Nenhuma resposta chegou
 No app is playing sound	Nenhum aplicativo está tocando som
 No app matches	Nenhum app corresponde
+No calendars were found at that address.	Nenhum calendário foi encontrado nesse endereço.
 No connection	Sem conexão
 No lyrics for this track	Sem letra para esta faixa
 No matches	Nenhum resultado
@@ -507,6 +511,7 @@ Search on the dock	Pesquisa no dock
 Search the web for “{}”	Pesquisar “{}” na web
 Second screen only	Somente segunda tela
 Secured	Protegida
+Server address	Endereço do servidor
 Set up	Configurar
 Settings	Configurações
 Settings and clipboard history live here	As configurações e o histórico da área de transferência ficam aqui
@@ -590,6 +595,8 @@ The one playing	Player ativo
 The picture service didn't answer	O serviço de imagens não respondeu
 The prayer times couldn't be fetched	Não foi possível obter os horários de oração
 The prices couldn't be fetched	Não foi possível obter os preços
+The server didn't answer: check the address and the internet connection.	O servidor não respondeu: verifique o endereço e a conexão com a internet.
+The server refused the username or password. Many servers need an app password here.	O servidor recusou o usuário ou a senha. Muitos exigem uma senha de app.
 The service is busy. Try again in a moment.	O serviço está ocupado. Tente de novo em instantes.
 The shelf is full	A prateleira está cheia
 The update couldn't be put in place. Nothing has changed.	Não foi possível aplicar a atualização. Nada foi alterado.
@@ -666,6 +673,7 @@ Updated	Atualizado
 Updates	Atualizações
 Updates come from the Microsoft Store	As atualizações vêm da Microsoft Store
 Use CyexsDock's taskbar	Usar a barra de tarefas do CyexsDock
+Username	Nome de usuário
 VPN	VPN
 Version {}	Versão {}
 Violet	Violeta
@@ -730,6 +738,7 @@ With more than one screen	Com mais de uma tela
 Without it, right-click the island for Settings and Quit	Sem ele, clique com o botão direito na ilha para Configurações e Sair
 Without it, the strip lights up only under the pointer	Sem ela, a faixa só se acende sob o ponteiro
 Working on it…	Trabalhando nisso…
+Works with Nextcloud, iCloud, Fastmail and other CalDAV servers.	Funciona com Nextcloud, iCloud, Fastmail e outros servidores CalDAV.
 Write something down…	Anote algo…
 W{}	S{}
 Yesterday	Ontem
