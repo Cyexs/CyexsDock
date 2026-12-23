@@ -117,14 +117,14 @@ fn json(file: &Path) -> Value {
 }
 
 /// The dock's pins, as this version writes them: programs that are still
-/// there, and apps by their id. A web app is its browser started with
+/// there, and apps by their id while they `open`. A web app is its browser started with
 /// arguments, which only Windows' own pin (`windows`) of that name still holds.
-fn pins(old: &Value, windows: &[String]) -> Vec<String> {
+fn pins(old: &Value, windows: &[String], opens: impl Fn(&str) -> bool) -> Vec<String> {
     let entry = |a: &Value| {
         let path = words(a, "path")?;
         let id = path.trim_start_matches("shell:AppsFolder\\");
         if id.contains('!') && !id.contains('\\') {
-            return Some(format!("shell:AppsFolder\\{id}"));
+            return Some(format!("shell:AppsFolder\\{id}")).filter(|e| opens(e));
         }
         if let Some(name) = words(a, "args").filter(|args| args.contains("--app-id=")).and_then(|_| words(a, "name")) {
             let shortcut = windows.iter().find(|w| Path::new(w).file_stem().is_some_and(|s| s.eq_ignore_ascii_case(&name)));
@@ -209,7 +209,7 @@ fn bring_pins(old: &Path, settings: &Value) {
     use crate::settings::edit::{save_keys, toml_array};
     // Windows' own pins count as seen: only new ones are added to these.
     let seen = crate::taskbar::pins::import_windows_pins();
-    let mut list = pins(&json(old), &seen);
+    let mut list = pins(&json(old), &seen, crate::taskbar::icons::opens);
     let folders = stacks(settings);
     if list.is_empty() && folders.is_empty() {
         return;
@@ -308,10 +308,10 @@ mod tests {
         let exe = std::env::current_exe().unwrap().to_string_lossy().into_owned();
         let old = serde_json::json!([
             { "name": "A", "path": exe }, { "name": "B", "path": "C:\\gone\\b.exe" }, { "name": "C", "path": "Pkg_abc!App" },
-            { "name": "D", "path": "shell:AppsFolder\\Other_x!App" }, { "name": "E", "path": "nectar-settings" }, { "name": "F" }
+            { "name": "D", "path": "shell:AppsFolder\\Other_x!App" }, { "name": "E", "path": "nectar-settings" }, { "name": "G", "path": "Gone_x!App" }, { "name": "F" }
         ]);
-        assert_eq!(pins(&old, &[]), [exe.as_str(), "shell:AppsFolder\\Pkg_abc!App", "shell:AppsFolder\\Other_x!App"]);
-        assert!(pins(&Value::Null, &[]).is_empty());
+        assert_eq!(pins(&old, &[], |e| !e.contains("Gone")), [exe.as_str(), "shell:AppsFolder\\Pkg_abc!App", "shell:AppsFolder\\Other_x!App"]);
+        assert!(pins(&Value::Null, &[], |_| true).is_empty());
     }
 
     #[test]
@@ -319,7 +319,7 @@ mod tests {
         let exe = std::env::current_exe().unwrap().to_string_lossy().into_owned();
         let old = serde_json::json!([{ "name": "YouTube Music", "path": exe, "args": "--profile-directory=Default --app-id=abc" }, { "name": "Chrome", "path": exe, "args": "--source-shortcut-location=taskbar" }]);
         let windows = ["C:\\pins\\Chrome.lnk".to_string(), "C:\\pins\\YouTube Music.lnk".to_string()];
-        assert_eq!(pins(&old, &windows), [windows[1].as_str(), exe.as_str()]);
+        assert_eq!(pins(&old, &windows, |_| true), [windows[1].as_str(), exe.as_str()]);
     }
 
     #[test]
