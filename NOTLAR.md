@@ -1,5 +1,31 @@
 # Notlar
 
+## 2026-12-23 oturumu (dal: `yerli-temel`)
+
+### Yapılanlar
+- 2.0.0 yayınlandı (yerli sürüm, `native/`). Canlı dosyaların özeti ve imzası doğrulandı; site sayfası açık, indirme bağlantısı 2.0.0'a gidiyor.
+- GitHub testlerindeki çökme düzeltildi: testler `CoIncrementMTAUsage` çağırıyor ve tek tek çalışıyor. Dile bağlı varsayılan sekme testi de düzeltildi. GitHub testleri geçti.
+- Bellek bilgisi düzeltildi: yarım saat kullanımdan sonra 88 MB.
+- Sessiz kurulum masaüstü simgesi koymamıştı; kısayol elle eklendi.
+- Tanıtım videosu için dock, takvim ve AI sohbeti görselleri çizildi (`../site-malzemesi`), ölçülerle "Cyexs Dev." oturumuna gönderildi.
+- Görsel testleri 57ded26 ile kaydedildi; henüz gönderilmedi. Yerel testler: 1131 geçti, 0 hata.
+
+### Kararlar
+- Repo herkese açık kalıyor.
+- Gönderme, birleştirme ve yayın her seferinde kullanıcı onayıyla yapılır.
+- Her gerçek yayından sonra "Cyexs Dev." oturumuna haber verilir.
+- Tasarım kararları kullanıcıya sorulmaz, öneriyle ilerlenir.
+
+### Sıradaki işler
+1. 1.11.1'den 2.0.0'a Güncelle düğmesiyle geçişi dene (hiç denenmedi).
+2. Tüm kullanıcılar için kurulmuş 1.11.1'in üstüne 2.0.0 kurulumunu dene.
+3. Claude ve OpenAI anahtarıyla gerçek sohbet yanıtlarını dene.
+4. `yerli-temel` dalındaki yeni commit'leri onayla main'e al ve gönder.
+5. Yeni açılmış uygulamanın bellek kullanımını ölç.
+6. Sonraki özellikler: klasör yığınları, CalDAV, kedi, 1.x'ten kalan ayarlar.
+
+Aşağıdaki eski notlar 1.x sürümüne aittir.
+
 ## 2026-11-25 oturumu (dal: `kedi-maskot`, main'e birleştirilmedi, push yok)
 
 ### Yapılanlar
@@ -76,7 +102,7 @@
 
 ### Kararlar
 - Her gerçek yayından sonra "Cyexs Dev." oturumuna sürüm, dosya adı ve boyut gönderilecek.
-- Ekran görüntüsünde şehir adı (Yalova) bulanıklaştırılacak; görseller sitede reklam tasarımı gibi kullanılacak.
+- Ekran görüntüsünde şehir adı bulanıklaştırılacak; görseller sitede reklam tasarımı gibi kullanılacak.
 
 ### Sıradaki işler
 1. Win10 makinede gerçek test (hiç denenmedi).
