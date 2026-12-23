@@ -22,7 +22,7 @@
 - Tasarım kararları kullanıcıya sorulmaz, öneriyle ilerlenir.
 
 ### Sıradaki işler
-1. 1.11.1'den 2.0.0'a Güncelle düğmesiyle geçişi dene. 1.11.1 kurulumu yönetici izni istiyor; izin penceresi öne gelsin diye `C:\Users\mustafa\cyexs-gecis-deneme\1-kur.cmd` elle açılmalı. Kendi verisini geri koyan: `2-geri.cmd`.
+1. 1.11.1'den 2.0.0'a Güncelle düğmesiyle geçiş 24 Aralık 2026'da denendi: program ve sabitler geçti. Yayındaki 2.0.0 1.x'in diğer ayarlarını taşımıyor (c9b795c taşıyor). Web uygulaması sabitinin tarayıcıya dönüşmesi ve eski "Cyexs" kaldırma kaydının kalması düzeltildi, ama yeni kurulumla henüz denenmedi.
 2. Tüm kullanıcılar için kurulmuş 1.11.1'in üstüne 2.0.0 kurulumunu dene.
 3. Claude ve OpenAI anahtarıyla gerçek sohbet yanıtlarını dene (anahtarları kullanıcı girer).
 4. Yığınlara, CalDAV formuna ve kediye çalışan uygulamada bak.

@@ -18,6 +18,8 @@ SetCompressor /SOLID lzma
 !define NAME "CyexsDock"
 !define PROGRAM "cyexs.exe"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NAME}"
+; 1.x listed itself here as well.
+!define OLDKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Cyexs"
 
 Name "${NAME}"
 OutFile "${OUT}"
@@ -221,6 +223,10 @@ Section
   WriteRegDWORD SHCTX "${KEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   WriteRegDWORD SHCTX "${KEY}" "EstimatedSize" $0
+  ReadRegStr $0 SHCTX "${OLDKEY}" "InstallLocation"
+  ${If} $0 == $INSTDIR
+    DeleteRegKey SHCTX "${OLDKEY}"
+  ${EndIf}
 SectionEnd
 
 Function un.onInit
