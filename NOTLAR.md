@@ -1,31 +1,29 @@
 # Notlar
 
-## 2026-12-23 oturumu (dal: `yerli-temel`)
+## 2026-12-24 oturumu (dal: `yerli-temel`)
 
 ### Yapılanlar
-- 2.0.0 yayınlandı (yerli sürüm, `native/`). Canlı dosyaların özeti ve imzası doğrulandı; site sayfası açık, indirme bağlantısı 2.0.0'a gidiyor.
-- GitHub testlerindeki çökme düzeltildi: testler `CoIncrementMTAUsage` çağırıyor ve tek tek çalışıyor. Dile bağlı varsayılan sekme testi de düzeltildi. GitHub testleri geçti.
-- Bellek bilgisi düzeltildi: yarım saat kullanımdan sonra 88 MB.
-- Sessiz kurulum masaüstü simgesi koymamıştı; kısayol elle eklendi.
-- Tanıtım videosu için dock, takvim ve AI sohbeti görselleri çizildi (`../site-malzemesi`), ölçülerle "Cyexs Dev." oturumuna gönderildi.
-- Görsel testleri main'e alındı ve gönderildi.
-- Dock'ta klasör yığınları ve 1.x ayarlarının taşınması (c9b795c).
-- CalDAV takvimleri (0f77c22): Ayarlar > Takvim; 1.x'te bağlı hesap da taşınır. Yalnızca https. Gerçek bir hesapla başarılı giriş hiç denenmedi.
-- Kapalı çentikte kedi (78bc0bb): `[island] cat`, `cat_colour`, `cat_hat`; varsayılan açık. 20 saniyelik tek ölçümde yaklaşık 80 ms fazladan işlemci, 2,5 MB fazladan bellek.
-- Yeni açılmış 2.0.0'ın belleği: 38 MB (özel çalışma kümesi, iki süreç birlikte). Yarım saat kullanımdan sonra 88 MB.
-- Yerel testler: 1147 geçti, 0 hata.
+- 2.1.0 yayınlandı (v2.1.0, 7ab3486): kedi, klasör yığınları, CalDAV, 1.x'ten daha geniş geçiş. Canlı dosyalar ve güncelleme imzası doğrulandı, GitHub derlemesi geçti. "Cyexs Dev." oturumuna mesaj gönderildi; siteyi güncellediği görülmedi.
+- 1.x kaynağı ve eski dosyalar temizlendi (e7b4ef2).
+- 1.11.1'den 2.0.0'a Güncelle düğmesiyle geçiş denendi: çalıştı, ama 1.x ayarlarının çoğu taşınmadı. 2.1.0 taşıyor; gerçek kurulumla denendi.
+- Geçişte düzeltilenler: web uygulaması sabiti tarayıcıya dönüşüyordu, kurulu olmayan uygulama boş simge kalıyordu, eski "Cyexs" kaldırma kaydı duruyordu.
+- Yığın listesi yeni inen .exe'lerde dock'u 4,5 saniye donduruyordu. Simgeler artık dosya açılmadan, türüne göre alınıyor.
+- Yığın listesi, CalDAV formu ve kedi çalışan uygulamada görüldü. Yerel testler: 1149 geçti, 0 hata.
 
 ### Kararlar
 - Repo herkese açık kalıyor.
 - Gönderme, birleştirme ve yayın her seferinde kullanıcı onayıyla yapılır.
 - Her gerçek yayından sonra "Cyexs Dev." oturumuna haber verilir.
 - Tasarım kararları kullanıcıya sorulmaz, öneriyle ilerlenir.
+- `site-gorselleri` ve `site-malzemesi` silinmez.
+- 2.0.0'a zaten geçmiş olanların 1.x ayarları yeniden taşınmaz; sürüm notunda yazıyor.
 
 ### Sıradaki işler
-1. 2.1.0 24 Aralık 2026'da yayınlandı. 24 Aralık 2026'da gerçek kurulumla denendi: 1.x ayarları, web uygulaması sabiti ve klasör yığını taşındı, eski "Cyexs" kaldırma kaydı silindi. Yığın listesinin yeni inen .exe'lerde dock'u 4,5 saniye dondurması düzeltildi; liste, CalDAV formu ve kediyi sevme uygulamada görüldü. Gerçek CalDAV girişi denenmedi.
-2. Tüm kullanıcılar için kurulmuş 1.11.1'in üstüne 2.0.0 kurulumunu dene.
-3. Claude ve OpenAI anahtarıyla gerçek sohbet yanıtlarını dene (anahtarları kullanıcı girer).
-4. Yığınlara, CalDAV formuna ve kediye çalışan uygulamada bak.
-5. Bu özellikleri onayla main'e al, sonra yeni sürüm.
+1. 2.0.0'dan 2.1.0'a Güncelle düğmesiyle geçişi dene.
+2. Tüm kullanıcılar için kurulmuş 1.11.1'in üstüne 2.1.0 kurulumunu dene (yönetici iznini kullanıcı verir).
+3. Gerçek bir hesapla CalDAV girişini dene (bilgileri kullanıcı girer).
+4. Claude ve OpenAI anahtarıyla gerçek sohbet yanıtlarını dene (anahtarları kullanıcı girer).
+5. Yalnızca yerelde duran not commit'lerini onayla main'e gönder.
 
+Deneme betikleri ve ayar yedekleri: `C:\Users\mustafa\cyexs-gecis-deneme`.
 1.x notları ve planları git geçmişinde: `git show 47a0246:NOTLAR.md`, `git show 47a0246:docs/superpowers`.
