@@ -843,5 +843,16 @@
   "todos.empty": "Rien à faire",
   "todos.full": "Vous pouvez garder jusqu'à 300 tâches",
   "todos.calendarName": "À faire",
-  "todos.delete": "Supprimer"
+  "todos.delete": "Supprimer",
+  "panel.clipboard": "Presse-papiers",
+  "clip.search": "Rechercher dans le presse-papiers",
+  "clip.empty": "Ce que vous copiez apparaît ici",
+  "clip.noMatch": "Aucun résultat",
+  "clip.copied": "Copié",
+  "clip.pin": "Épingler",
+  "clip.unpin": "Désépingler",
+  "clip.delete": "Supprimer",
+  "clip.clear": "Vider",
+  "clip.clearConfirm": "Supprimer tout ce qui n'est pas épinglé ?",
+  "clip.failed": "Le presse-papiers est occupé, réessayez"
 }

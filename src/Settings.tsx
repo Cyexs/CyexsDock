@@ -252,6 +252,8 @@ function SettingsApp() {
               togglePanelShelf={settings.togglePanelShelf}
               panelNotes={settings.panelNotes}
               togglePanelNotes={settings.togglePanelNotes}
+              panelClipboard={settings.panelClipboard}
+              togglePanelClipboard={settings.togglePanelClipboard}
               panelStatus={settings.panelStatus}
               togglePanelStatus={settings.togglePanelStatus}
               panelOrder={settings.panelOrder}

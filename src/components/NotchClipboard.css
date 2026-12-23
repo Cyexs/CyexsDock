@@ -1,0 +1,96 @@
+/* Clipboard history notch panel. Shares .nn base styles from NotchNotes.css. */
+.nc-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-bottom: 6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06));
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+}
+
+.nc-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--nectar-text, white);
+  font: inherit;
+}
+
+.nc-list {
+  height: 210px;
+}
+
+.nc-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.nc-row:hover,
+.nc-row:focus-visible {
+  background: var(--nectar-group-bg, rgb(255 255 255 / 0.06));
+  outline: none;
+}
+
+.nc-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nc-thumb {
+  max-width: 96px;
+  max-height: 48px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.nc-size {
+  flex: 1;
+  font-size: 10px;
+  color: var(--nectar-text-muted, rgb(255 255 255 / 0.5));
+}
+
+.nc-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+}
+
+.nc-row:hover .nc-actions,
+.nc-row:focus-within .nc-actions,
+.nc-row.pinned .nc-actions {
+  opacity: 1;
+}
+
+/* A pinned row always shows its pin; the delete button waits for hover. */
+.nc-row.pinned:not(:hover) .nc-actions .nn-icon + .nn-icon {
+  visibility: hidden;
+}
+
+.nc-copied {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--nectar-highlight, #0a84ff);
+}
+
+.nc-clear {
+  align-self: flex-end;
+  margin-top: 4px;
+}

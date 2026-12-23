@@ -15,6 +15,7 @@ import {
   CalendarDays,
   Inbox,
   StickyNote,
+  ClipboardList,
   History,
   ListOrdered,
   ArrowDownUp,
@@ -51,6 +52,7 @@ const PANEL_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: n
   calendar: CalendarDays,
   shelf: Inbox,
   notes: StickyNote,
+  clipboard: ClipboardList,
 };
 import { SettingRow } from "./SettingRow";
 import { SettingSection } from "./SettingSection";
@@ -124,6 +126,8 @@ interface NotchTabProps {
   togglePanelShelf: () => void;
   panelNotes: boolean;
   togglePanelNotes: () => void;
+  panelClipboard: boolean;
+  togglePanelClipboard: () => void;
   panelStatus: boolean;
   togglePanelStatus: () => void;
   panelOrder: PanelId[] | null;
@@ -211,6 +215,8 @@ export function NotchTab({
   togglePanelShelf,
   panelNotes,
   togglePanelNotes,
+  panelClipboard,
+  togglePanelClipboard,
   panelStatus,
   togglePanelStatus,
   panelOrder,
@@ -494,8 +500,8 @@ export function NotchTab({
               return <Icon size={14} strokeWidth={2} />;
             }}
             onReorder={(order) => reorderPanels(order as PanelId[])}
-            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, notes: panelNotes, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
-            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, notes: togglePanelNotes, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
+            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, notes: panelNotes, clipboard: panelClipboard, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
+            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, notes: togglePanelNotes, clipboard: togglePanelClipboard, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
             onReset={panelOrder ? resetPanelOrder : undefined}
             resetLabel={t("notch.panelOrder.reset")}
           />

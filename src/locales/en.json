@@ -851,5 +851,16 @@
   "todos.empty": "Nothing to do",
   "todos.full": "You can keep up to 300 tasks",
   "todos.calendarName": "To-do",
-  "todos.delete": "Delete"
+  "todos.delete": "Delete",
+  "panel.clipboard": "Clipboard",
+  "clip.search": "Search clipboard",
+  "clip.empty": "What you copy shows up here",
+  "clip.noMatch": "No matches",
+  "clip.copied": "Copied",
+  "clip.pin": "Pin",
+  "clip.unpin": "Unpin",
+  "clip.delete": "Delete",
+  "clip.clear": "Clear",
+  "clip.clearConfirm": "Delete everything not pinned?",
+  "clip.failed": "The clipboard is busy, try again"
 }
