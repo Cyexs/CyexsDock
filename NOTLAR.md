@@ -8,7 +8,12 @@
 - Bellek bilgisi düzeltildi: yarım saat kullanımdan sonra 88 MB.
 - Sessiz kurulum masaüstü simgesi koymamıştı; kısayol elle eklendi.
 - Tanıtım videosu için dock, takvim ve AI sohbeti görselleri çizildi (`../site-malzemesi`), ölçülerle "Cyexs Dev." oturumuna gönderildi.
-- Görsel testleri 57ded26 ile kaydedildi; henüz gönderilmedi. Yerel testler: 1131 geçti, 0 hata.
+- Görsel testleri main'e alındı ve gönderildi.
+- Dock'ta klasör yığınları ve 1.x ayarlarının taşınması (c9b795c).
+- CalDAV takvimleri (0f77c22): Ayarlar > Takvim; 1.x'te bağlı hesap da taşınır. Yalnızca https. Gerçek bir hesapla başarılı giriş hiç denenmedi.
+- Kapalı çentikte kedi (78bc0bb): `[island] cat`, `cat_colour`, `cat_hat`; varsayılan açık. 20 saniyelik tek ölçümde yaklaşık 80 ms fazladan işlemci, 2,5 MB fazladan bellek.
+- Yeni açılmış 2.0.0'ın belleği: 38 MB (özel çalışma kümesi, iki süreç birlikte). Yarım saat kullanımdan sonra 88 MB.
+- Yerel testler: 1147 geçti, 0 hata.
 
 ### Kararlar
 - Repo herkese açık kalıyor.
@@ -17,12 +22,11 @@
 - Tasarım kararları kullanıcıya sorulmaz, öneriyle ilerlenir.
 
 ### Sıradaki işler
-1. 1.11.1'den 2.0.0'a Güncelle düğmesiyle geçişi dene (hiç denenmedi).
+1. 1.11.1'den 2.0.0'a Güncelle düğmesiyle geçişi dene. 1.11.1 kurulumu yönetici izni istiyor; izin penceresi öne gelsin diye `C:\Users\mustafa\cyexs-gecis-deneme\1-kur.cmd` elle açılmalı. Kendi verisini geri koyan: `2-geri.cmd`.
 2. Tüm kullanıcılar için kurulmuş 1.11.1'in üstüne 2.0.0 kurulumunu dene.
-3. Claude ve OpenAI anahtarıyla gerçek sohbet yanıtlarını dene.
-4. `yerli-temel` dalındaki yeni commit'leri onayla main'e al ve gönder.
-5. Yeni açılmış uygulamanın bellek kullanımını ölç.
-6. Sonraki özellikler: klasör yığınları, CalDAV, kedi, 1.x'ten kalan ayarlar.
+3. Claude ve OpenAI anahtarıyla gerçek sohbet yanıtlarını dene (anahtarları kullanıcı girer).
+4. Yığınlara, CalDAV formuna ve kediye çalışan uygulamada bak.
+5. Bu özellikleri onayla main'e al, sonra yeni sürüm.
 
 Aşağıdaki eski notlar 1.x sürümüne aittir.
 
