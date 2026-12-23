@@ -1303,7 +1303,11 @@ speed = \"quick\"
     #[test]
     fn empty_text_gives_defaults() {
         let c = parse("").unwrap();
-        assert_eq!(c.panels, PANELS);
+        // Prayer times and prices are there by themselves only on a Turkish Windows.
+        assert_eq!(usual_panels(crate::i18n::Lang::Tr), PANELS);
+        let elsewhere = usual_panels(crate::i18n::Lang::En);
+        assert!(TURKISH.iter().all(|p| !elsewhere.iter().any(|e| e == p)) && elsewhere.len() == PANELS.len() - TURKISH.len());
+        assert!(c.panels == PANELS || c.panels == elsewhere);
         assert_eq!(c.theme, crate::daylight::NAME);
         assert!(!c.music.lyrics);
         assert_eq!(c.clipboard.max_items, 200);
