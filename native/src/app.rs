@@ -95,6 +95,11 @@ const ACCENT_WAIT_MS: u32 = 300;
 const TIMER_LYRIC: usize = 16;
 /// The cat on the closed island moves.
 const TIMER_CAT: usize = 17;
+/// The closed island looks closed: its content comes back.
+const TIMER_REVEAL: usize = 18;
+/// How long the island takes to look closed. Its spring goes on for about
+/// half a second more, by a pixel or two; waiting for that left it empty.
+const REVEAL_MS: u32 = 200;
 /// The pointer moving over a scrolling tab wakes its bar this often at most (ms).
 const BAR_WAKE_MS: u64 = 500;
 const AREA_AGAIN_MS: u32 = 400;
@@ -1042,6 +1047,13 @@ impl App {
         // Clipping to the smaller target would cut the spring short.
         self.shrinking = animate && (size != SizeClass::Expanded || self.size == size)
             && (self.shrinking || target.width() < self.target_rect.width() || target.height() < self.target_rect.height());
+        unsafe {
+            if reveals_early(size, animate) {
+                SetTimer(Some(self.hwnd()), TIMER_REVEAL, REVEAL_MS, None);
+            } else {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_REVEAL);
+            }
+        }
         self.size = size;
         self.target_rect = target;
         self.area = area;
@@ -1122,7 +1134,7 @@ impl App {
         overlay::set_region(hwnd, region);
     }
 
-    /// A shape animation finished: fade the closed island's content back in.
+    /// A shape animation finished: the closed island catches the pointer again.
     fn finish_shrink(&mut self) {
         self.shape_animations = self.shape_animations.saturating_sub(1);
         if self.shape_animations != 0 {
@@ -1130,6 +1142,14 @@ impl App {
         }
         self.shrinking = false;
         self.sync_closed_input(true);
+        self.reveal();
+    }
+
+    /// Fades the closed island's content back in, at its new place.
+    fn reveal(&mut self) {
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_REVEAL);
+        }
         if let Err(e) = self.visual.settle_content() {
             log::debug(&format!("content settle failed: {e}"));
         }
@@ -2399,6 +2419,10 @@ impl App {
                 self.follow_work_area();
                 None
             }
+            WM_TIMER if wparam.0 == TIMER_REVEAL => {
+                self.reveal();
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == TIMER_CAT => {
                 if self.cat_now() == self.cat_pose {
                     self.time_cat();
@@ -2921,6 +2945,12 @@ const SPRING_ROOM: f32 = 24.0;
 /// How long the notch, opened from elsewhere, waits for the pointer.
 const DOCK_HOLD_MS: u64 = 5_000;
 
+/// Whether the content comes back when the island looks closed, before its
+/// spring has ended. The open island and popups fade theirs in at once.
+fn reveals_early(size: SizeClass, animate: bool) -> bool {
+    animate && size != SizeClass::Expanded && !size.is_popup()
+}
+
 /// Whether popups, expanding the island, Quick Controls and volume-key capture
 /// are allowed: blocked while paused or in fullscreen suppression (`Hidden` or
 /// clock-only `FullscreenClock`).
@@ -2989,6 +3019,15 @@ fn music_colour(live: Option<crate::config::Rgba>, on: bool, size: SizeClass) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_closing_island_shows_its_content_before_its_spring_ends() {
+        for size in SizeClass::ALL {
+            let closed = !matches!(size, SizeClass::Expanded | SizeClass::Level | SizeClass::Popup);
+            assert_eq!(reveals_early(size, true), closed, "{size:?}: the open one and popups fade in by themselves");
+            assert!(!reveals_early(size, false), "{size:?}: put there at once, nothing to wait for");
+        }
+    }
 
     #[test]
     fn only_the_closed_island_catches_clicks_inside_the_larger_window() {
