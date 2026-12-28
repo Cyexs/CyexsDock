@@ -126,6 +126,15 @@ pub fn explorer_main_tray() -> Option<HWND> {
     windows_of_class(w!("Shell_TrayWnd")).into_iter().next()
 }
 
+/// At sign-in CyexsDock may be there before Windows' taskbar, which it needs:
+/// waits for it, but not for ever.
+pub fn wait_for_it() {
+    let since = std::time::Instant::now();
+    while explorer_main_tray().is_none() && since.elapsed() < std::time::Duration::from_secs(20) {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
 fn appbar_data(hwnd: HWND, lparam: isize) -> APPBARDATA {
     APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, hWnd: hwnd, lParam: LPARAM(lparam), ..Default::default() }
 }

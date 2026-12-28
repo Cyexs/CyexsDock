@@ -1,14 +1,21 @@
-//! Start with Windows: a per-user "Run" entry pointing at this exe.
+//! Start with Windows: a task at sign-in, or a per-user "Run" entry pointing
+//! at this exe where Windows doesn't take the task.
+
+mod task;
 
 use std::path::Path;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use windows::Win32::System::Registry::{
-    HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE, REG_SZ, RRF_RT_REG_SZ, RegCloseKey, RegDeleteKeyValueW, RegDeleteValueW,
+    HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_SZ, RegCloseKey, RegDeleteValueW,
     RegGetValueW, RegOpenKeyExW, RegSetValueExW,
 };
 use windows::core::{PCWSTR, w};
 
 const RUN_KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
+/// What the user switched off in Task Manager's list of startup apps.
+const APPROVED_KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
 const VALUE: PCWSTR = w!("CyexsDock");
 
 /// The Run value for `exe`: the quoted path and a flag to distinguish sign-in from a click.
@@ -21,19 +28,41 @@ pub fn needs_update(current: &Option<String>, want: &Option<String>) -> bool {
     current != want
 }
 
-/// Adds or removes the Run entry so Windows starts this exe at sign-in.
-/// Writes only when it differs, so moving the exe re-points it.
-pub fn apply(enabled: bool) -> windows::core::Result<()> {
+/// Makes Windows start this exe at sign-in, or no longer. On a thread of its
+/// own, as Task Scheduler may take its time.
+pub fn apply(enabled: bool) {
+    static WANTED: AtomicBool = AtomicBool::new(false);
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     if crate::store::STORE {
         crate::store::start_with_windows(enabled);
-        return Ok(());
+        return;
     }
+    WANTED.store(enabled, Ordering::SeqCst);
+    crate::net::spawn("startup", || {
+        let _one = ONE_AT_A_TIME.lock();
+        // The last wish counts, whichever thread comes last.
+        if let Err(e) = set(WANTED.load(Ordering::SeqCst)) {
+            crate::log::debug(&format!("start with windows failed: {e}"));
+        }
+    });
+}
+
+/// Writes only what differs, so moving the exe re-points it.
+fn set(enabled: bool) -> windows::core::Result<()> {
     let exe = std::env::current_exe().map_err(|e| windows::core::Error::new(windows::core::HRESULT(-1), e.to_string()))?;
     // A copy just built starts only by hand.
     if exe.components().any(|c| c.as_os_str() == "target") {
         return Ok(());
     }
-    let want = enabled.then(|| run_command(&exe));
+    let by_task = if enabled && !switched_off() {
+        task::put(&exe).inspect_err(|e| crate::log::debug(&format!("no task at sign-in: {e}"))).is_ok()
+    } else {
+        if let Err(e) = task::remove() {
+            crate::log::debug(&format!("the task at sign-in stays: {e}"));
+        }
+        false
+    };
+    let want = (enabled && !by_task).then(|| run_command(&exe));
     let current = read();
     if !needs_update(&current, &want) {
         return Ok(());
@@ -53,12 +82,18 @@ pub fn apply(enabled: bool) -> windows::core::Result<()> {
     }
 }
 
-/// When the app is removed from this PC.
-pub fn remove() -> windows::core::Result<()> {
-    if read().is_none() {
-        return Ok(());
-    }
-    unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, VALUE) }.ok()
+/// Whether the user switched the "Run" entry off in Task Manager, which knows
+/// nothing of the task.
+fn switched_off() -> bool {
+    let mut buf = [0u8; 12];
+    let mut len = buf.len() as u32;
+    let r = unsafe { RegGetValueW(HKEY_CURRENT_USER, APPROVED_KEY, VALUE, RRF_RT_REG_BINARY, None, Some(buf.as_mut_ptr().cast()), Some(&mut len)) };
+    r.is_ok() && is_off(&buf[..len as usize])
+}
+
+/// Windows marks an entry that is off with an odd first byte.
+fn is_off(approved: &[u8]) -> bool {
+    approved.first().is_some_and(|b| b & 1 == 1)
 }
 
 fn read() -> Option<String> {
@@ -90,6 +125,13 @@ mod tests {
         let new = Some(run_command(path));
         assert!(needs_update(&old, &new));
         assert!(!needs_update(&new, &new));
+    }
+
+    #[test]
+    fn what_task_manager_switched_off_is_seen() {
+        assert!(is_off(&[3, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8]));
+        assert!(!is_off(&[2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+        assert!(!is_off(&[]));
     }
 
     #[test]

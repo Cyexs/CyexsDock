@@ -137,6 +137,9 @@ fn run() -> Result<()> {
             return Ok(());
         }
 
+        if args.iter().any(|a| a == launch::SIGN_IN) {
+            taskbar::explorer::wait_for_it();
+        }
         moving::from_1x();
 
         // A run that ended without restoring Windows' taskbar left a marker.

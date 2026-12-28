@@ -1895,9 +1895,7 @@ impl App {
     }
 
     fn apply_autostart(&self) {
-        if let Err(e) = crate::autostart::apply(self.cfg.current.general.start_with_windows) {
-            log::debug(&format!("start with windows failed: {e}"));
-        }
+        crate::autostart::apply(self.cfg.current.general.start_with_windows);
     }
 
     /// The island's theme, its tint leaning towards the music's colour

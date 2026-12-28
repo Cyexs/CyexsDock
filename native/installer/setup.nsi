@@ -266,6 +266,9 @@ Section Uninstall
   Delete "$DESKTOP\${NAME}.lnk"
   DeleteRegKey SHCTX "${KEY}"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${NAME}"
+  ; The task at sign-in (src/autostart/task.rs).
+  nsExec::Exec 'schtasks /delete /tn "${NAME}" /f'
+  Pop $0
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(DataToo)" /SD IDNO IDNO keep
     SetShellVarContext current
     RMDir /r "$APPDATA\com.yerel.kovan\native"
